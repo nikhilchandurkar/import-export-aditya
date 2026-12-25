@@ -1,14 +1,15 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { useState } from "react";
 import {
   ArrowRight,
   CheckCircle2,
   ChevronDown,
   Compass,
+  Cpu,
   FileCheck2,
+  Leaf,
   MapPin,
   MessageCircle,
   PackageOpen,
@@ -49,48 +50,88 @@ export function TradePortalClient({ data }: TradePortalClientProps) {
       <main className="flex-1">
         <HeroCarousel business={business} />
 
-        {/* Verified Credentials Bar */}
+        {/* Verified Credentials & Core Specializations Bar */}
         <section className="border-b border-slate-200 bg-white py-8">
-          <div className="mx-auto grid max-w-7xl grid-cols-1 gap-4 px-4 sm:grid-cols-3 sm:px-6 lg:px-8">
-            <div className="flex items-center gap-3.5 rounded-xl border border-slate-200 bg-slate-50/70 p-4">
-              <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-[#0b2a4a] text-amber-300">
-                <ShieldCheck className="h-5 w-5" />
-              </span>
-              <div>
-                <p className="text-sm font-bold text-[#0b2a4a]">
-                  GST Registered Exporter
-                </p>
-                <p className="text-xs text-slate-600">
-                  GSTIN: {business.gst_number} ({business.gst_state})
-                </p>
+          <div className="mx-auto max-w-7xl space-y-5 px-4 sm:px-6 lg:px-8">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              <div className="flex items-start gap-4 rounded-2xl border border-slate-200 border-l-4 border-l-[#c83226] bg-slate-50/70 p-5">
+                <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#0b2a4a] text-white">
+                  <Leaf className="h-5 w-5 text-emerald-300" />
+                </span>
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#c83226]">
+                    Specialization 01
+                  </p>
+                  <h2 className="mt-0.5 text-base font-extrabold text-[#0b2a4a]">
+                    Agricultural Export &amp; Import
+                  </h2>
+                  <p className="mt-1 text-xs leading-relaxed text-slate-600">
+                    Coconut, fresh fruits, vegetables, rice, pulses, grains,
+                    spices &amp; packaged FMCG produce.
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-4 rounded-2xl border border-slate-200 border-l-4 border-l-[#0b2a4a] bg-slate-50/70 p-5">
+                <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#0b2a4a] text-white">
+                  <Cpu className="h-5 w-5 text-sky-300" />
+                </span>
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#0b2a4a]">
+                    Specialization 02
+                  </p>
+                  <h2 className="mt-0.5 text-base font-extrabold text-[#0b2a4a]">
+                    Electronics &amp; Infrastructure Supplies
+                  </h2>
+                  <p className="mt-1 text-xs leading-relaxed text-slate-600">
+                    Electronic products, electrical equipment, utility poles
+                    &amp; commercial industrial supplies.
+                  </p>
+                </div>
               </div>
             </div>
 
-            <div className="flex items-center gap-3.5 rounded-xl border border-slate-200 bg-slate-50/70 p-4">
-              <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-[#0b2a4a] text-amber-300">
-                <UserCheck className="h-5 w-5" />
-              </span>
-              <div>
-                <p className="text-sm font-bold text-[#0b2a4a]">
-                  Dedicated Trade Desk
-                </p>
-                <p className="text-xs text-slate-600">
-                  Direct coordination with {business.founder}
-                </p>
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <div className="flex items-center gap-3.5 rounded-xl border border-slate-200 bg-white p-4">
+                <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#0b2a4a]/10 text-[#0b2a4a]">
+                  <ShieldCheck className="h-5 w-5" />
+                </span>
+                <div>
+                  <p className="text-sm font-bold text-[#0b2a4a]">
+                    GST Registered Exporter
+                  </p>
+                  <p className="text-xs text-slate-600">
+                    GSTIN: {business.gst_number}
+                  </p>
+                </div>
               </div>
-            </div>
 
-            <div className="flex items-center gap-3.5 rounded-xl border border-slate-200 bg-slate-50/70 p-4">
-              <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-[#0b2a4a] text-amber-300">
-                <MapPin className="h-5 w-5" />
-              </span>
-              <div>
-                <p className="text-sm font-bold text-[#0b2a4a]">
-                  Central India Hub
-                </p>
-                <p className="text-xs text-slate-600">
-                  New Khasala, {business.address_city}, {business.address_state}
-                </p>
+              <div className="flex items-center gap-3.5 rounded-xl border border-slate-200 bg-white p-4">
+                <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#0b2a4a]/10 text-[#0b2a4a]">
+                  <UserCheck className="h-5 w-5" />
+                </span>
+                <div>
+                  <p className="text-sm font-bold text-[#0b2a4a]">
+                    Director Trade Desk
+                  </p>
+                  <p className="text-xs text-slate-600">
+                    {business.founder} · {business.phone_display}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-3.5 rounded-xl border border-slate-200 bg-white p-4">
+                <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#0b2a4a]/10 text-[#0b2a4a]">
+                  <MapPin className="h-5 w-5" />
+                </span>
+                <div>
+                  <p className="text-sm font-bold text-[#0b2a4a]">
+                    Nagpur Head Office
+                  </p>
+                  <p className="text-xs text-slate-600">
+                    New Khasala, {business.address_city}, {business.address_state}
+                  </p>
+                </div>
               </div>
             </div>
           </div>
@@ -350,11 +391,6 @@ export function TradePortalClient({ data }: TradePortalClientProps) {
                   Contact
                 </a>
               </li>
-              <li>
-                <Link href="/admin" className="text-slate-400 hover:text-amber-300">
-                  Admin Portal
-                </Link>
-              </li>
             </ul>
           </div>
 
@@ -365,8 +401,21 @@ export function TradePortalClient({ data }: TradePortalClientProps) {
               <li>
                 <a href={`tel:${business.phone_tel}`} className="hover:text-white">
                   {business.phone_display}
-                </a>{" "}
-                ·{" "}
+                </a>
+                {business.secondary_phone_display && (
+                  <>
+                    {" "}
+                    |{" "}
+                    <a
+                      href={`tel:${business.secondary_phone_display.replace(/\s+/g, "")}`}
+                      className="hover:text-white"
+                    >
+                      {business.secondary_phone_display}
+                    </a>
+                  </>
+                )}
+              </li>
+              <li>
                 <a href={`mailto:${business.email}`} className="hover:text-white">
                   {business.email}
                 </a>

@@ -115,12 +115,22 @@ export function QuoteSection({
                 <Phone className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
                 <div>
                   <p className="font-bold text-[#0b2a4a]">Phone &amp; WhatsApp</p>
-                  <a
-                    href={`tel:${business.phone_tel}`}
-                    className="mt-0.5 block font-semibold text-slate-700 hover:text-[#0b2a4a]"
-                  >
-                    {business.phone_display}
-                  </a>
+                  <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <a
+                      href={`tel:${business.phone_tel}`}
+                      className="font-semibold text-slate-700 hover:text-[#0b2a4a]"
+                    >
+                      {business.phone_display}
+                    </a>
+                    {business.secondary_phone_display && (
+                      <a
+                        href={`tel:${business.secondary_phone_display.replace(/\s+/g, "")}`}
+                        className="font-semibold text-slate-700 hover:text-[#0b2a4a]"
+                      >
+                        {business.secondary_phone_display}
+                      </a>
+                    )}
+                  </div>
                   <a
                     href={`https://wa.me/${business.phone_raw}?text=${encodeURIComponent(
                       "Hello Asha Infinity Global, I have an enquiry about shipping."

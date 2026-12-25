@@ -40,6 +40,8 @@ const IMAGE_CHOICES = [
   { label: "Pulses & Lentils", value: "/images/pulses.webp" },
   { label: "Cereals & Grains", value: "/images/cereals.webp" },
   { label: "FMCG Packaged Goods", value: "/images/fmcg.webp" },
+  { label: "Electrical & Electronics", value: "/images/electronics.webp" },
+  { label: "Utility Poles & Infra", value: "/images/infrastructure.webp" },
   { label: "Export Port Vessel", value: "/images/hero-port.webp" },
 ];
 

@@ -5,7 +5,7 @@ import { AdminDashboardClient } from "@/components/AdminDashboardClient";
 
 export const dynamic = "force-dynamic";
 
-export default async function AdminPage() {
+export default async function HiddenManageDeskPage() {
   const authenticated = await isAdminAuthenticated();
   const [business, products, services, rawEnquiries] = await Promise.all([
     getBusinessProfile(),

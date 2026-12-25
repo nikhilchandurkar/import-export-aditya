@@ -14,11 +14,11 @@ export function HeroCarousel({ business }: HeroCarouselProps) {
   )}`;
 
   return (
-    <section className="border-b border-slate-200 bg-gradient-to-b from-slate-50 via-white to-white py-12 sm:py-16">
+    <section className="relative overflow-hidden border-b border-slate-200 bg-gradient-to-b from-slate-50 via-white to-white py-12 sm:py-16">
       <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:items-center lg:px-8">
         <div className="lg:col-span-6">
-          <div className="inline-flex items-center gap-2 rounded-full border border-amber-300/80 bg-amber-50 px-3.5 py-1.5 text-xs font-semibold text-[#0b2a4a]">
-            <Globe2 className="h-3.5 w-3.5 text-amber-600" />
+          <div className="inline-flex items-center gap-2 rounded-full border border-red-200 bg-red-50/80 px-3.5 py-1.5 text-xs font-semibold text-[#0b2a4a]">
+            <Globe2 className="h-3.5 w-3.5 text-[#c83226]" />
             <span>
               {business.address_city}, {business.address_state} · GSTIN:{" "}
               {business.gst_number}
@@ -26,30 +26,32 @@ export function HeroCarousel({ business }: HeroCarouselProps) {
           </div>
 
           <h1 className="mt-5 text-3xl font-extrabold tracking-tight text-[#0b2a4a] sm:text-5xl sm:leading-[1.1]">
-            Reliable Indian Export Sourcing &amp; Freight Coordination
+            Global Trading in <span className="text-[#c83226]">Agri Produce</span>,{" "}
+            Electrical &amp; Infrastructure Supplies
           </h1>
 
           <p className="mt-4 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg">
-            {business.tagline} Working directly with Indian manufacturers, farms,
-            and international buyers from our registered Nagpur office.
+            {business.tagline} Supplying Indian agricultural commodities, FMCG,
+            electronic equipment, and utility infrastructure hardware worldwide
+            from Nagpur.
           </p>
 
           <ul className="mt-6 grid grid-cols-1 gap-2.5 text-sm text-slate-700 sm:grid-cols-2">
+            <li className="flex items-center gap-2">
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-[#15803d]" />
+              <span>Agricultural &amp; Food Export</span>
+            </li>
+            <li className="flex items-center gap-2">
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-[#15803d]" />
+              <span>Electronics &amp; Utility Infrastructure</span>
+            </li>
             <li className="flex items-center gap-2">
               <CheckCircle2 className="h-4 w-4 shrink-0 text-[#15803d]" />
               <span>Sea (FCL / LCL), Air &amp; Road Freight</span>
             </li>
             <li className="flex items-center gap-2">
               <CheckCircle2 className="h-4 w-4 shrink-0 text-[#15803d]" />
-              <span>Complete Export Documentation</span>
-            </li>
-            <li className="flex items-center gap-2">
-              <CheckCircle2 className="h-4 w-4 shrink-0 text-[#15803d]" />
-              <span>Pre-Dispatch Packaging &amp; Checks</span>
-            </li>
-            <li className="flex items-center gap-2">
-              <CheckCircle2 className="h-4 w-4 shrink-0 text-[#15803d]" />
-              <span>Direct Trade Desk Support</span>
+              <span>Export Paperwork &amp; Quality Checks</span>
             </li>
           </ul>
 
@@ -74,7 +76,7 @@ export function HeroCarousel({ business }: HeroCarouselProps) {
               href="#products"
               className="inline-flex items-center rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-[#0b2a4a] transition hover:bg-slate-50"
             >
-              View Products
+              Explore Products
             </a>
           </div>
         </div>
@@ -92,11 +94,11 @@ export function HeroCarousel({ business }: HeroCarouselProps) {
                   className="object-cover"
                 />
               </div>
-              <div className="flex items-center justify-between border-t border-slate-100 bg-white px-4 py-3">
+              <div className="flex items-center justify-between border-t-2 border-[#c83226] bg-white px-4 py-3">
                 <span className="text-xs font-bold text-[#0b2a4a] sm:text-sm">
-                  Containerized Sea &amp; Global Port Coordination
+                  Global Sourcing · Quality Assurance · Reliable Logistics
                 </span>
-                <span className="rounded bg-amber-50 px-2 py-0.5 text-[11px] font-bold text-amber-800">
+                <span className="rounded bg-[#0b2a4a] px-2.5 py-0.5 text-[11px] font-bold text-white">
                   FOB · CIF · EXW
                 </span>
               </div>
@@ -113,7 +115,7 @@ export function HeroCarousel({ business }: HeroCarouselProps) {
                 />
               </div>
               <p className="px-3 py-2 text-xs font-semibold text-[#0b2a4a]">
-                Direct Mill &amp; Farm Sourcing
+                Agri &amp; Food Export Lines
               </p>
             </div>
 
@@ -128,7 +130,7 @@ export function HeroCarousel({ business }: HeroCarouselProps) {
                 />
               </div>
               <p className="px-3 py-2 text-xs font-semibold text-[#0b2a4a]">
-                Customs &amp; Export Paperwork
+                Customs &amp; Global Freight
               </p>
             </div>
           </div>

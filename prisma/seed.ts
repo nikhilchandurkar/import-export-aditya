@@ -163,6 +163,36 @@ async function main() {
         "Hello Asha Infinity Global, I am interested in FMCG Products. Please share details.",
       sortOrder: 8,
     },
+    {
+      slug: "electrical-electronic-equipment",
+      name: "Electrical & Electronic Equipment",
+      category: "Electronics & Infra",
+      shortDescription:
+        "Switchgear, circuit breakers, transformers, copper cables, and industrial electronic hardware for export.",
+      highlights: [
+        "Commercial electrical & electronic components",
+        "Pre-dispatch testing & export-safe crating",
+      ],
+      imageWebp: "/images/electronics.webp",
+      waText:
+        "Hello Asha Infinity Global, I am interested in Electrical & Electronic Equipment. Please share details.",
+      sortOrder: 9,
+    },
+    {
+      slug: "utility-poles-infrastructure",
+      name: "Utility Poles & Infrastructure Supplies",
+      category: "Infrastructure",
+      shortDescription:
+        "Galvanized steel utility poles, mounting hardware, structural components, and commercial project supplies.",
+      highlights: [
+        "Utility poles, brackets & commercial steel lines",
+        "Containerized & breakbulk freight logistics",
+      ],
+      imageWebp: "/images/infrastructure.webp",
+      waText:
+        "Hello Asha Infinity Global, I am interested in Utility Poles & Infrastructure Supplies. Please share details.",
+      sortOrder: 10,
+    },
   ];
 
   for (const p of products) {

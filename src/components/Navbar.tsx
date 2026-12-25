@@ -68,10 +68,10 @@ export function Navbar({ business }: NavbarProps) {
             />
             <div className="leading-tight">
               <span className="block text-base font-extrabold tracking-tight text-[#0b2a4a]">
-                {business.name}
+                <span className="text-[#c83226]">ASHA</span> INFINITY GLOBAL
               </span>
-              <span className="block text-[11px] font-medium text-slate-500">
-                Import · Export · Logistics
+              <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                Global Trading · Export &amp; Import
               </span>
             </div>
           </a>
