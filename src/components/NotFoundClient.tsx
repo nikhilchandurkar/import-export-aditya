@@ -43,10 +43,10 @@ const DIRECTORY_ROUTES = [
   {
     id: "routes",
     href: "/#trade-routes",
-    title: "Interactive Dispatch & Port Estimator",
-    keywords: "shipping port dubai uae oman europe freight container reefer fcl lcl",
-    tag: "Global Ports",
-    desc: "Preview cargo modes, Nagpur ICD dispatch flow, and documentation checklists.",
+    title: "Export Process & Freight Modes",
+    keywords: "shipping port freight container reefer fcl lcl sea air road workflow",
+    tag: "Process",
+    desc: "Step-by-step sourcing, packing, documentation, and Sea/Air/Road freight flow.",
     icon: Package,
   },
   {
