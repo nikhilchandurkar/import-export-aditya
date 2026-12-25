@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CheckCircle2, Mail, MapPin, Phone, Send } from "lucide-react";
+import { CheckCircle2, Copy, FileText, MapPin, Send } from "lucide-react";
 import type { CompanyProfile, Product } from "@/types/trade";
 
 interface QuoteSectionProps {
@@ -38,6 +38,7 @@ export function QuoteSection({
   const [incoterm, setIncoterm] = useState("CIF");
   const [notes, setNotes] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [copied, setCopied] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [receipt, setReceipt] = useState<InquiryReceipt | null>(null);
 
@@ -71,10 +72,18 @@ export function QuoteSection({
         setReceipt(data as InquiryReceipt);
       }
     } catch {
-      setErrorMsg("Network error submitting quote request. Please email us directly.");
+      setErrorMsg("Network error submitting quote request.");
     } finally {
       setSubmitting(false);
     }
+  };
+
+  const copySummary = async () => {
+    if (!receipt) return;
+    const text = `RFQ ${receipt.referenceId}\nBuyer: ${receipt.summary.contactName} (${receipt.summary.companyName})\nEmail: ${receipt.summary.email}\nCommodity: ${receipt.summary.commodity}\nVolume: ${receipt.summary.quantityMt}\nIncoterm: ${receipt.summary.incoterm}\nDestination: ${receipt.summary.destinationPort}`;
+    await navigator.clipboard.writeText(text);
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 2000);
   };
 
   return (
@@ -84,102 +93,70 @@ export function QuoteSection({
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
-          {/* Trade Desk Contact Details */}
           <div className="lg:col-span-5">
             <p className="font-mono text-xs uppercase tracking-wider text-[#f5883b]">
-              Trade Desk · Direct Export RFQ
+              Export RFQ Builder
             </p>
             <h2 className="mt-3 text-3xl font-bold tracking-tight text-white sm:text-4xl">
-              Partner With {company.name}
+              Request an Export Quote
             </h2>
-            <p className="mt-3 text-base leading-relaxed text-slate-400">
-              Request FOB Mundra/JNPT or CIF destination pricing, private-label
-              bag specs, or reefer container schedules coordinated with{" "}
-              {company.dubai_entity}.
+            <p className="mt-3 text-base leading-relaxed text-slate-300">
+              Select a commodity, container volume, Incoterm (FOB / CIF / CFR),
+              and destination port to generate a structured export RFQ for{" "}
+              {company.name}.
             </p>
 
             <div className="mt-8 space-y-5 border-t border-white/10 pt-6 text-sm">
               <div className="flex items-start gap-3">
                 <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#e86a17]" />
                 <div>
-                  <p className="font-semibold text-white">Export Trade Office</p>
-                  <p className="mt-0.5 text-slate-400">{company.hq_address}</p>
+                  <p className="font-semibold text-white">Origin Hub</p>
+                  <p className="mt-0.5 text-slate-300">{company.hq_address}</p>
                 </div>
               </div>
               <div className="flex items-start gap-3">
-                <Phone className="mt-0.5 h-4 w-4 shrink-0 text-[#e86a17]" />
+                <FileText className="mt-0.5 h-4 w-4 shrink-0 text-[#e86a17]" />
                 <div>
-                  <p className="font-semibold text-white">Direct Trade Lines</p>
-                  <p className="mt-0.5 font-mono text-slate-300">
-                    {company.phone_primary} / {company.phone_secondary}
-                  </p>
-                </div>
-              </div>
-              <div className="flex items-start gap-3">
-                <Mail className="mt-0.5 h-4 w-4 shrink-0 text-[#e86a17]" />
-                <div>
-                  <p className="font-semibold text-white">Export Desk Email</p>
+                  <p className="font-semibold text-white">Supported Trade Terms</p>
                   <p className="mt-0.5 text-slate-300">
-                    <a
-                      href={`mailto:${company.primary_email}`}
-                      className="underline decoration-white/20 underline-offset-4 hover:text-white"
-                    >
-                      {company.primary_email}
-                    </a>{" "}
-                    ·{" "}
-                    <a
-                      href={`mailto:${company.secondary_email}`}
-                      className="underline decoration-white/20 underline-offset-4 hover:text-white"
-                    >
-                      {company.secondary_email}
-                    </a>
+                    FOB (Mundra / JNPT), CIF, and CFR container pricing with
+                    custom bag or carton specs.
                   </p>
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Interactive Quote Form */}
           <div className="lg:col-span-7">
             <div className="rounded-2xl border border-white/10 bg-[#121821] p-6 sm:p-8">
               {receipt ? (
                 <div className="space-y-4">
                   <div className="inline-flex items-center gap-2 rounded-full bg-emerald-500/15 px-3 py-1 text-xs font-semibold text-emerald-300 border border-emerald-500/30">
                     <CheckCircle2 className="h-4 w-4" />
-                    <span>RFQ Prepared · Ref {receipt.referenceId}</span>
+                    <span>RFQ Generated · Ref {receipt.referenceId}</span>
                   </div>
                   <h3 className="text-xl font-bold text-white">
                     Export Inquiry Ready for {receipt.summary.commodity}
                   </h3>
-                  <p className="text-sm text-slate-300">
-                    Your inquiry specification has been validated. Click below to
-                    dispatch directly to{" "}
-                    <span className="font-mono text-white">
-                      {company.primary_email}
-                    </span>{" "}
-                    or submit another shipment request.
-                  </p>
-                  <div className="rounded-xl border border-white/10 bg-[#0b0f14] p-4 font-mono text-xs text-slate-300 space-y-1">
+                  <div className="rounded-xl border border-white/10 bg-[#0b0f14] p-4 font-mono text-xs text-slate-200 space-y-1">
                     <p>Buyer: {receipt.summary.contactName} ({receipt.summary.companyName})</p>
+                    <p>Email: {receipt.summary.email}</p>
                     <p>Destination: {receipt.summary.destinationPort} ({receipt.summary.incoterm})</p>
                     <p>Volume: {receipt.summary.quantityMt}</p>
                   </div>
                   <div className="flex flex-wrap gap-3 pt-2">
-                    <a
-                      href={`mailto:${company.primary_email}?subject=${encodeURIComponent(
-                        `[${receipt.referenceId}] Export RFQ - ${receipt.summary.commodity}`
-                      )}&body=${encodeURIComponent(
-                        `Reference: ${receipt.referenceId}\nCompany: ${receipt.summary.companyName}\nContact: ${receipt.summary.contactName}\nCommodity: ${receipt.summary.commodity}\nVolume: ${receipt.summary.quantityMt}\nIncoterm: ${receipt.summary.incoterm}\nDestination Port: ${receipt.summary.destinationPort}`
-                      )}`}
-                      className="inline-flex items-center gap-2 rounded-lg bg-[#e86a17] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#d55d0e]"
+                    <button
+                      type="button"
+                      onClick={copySummary}
+                      className="inline-flex items-center gap-2 rounded-lg bg-[#c24f08] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#a84306]"
                     >
-                      <Mail className="h-4 w-4" />
-                      <span>Open in Email Client</span>
-                    </a>
+                      <Copy className="h-4 w-4" />
+                      <span>{copied ? "Copied RFQ" : "Copy RFQ Summary"}</span>
+                    </button>
                     <button
                       type="button"
                       onClick={() => setReceipt(null)}
-                      className="rounded-lg border border-white/15 px-4 py-2.5 text-sm font-medium text-slate-300 hover:bg-white/5"
+                      className="rounded-lg border border-white/15 px-4 py-2.5 text-sm font-medium text-slate-200 hover:bg-white/5"
                     >
                       New Inquiry
                     </button>
@@ -191,7 +168,7 @@ export function QuoteSection({
                     <div className="flex flex-col gap-2">
                       <label
                         htmlFor="rfq-name"
-                        className="text-xs font-semibold text-slate-300"
+                        className="text-xs font-semibold text-slate-200"
                       >
                         Contact Name *
                       </label>
@@ -201,15 +178,15 @@ export function QuoteSection({
                         required
                         value={contactName}
                         onChange={(e) => setContactName(e.target.value)}
-                        placeholder="e.g. Tariq Al-Mansoor"
-                        className="rounded-xl border border-white/10 bg-[#0b0f14] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-[#e86a17] focus:outline-none"
+                        placeholder="Your name"
+                        className="rounded-xl border border-white/10 bg-[#0b0f14] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-400 focus:border-[#e86a17] focus:outline-none"
                       />
                     </div>
 
                     <div className="flex flex-col gap-2">
                       <label
                         htmlFor="rfq-company"
-                        className="text-xs font-semibold text-slate-300"
+                        className="text-xs font-semibold text-slate-200"
                       >
                         Company / Importer
                       </label>
@@ -218,8 +195,8 @@ export function QuoteSection({
                         type="text"
                         value={companyName}
                         onChange={(e) => setCompanyName(e.target.value)}
-                        placeholder="e.g. Gulf Fresh Trading LLC"
-                        className="rounded-xl border border-white/10 bg-[#0b0f14] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-[#e86a17] focus:outline-none"
+                        placeholder="Company name"
+                        className="rounded-xl border border-white/10 bg-[#0b0f14] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-400 focus:border-[#e86a17] focus:outline-none"
                       />
                     </div>
                   </div>
@@ -228,7 +205,7 @@ export function QuoteSection({
                     <div className="flex flex-col gap-2">
                       <label
                         htmlFor="rfq-email"
-                        className="text-xs font-semibold text-slate-300"
+                        className="text-xs font-semibold text-slate-200"
                       >
                         Business Email *
                       </label>
@@ -238,15 +215,15 @@ export function QuoteSection({
                         required
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
-                        placeholder="procurement@company.com"
-                        className="rounded-xl border border-white/10 bg-[#0b0f14] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-[#e86a17] focus:outline-none"
+                        placeholder="name@company.com"
+                        className="rounded-xl border border-white/10 bg-[#0b0f14] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-400 focus:border-[#e86a17] focus:outline-none"
                       />
                     </div>
 
                     <div className="flex flex-col gap-2">
                       <label
                         htmlFor="rfq-port"
-                        className="text-xs font-semibold text-slate-300"
+                        className="text-xs font-semibold text-slate-200"
                       >
                         Destination Port
                       </label>
@@ -264,7 +241,7 @@ export function QuoteSection({
                     <div className="flex flex-col gap-2 sm:col-span-1">
                       <label
                         htmlFor="rfq-commodity"
-                        className="text-xs font-semibold text-slate-300"
+                        className="text-xs font-semibold text-slate-200"
                       >
                         Commodity *
                       </label>
@@ -288,7 +265,7 @@ export function QuoteSection({
                     <div className="flex flex-col gap-2">
                       <label
                         htmlFor="rfq-qty"
-                        className="text-xs font-semibold text-slate-300"
+                        className="text-xs font-semibold text-slate-200"
                       >
                         Container / Volume
                       </label>
@@ -304,7 +281,7 @@ export function QuoteSection({
                     <div className="flex flex-col gap-2">
                       <label
                         htmlFor="rfq-incoterm"
-                        className="text-xs font-semibold text-slate-300"
+                        className="text-xs font-semibold text-slate-200"
                       >
                         Incoterm
                       </label>
@@ -324,17 +301,17 @@ export function QuoteSection({
                   <div className="flex flex-col gap-2">
                     <label
                       htmlFor="rfq-notes"
-                      className="text-xs font-semibold text-slate-300"
+                      className="text-xs font-semibold text-slate-200"
                     >
-                      Grade, Packaging &amp; Certification Requirements
+                      Grade &amp; Packaging Notes
                     </label>
                     <textarea
                       id="rfq-notes"
                       rows={3}
                       value={notes}
                       onChange={(e) => setNotes(e.target.value)}
-                      placeholder="Specify bag weight (e.g. 25 kg PP, private label), inspection (SGS/Phytosanitary), or target delivery schedule."
-                      className="rounded-xl border border-white/10 bg-[#0b0f14] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-[#e86a17] focus:outline-none"
+                      placeholder="Specify bag weight, grade, or packaging requirements."
+                      className="rounded-xl border border-white/10 bg-[#0b0f14] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-400 focus:border-[#e86a17] focus:outline-none"
                     />
                   </div>
 
@@ -344,17 +321,14 @@ export function QuoteSection({
                     </p>
                   )}
 
-                  <div className="flex items-center justify-between gap-4 pt-1">
-                    <span className="text-xs text-slate-400">
-                      Responds within 1 business day from Export Trade Desk
-                    </span>
+                  <div className="flex items-center justify-end pt-1">
                     <button
                       type="submit"
                       disabled={submitting}
-                      className="inline-flex items-center gap-2 rounded-xl bg-[#e86a17] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#d55d0e] active:scale-[0.98] disabled:opacity-60"
+                      className="inline-flex items-center gap-2 rounded-xl bg-[#c24f08] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#a84306] active:scale-[0.98] disabled:opacity-60"
                     >
                       <Send className="h-4 w-4" />
-                      <span>{submitting ? "Generating RFQ..." : "Submit Export RFQ"}</span>
+                      <span>{submitting ? "Generating RFQ..." : "Generate Export RFQ"}</span>
                     </button>
                   </div>
                 </form>

@@ -42,7 +42,7 @@ export interface ExportMarket {
   country: string;
   code: string;
   region: string;
-  status: "active" | "expanding";
+  status: "primary" | "global";
   corridor_port: string;
   transit_days: string;
   top_commodities: string;

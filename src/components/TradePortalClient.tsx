@@ -33,29 +33,19 @@ export function TradePortalClient({ data }: TradePortalClientProps) {
     quoteEl?.scrollIntoView({ behavior: "smooth" });
   };
 
-  const activeMarketCount = data.markets.filter(
-    (m) => m.status === "active"
-  ).length;
-
   return (
     <>
       <TradeLoader key={replaySignal} />
       <Navbar onReplayLoader={() => setReplaySignal((s) => s + 1)} />
 
       <main className="flex-1">
-        {/* 3-Slide Visual Hero Carousel */}
-        <HeroCarousel
-          productCount={data.products.length}
-          activeMarketCount={activeMarketCount}
-        />
+        <HeroCarousel productCount={data.products.length} />
 
-        {/* Spotlight Product Carousel + WebP Photo Grid */}
         <CommodityCarousel
           initialProducts={data.products}
           onSelectForQuote={handleSelectForQuote}
         />
 
-        {/* Visual-First 3-Stage Supply Chain Showcase */}
         <section
           id="supply-chain"
           className="border-t border-white/10 bg-[#f6f3ec] py-16 text-[#11171f] sm:py-20"
@@ -64,14 +54,14 @@ export function TradePortalClient({ data }: TradePortalClientProps) {
             <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
               <div>
                 <span className="font-mono text-xs font-semibold uppercase tracking-wider text-[#c24f08]">
-                  Farm-to-Port Execution
+                  Export Workflow
                 </span>
                 <h2 className="mt-1.5 text-3xl font-bold tracking-tight text-[#11171f] sm:text-4xl">
-                  End-to-End Export Supply Chain
+                  From Sourcing to Port Dispatch
                 </h2>
               </div>
               <span className="inline-flex items-center gap-2 rounded-full border border-black/10 bg-white px-4 py-1.5 font-mono text-xs font-semibold text-[#11171f]">
-                Mundra &amp; JNPT Dispatch
+                Mundra &amp; JNPT Corridors
               </span>
             </div>
 
@@ -116,10 +106,8 @@ export function TradePortalClient({ data }: TradePortalClientProps) {
           </div>
         </section>
 
-        {/* Global Markets & Dubai Hub */}
         <GlobalCorridorSection company={data.company} markets={data.markets} />
 
-        {/* Compact Visual Initiatives Strip */}
         <section
           id="initiatives"
           className="border-t border-white/10 bg-[#10161e] py-14"
@@ -128,10 +116,10 @@ export function TradePortalClient({ data }: TradePortalClientProps) {
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
                 <p className="font-mono text-xs uppercase tracking-wider text-[#f5883b]">
-                  Export Operations · India to Global Ports
+                  Export Specifications
                 </p>
                 <h2 className="mt-1 text-2xl font-bold text-white">
-                  Container Logistics, Packaging &amp; Compliance
+                  Container Logistics, Packaging &amp; Documentation
                 </h2>
               </div>
             </div>
@@ -155,7 +143,7 @@ export function TradePortalClient({ data }: TradePortalClientProps) {
                       <h3 className="mt-0.5 text-base font-bold text-white">
                         {item.title}
                       </h3>
-                      <p className="mt-1 text-xs text-slate-400">
+                      <p className="mt-1 text-xs text-slate-300">
                         {item.impact_metric}
                       </p>
                     </div>
@@ -166,7 +154,6 @@ export function TradePortalClient({ data }: TradePortalClientProps) {
           </div>
         </section>
 
-        {/* Export RFQ Form & Trade Office Contact */}
         <QuoteSection
           company={data.company}
           products={data.products}
@@ -175,22 +162,22 @@ export function TradePortalClient({ data }: TradePortalClientProps) {
         />
       </main>
 
-      <footer className="border-t border-white/10 bg-[#090d12] py-8 text-xs text-slate-400">
+      <footer className="border-t border-white/10 bg-[#090d12] py-8 text-xs text-slate-300">
         <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-4 px-4 sm:flex-row sm:items-center sm:px-6 lg:px-8">
           <div>
             <span className="font-semibold text-white">
               {data.company.name}
             </span>{" "}
-            · {data.company.website} · Instagram {data.company.instagram_handle}
+            · Indian Agricultural Export Catalog
           </div>
           <div className="flex items-center gap-4">
-            <span className="font-mono">SQLite Read Engine · WebP Assets</span>
+            <span className="font-mono">SQLite Read Store · WebP Media</span>
             <button
               type="button"
               onClick={() => setReplaySignal((s) => s + 1)}
-              className="underline decoration-white/20 underline-offset-4 hover:text-white"
+              className="underline decoration-white/25 underline-offset-4 hover:text-white"
             >
-              Replay 2s Ship/Truck Loader
+              Replay 2.5s Shipment Loader
             </button>
           </div>
         </div>

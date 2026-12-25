@@ -6,49 +6,45 @@ import {
   ArrowRight,
   ChevronLeft,
   ChevronRight,
+  Globe2,
+  PackageCheck,
   Pause,
   Play,
-  ShieldCheck,
-  Ship,
   Sprout,
 } from "lucide-react";
 
 interface HeroCarouselProps {
   productCount: number;
-  activeMarketCount: number;
 }
 
 const SLIDES = [
   {
     id: "port",
     image: "/images/hero-port.webp",
-    eyebrow: "MUNDRA & JNPT · DEEP-SEA DISPATCH",
+    eyebrow: "INDIAN AGRICULTURAL EXPORTS",
     title: "Global Agricultural Trade, Delivered Fresh",
-    subtitle: "Direct Indian agricultural exports engineered for international buyers.",
-    badge: "4–6 Days to GCC Ports",
+    subtitle: "Rice, spices, pulses, cereals, coconuts & fresh produce packed for export.",
+    badge: "FOB / CIF Containers",
   },
   {
     id: "farm",
     image: "/images/farm-harvest.webp",
-    eyebrow: "INDIA SOURCING · FARM-TO-PORT",
-    title: "Farm-Direct Export Quality",
-    subtitle: "Traceable citrus, spices, basmati rice, pulses & fresh produce.",
-    badge: "Sortex & MRL Checked",
+    eyebrow: "HARVEST-GRADE COMMODITIES",
+    title: "7 Core Export Product Lines",
+    subtitle: "Graded grains, botanical spices, pulses, vegetables, and seasonal fruits.",
+    badge: "Sortex & Export Graded",
   },
   {
     id: "dubai",
     image: "/images/dubai-hub.webp",
-    eyebrow: "GCC & IMEC SEA CORRIDORS",
-    title: "Middle East & Global Port Reach",
-    subtitle: "Active GCC distribution lanes expanding into Europe & North America.",
-    badge: "5 GCC Markets Active",
+    eyebrow: "INTERNATIONAL PORT LANES",
+    title: "GCC, Europe & Global Destinations",
+    subtitle: "Dry FCL, reefer sea containers, and air freight packaging options.",
+    badge: "Sea & Air Dispatch",
   },
 ];
 
-export function HeroCarousel({
-  productCount,
-  activeMarketCount,
-}: HeroCarouselProps) {
+export function HeroCarousel({ productCount }: HeroCarouselProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [paused, setPaused] = useState(false);
 
@@ -73,7 +69,6 @@ export function HeroCarousel({
       aria-roledescription="carousel"
       aria-label="Aditya Import-Export Visual Highlights"
     >
-      {/* Full-bleed WebP Slides */}
       <div className="absolute inset-0">
         {SLIDES.map((slide, idx) => (
           <div
@@ -92,12 +87,10 @@ export function HeroCarousel({
             />
           </div>
         ))}
-        {/* Clean contrast scrim so text stays sharp without hiding the photography */}
         <div className="absolute inset-0 bg-gradient-to-r from-[#0b0f14]/92 via-[#0b0f14]/65 to-[#0b0f14]/25" />
         <div className="absolute inset-0 bg-gradient-to-t from-[#0b0f14] via-transparent to-[#0b0f14]/35" />
       </div>
 
-      {/* Main Content */}
       <div className="relative mx-auto flex w-full max-w-7xl flex-1 items-center px-4 pt-16 pb-8 sm:px-6 lg:px-8">
         <div className="max-w-2xl">
           <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#0b0f14]/60 px-3.5 py-1.5 text-xs font-mono uppercase tracking-wider text-[#f5883b] backdrop-blur-md">
@@ -113,22 +106,21 @@ export function HeroCarousel({
             {current.subtitle}
           </p>
 
-          {/* Scannable Visual Metric Pills */}
           <div className="mt-7 flex flex-wrap gap-3">
             <div className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-[#10161e]/80 px-3.5 py-2 text-xs font-semibold text-white backdrop-blur-md">
-              <Sprout className="h-4 w-4 text-[#e86a17]" />
-              <span className="font-mono">Direct</span>
-              <span className="text-slate-300">Farm Sourcing</span>
-            </div>
-            <div className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-[#10161e]/80 px-3.5 py-2 text-xs font-semibold text-white backdrop-blur-md">
-              <ShieldCheck className="h-4 w-4 text-[#e86a17]" />
+              <PackageCheck className="h-4 w-4 text-[#e86a17]" />
               <span className="font-mono">{productCount}</span>
-              <span className="text-slate-300">Export Lines</span>
+              <span className="text-slate-300">Product Categories</span>
             </div>
             <div className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-[#10161e]/80 px-3.5 py-2 text-xs font-semibold text-white backdrop-blur-md">
-              <Ship className="h-4 w-4 text-[#e86a17]" />
-              <span className="font-mono">{activeMarketCount} GCC</span>
-              <span className="text-slate-300">+ EU/NA</span>
+              <Sprout className="h-4 w-4 text-[#e86a17]" />
+              <span className="font-mono">Indian Origin</span>
+              <span className="text-slate-300">Agri Produce</span>
+            </div>
+            <div className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-[#10161e]/80 px-3.5 py-2 text-xs font-semibold text-white backdrop-blur-md">
+              <Globe2 className="h-4 w-4 text-[#e86a17]" />
+              <span className="font-mono">FOB / CIF</span>
+              <span className="text-slate-300">Sea &amp; Air Freight</span>
             </div>
           </div>
 
@@ -150,7 +142,6 @@ export function HeroCarousel({
         </div>
       </div>
 
-      {/* Bottom Interactive Visual Slide Strip */}
       <div className="relative mx-auto w-full max-w-7xl px-4 pb-8 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-4 rounded-2xl border border-white/10 bg-[#0b0f14]/75 p-3 backdrop-blur-md sm:flex-row sm:items-center sm:justify-between">
           <div className="grid grid-cols-3 gap-2.5 sm:flex sm:flex-1 sm:gap-3">
@@ -180,7 +171,7 @@ export function HeroCarousel({
                     <p className="truncate text-xs font-semibold text-white">
                       {slide.title}
                     </p>
-                    <p className="truncate font-mono text-[10px] text-slate-400">
+                    <p className="truncate font-mono text-[10px] text-slate-300">
                       {slide.badge}
                     </p>
                   </div>
