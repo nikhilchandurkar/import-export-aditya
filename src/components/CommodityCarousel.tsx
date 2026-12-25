@@ -47,7 +47,7 @@ export function CommodityCarousel({
           {products.map((product, idx) => (
             <article
               key={product.slug}
-              className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs transition duration-200 hover:border-[#0b2a4a]/30 hover:shadow-md sm:flex-row"
+              className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs transition duration-300 hover:-translate-y-0.5 hover:border-[#0b2a4a]/35 hover:shadow-lg sm:flex-row"
             >
               {/* Left visual image panel */}
               <div className="relative aspect-[16/10] w-full shrink-0 overflow-hidden bg-slate-900 sm:aspect-auto sm:min-h-[255px] sm:w-[46%]">
@@ -56,10 +56,11 @@ export function CommodityCarousel({
                   alt={product.name}
                   fill
                   sizes="(max-width: 640px) 100vw, (max-width: 1024px) 46vw, 23vw"
-                  className="object-cover transition duration-300 group-hover:scale-105"
+                  className="object-cover transition duration-500 ease-out motion-safe:group-hover:scale-[1.07]"
                 />
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent sm:bg-gradient-to-r sm:from-transparent sm:via-transparent sm:to-slate-950/10" />
-                <span className="absolute left-3 top-3 rounded-md bg-white/95 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider text-[#0b2a4a] shadow-xs">
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/65 via-transparent to-transparent transition duration-500 group-hover:from-slate-950/45 sm:bg-gradient-to-r sm:from-transparent sm:via-transparent sm:to-slate-950/15" />
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-transparent via-white/10 to-transparent opacity-0 transition duration-500 group-hover:opacity-100" />
+                <span className="absolute left-3 top-3 rounded-md bg-white/95 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider text-[#0b2a4a] shadow-xs transition duration-300 group-hover:bg-[#0b2a4a] group-hover:text-white">
                   {product.category}
                 </span>
               </div>

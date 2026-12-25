@@ -14,10 +14,68 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 });
 
+const SITE_URL = "https://www.ashainfinityglobal.com";
+
 export const metadata: Metadata = {
-  title: "Asha Infinity Global | Import-Export & Logistics Services from Nagpur",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: "Asha Infinity Global | Global Trading, Export & Import from Nagpur",
+    template: "%s | Asha Infinity Global",
+  },
   description:
-    "Import-export consultancy, export documentation, freight coordination, and Indian product sourcing from Nagpur, Maharashtra. GSTIN: 27CJFPJ8491N1ZE.",
+    "Registered Indian import-export house in Nagpur (GSTIN: 27CJFPJ8491N1ZE). Supplying coconuts, fresh fruits, vegetables, spices, rice, pulses, grains, FMCG, electronics & utility infrastructure globally.",
+  keywords: [
+    "Asha Infinity Global",
+    "Indian exporter Nagpur",
+    "agricultural export India",
+    "coconut exporter India",
+    "basmati rice exporter",
+    "spices and pulses export",
+    "electronics infrastructure supply India",
+    "utility poles exporter India",
+    "import export consultancy Nagpur",
+    "FOB CIF export India",
+  ],
+  authors: [{ name: "Aditya Godharu Jumde" }],
+  creator: "Asha Infinity Global",
+  publisher: "Asha Infinity Global",
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    type: "website",
+    locale: "en_IN",
+    url: SITE_URL,
+    siteName: "Asha Infinity Global",
+    title: "Asha Infinity Global | Global Trading · Export & Import",
+    description:
+      "Agricultural export & import plus electronics & infrastructure supplies from Nagpur, India. Sea (FCL/LCL), air & road freight with export documentation.",
+    images: [
+      {
+        url: "/images/hero-port.webp",
+        width: 1200,
+        height: 675,
+        alt: "Asha Infinity Global containerized export operations",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Asha Infinity Global | Global Trading · Export & Import",
+    description:
+      "Registered Indian exporter from Nagpur supplying agri produce, FMCG, electrical equipment & utility infrastructure worldwide.",
+    images: ["/images/hero-port.webp"],
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
   icons: {
     icon: [
       { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },

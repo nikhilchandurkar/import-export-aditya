@@ -83,16 +83,17 @@ export function HeroCarousel({ business }: HeroCarouselProps) {
 
         <div className="lg:col-span-6">
           <div className="grid grid-cols-2 gap-3.5">
-            <div className="col-span-2 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-              <div className="relative aspect-[16/9] w-full bg-slate-100">
+            <div className="group col-span-2 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition duration-300 hover:-translate-y-0.5 hover:border-[#0b2a4a]/30 hover:shadow-md">
+              <div className="relative aspect-[16/9] w-full overflow-hidden bg-slate-900">
                 <Image
                   src="/images/hero-port.webp"
                   alt="Cargo container ship at deep-water export port terminal"
                   fill
                   priority
                   sizes="(max-width: 1024px) 100vw, 50vw"
-                  className="object-cover"
+                  className="object-cover transition duration-500 ease-out motion-safe:group-hover:scale-[1.04]"
                 />
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-[#0b2a4a]/20 via-transparent to-white/10 opacity-0 transition duration-500 group-hover:opacity-100" />
               </div>
               <div className="flex items-center justify-between border-t-2 border-[#c83226] bg-white px-4 py-3">
                 <span className="text-xs font-bold text-[#0b2a4a] sm:text-sm">
@@ -104,32 +105,34 @@ export function HeroCarousel({ business }: HeroCarouselProps) {
               </div>
             </div>
 
-            <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
-              <div className="relative aspect-[16/10] w-full bg-slate-100">
+            <div className="group overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs transition duration-300 hover:-translate-y-0.5 hover:border-[#0b2a4a]/30 hover:shadow-md">
+              <div className="relative aspect-[16/10] w-full overflow-hidden bg-slate-900">
                 <Image
                   src="/images/farm-harvest.webp"
                   alt="Direct Indian farm harvest and agricultural produce"
                   fill
                   sizes="(max-width: 1024px) 50vw, 25vw"
-                  className="object-cover"
+                  className="object-cover transition duration-500 ease-out motion-safe:group-hover:scale-[1.06]"
                 />
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/35 via-transparent to-transparent opacity-0 transition duration-300 group-hover:opacity-100" />
               </div>
-              <p className="px-3 py-2 text-xs font-semibold text-[#0b2a4a]">
+              <p className="px-3 py-2 text-xs font-semibold text-[#0b2a4a] transition group-hover:text-[#c83226]">
                 Agri &amp; Food Export Lines
               </p>
             </div>
 
-            <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs">
-              <div className="relative aspect-[16/10] w-full bg-slate-100">
+            <div className="group overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs transition duration-300 hover:-translate-y-0.5 hover:border-[#0b2a4a]/30 hover:shadow-md">
+              <div className="relative aspect-[16/10] w-full overflow-hidden bg-slate-900">
                 <Image
                   src="/images/dubai-hub.webp"
                   alt="International port terminal and cargo handling"
                   fill
                   sizes="(max-width: 1024px) 50vw, 25vw"
-                  className="object-cover"
+                  className="object-cover transition duration-500 ease-out motion-safe:group-hover:scale-[1.06]"
                 />
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/35 via-transparent to-transparent opacity-0 transition duration-300 group-hover:opacity-100" />
               </div>
-              <p className="px-3 py-2 text-xs font-semibold text-[#0b2a4a]">
+              <p className="px-3 py-2 text-xs font-semibold text-[#0b2a4a] transition group-hover:text-[#c83226]">
                 Customs &amp; Global Freight
               </p>
             </div>

@@ -1,7 +1,16 @@
+import type { Metadata } from "next";
 import { isAdminAuthenticated } from "@/lib/auth";
 import { getBusinessProfile, getProducts, getServices } from "@/lib/db";
 import { prisma } from "@/lib/prisma";
 import { AdminDashboardClient } from "@/components/AdminDashboardClient";
+
+export const metadata: Metadata = {
+  title: "Operations Desk",
+  robots: {
+    index: false,
+    follow: false,
+  },
+};
 
 export const dynamic = "force-dynamic";
 

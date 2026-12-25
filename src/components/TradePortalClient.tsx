@@ -277,18 +277,19 @@ export function TradePortalClient({ data }: TradePortalClientProps) {
             </div>
 
             <div className="lg:col-span-6">
-              <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-                <div className="relative aspect-[16/10] w-full">
+              <div className="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition duration-300 hover:-translate-y-0.5 hover:border-[#0b2a4a]/30 hover:shadow-md">
+                <div className="relative aspect-[16/10] w-full overflow-hidden bg-slate-900">
                   <Image
                     src="/images/office-signboard.webp"
                     alt={`${business.name} office signboard at ${business.address_city}`}
                     fill
                     sizes="(max-width: 1024px) 100vw, 50vw"
-                    className="object-cover"
+                    className="object-cover transition duration-500 ease-out motion-safe:group-hover:scale-[1.05]"
                   />
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/40 via-transparent to-transparent opacity-0 transition duration-300 group-hover:opacity-100" />
                 </div>
                 <div className="border-t border-slate-100 p-4">
-                  <p className="text-sm font-bold text-[#0b2a4a]">
+                  <p className="text-sm font-bold text-[#0b2a4a] transition group-hover:text-[#c83226]">
                     {business.name} — {business.address_city} Trade Office
                   </p>
                   <p className="mt-0.5 text-xs text-slate-600">
@@ -342,13 +343,13 @@ export function TradePortalClient({ data }: TradePortalClientProps) {
       <footer className="bg-[#0b2a4a] py-12 text-xs text-slate-300">
         <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-4 sm:px-6 md:grid-cols-3 lg:px-8">
           <div>
-            <div className="flex items-center gap-3">
+            <div className="group flex items-center gap-3">
               <Image
                 src="/images/logo.webp"
                 alt={`${business.name} logo`}
                 width={40}
                 height={40}
-                className="h-10 w-10 rounded-full border border-amber-400 object-cover"
+                className="h-10 w-10 rounded-full border border-amber-400 object-cover transition duration-300 ease-out group-hover:scale-105 group-hover:ring-2 group-hover:ring-amber-300/60"
               />
               <div>
                 <p className="text-sm font-bold text-white">{business.name}</p>

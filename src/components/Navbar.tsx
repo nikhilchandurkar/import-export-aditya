@@ -58,13 +58,13 @@ export function Navbar({ business }: NavbarProps) {
 
       <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
-          <a href="#" className="flex items-center gap-3">
+          <a href="#" className="group flex items-center gap-3">
             <Image
               src="/images/logo.webp"
               alt={`${business.name} logo`}
               width={44}
               height={44}
-              className="h-11 w-11 rounded-full border border-slate-200 object-cover"
+              className="h-11 w-11 rounded-full border border-slate-200 object-cover transition duration-300 ease-out group-hover:scale-105 group-hover:border-amber-500 group-hover:shadow-sm"
             />
             <div className="leading-tight">
               <span className="block text-base font-extrabold tracking-tight text-[#0b2a4a]">
