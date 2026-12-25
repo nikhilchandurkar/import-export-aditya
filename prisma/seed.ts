@@ -158,7 +158,7 @@ async function main() {
         "Bulk and container-load consolidation",
         "Export labeling & documentation support",
       ],
-      imageWebp: "/images/hero-port.webp",
+      imageWebp: "/images/fmcg.webp",
       waText:
         "Hello Asha Infinity Global, I am interested in FMCG Products. Please share details.",
       sortOrder: 8,
