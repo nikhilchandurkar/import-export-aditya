@@ -9,6 +9,7 @@ import {
   ChevronDown,
   Compass,
   Cpu,
+  Download,
   ExternalLink,
   FileCheck2,
   Leaf,
@@ -36,16 +37,38 @@ export function TradePortalClient({ data }: TradePortalClientProps) {
   const [selectedCommodity, setSelectedCommodity] = useState<string>(
     products[0]?.name || services[0]?.title || "Coconut"
   );
+  const [selectedBasket, setSelectedBasket] = useState<string[]>([]);
   const [selectedPort, setSelectedPort] = useState<string>("");
   const [showScrollTop, setShowScrollTop] = useState<boolean>(false);
 
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const paramProduct = params.get("product");
+    const rafId = window.requestAnimationFrame(() => {
+      if (paramProduct) {
+        setSelectedCommodity(paramProduct);
+        setSelectedBasket((prev) =>
+          prev.includes(paramProduct) ? prev : [...prev, paramProduct]
+        );
+      }
+    });
+
     const onScroll = () => {
       setShowScrollTop(window.scrollY > 480);
     };
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", onScroll);
+    };
   }, []);
+
+  const toggleBasketItem = (name: string) => {
+    setSelectedBasket((prev) =>
+      prev.includes(name) ? prev.filter((item) => item !== name) : [...prev, name]
+    );
+    setSelectedCommodity(name);
+  };
 
   const handleRequestQuote = (itemName: string, portName?: string) => {
     setSelectedCommodity(itemName);
@@ -59,7 +82,7 @@ export function TradePortalClient({ data }: TradePortalClientProps) {
   return (
     <>
       <InitialLoader />
-      <Navbar business={business} />
+      <Navbar business={business} basketCount={selectedBasket.length} />
 
       <main className="flex-1">
         <HeroCarousel business={business} />
@@ -107,10 +130,12 @@ export function TradePortalClient({ data }: TradePortalClientProps) {
           </div>
         </section>
 
-        {/* Vertical Product Grid (one below one, zero horizontal scroll) */}
+        {/* Vertical Product Grid with Multi-Product Quote Basket & SEO Page Links */}
         <CommodityCarousel
           products={products}
           phoneRaw={business.phone_raw}
+          selectedBasket={selectedBasket}
+          onToggleBasket={toggleBasketItem}
           onRequestQuote={(name) => handleRequestQuote(name)}
         />
 
@@ -224,9 +249,18 @@ export function TradePortalClient({ data }: TradePortalClientProps) {
               </p>
 
               <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-5 text-sm shadow-xs">
-                <p className="font-bold text-[#0b2a4a]">
-                  Registered Business Credentials
-                </p>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="font-bold text-[#0b2a4a]">
+                    Registered Business Credentials
+                  </p>
+                  <a
+                    href="/api/company-profile"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-[#0b2a4a] transition hover:border-[#0b2a4a] hover:bg-[#0b2a4a] hover:text-white active:scale-[0.98]"
+                  >
+                    <Download className="h-3.5 w-3.5" />
+                    <span>Company Profile (PDF)</span>
+                  </a>
+                </div>
                 <dl className="mt-3 grid grid-cols-1 gap-2.5 text-xs text-slate-600 sm:grid-cols-2">
                   <div>
                     <dt className="font-semibold text-[#0b2a4a]">Trade Name</dt>
@@ -285,16 +319,17 @@ export function TradePortalClient({ data }: TradePortalClientProps) {
             </div>
 
             <div className="lg:col-span-6">
-              <div className="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition duration-300 hover:-translate-y-0.5 hover:border-[#0b2a4a]/30 hover:shadow-md">
-                <div className="relative aspect-[16/10] w-full overflow-hidden bg-slate-900">
+              <div className="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm ring-1 ring-slate-900/5 transition duration-300 hover:-translate-y-0.5 hover:border-[#0b2a4a]/30 hover:shadow-md">
+                <div className="relative aspect-[16/10] w-full overflow-hidden bg-slate-900 ring-1 ring-inset ring-slate-950/20">
                   <Image
                     src="/images/office-signboard.webp"
                     alt={`${business.name} office signboard at ${business.address_city}`}
                     fill
+                    loading="lazy"
                     sizes="(max-width: 1024px) 100vw, 50vw"
                     className="object-cover transition duration-500 ease-out motion-safe:group-hover:scale-[1.05]"
                   />
-                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/40 via-transparent to-transparent opacity-0 transition duration-300 group-hover:opacity-100" />
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/55 via-slate-950/10 to-slate-950/15 transition duration-300 group-hover:from-slate-950/40" />
                 </div>
                 <div className="border-t border-slate-100 p-4">
                   <p className="text-sm font-bold text-[#0b2a4a] transition group-hover:text-[#c83226]">
@@ -349,6 +384,11 @@ export function TradePortalClient({ data }: TradePortalClientProps) {
           onCommodityChange={setSelectedCommodity}
           destinationPort={selectedPort}
           onDestinationPortChange={setSelectedPort}
+          basket={selectedBasket}
+          onRemoveBasketItem={(item) =>
+            setSelectedBasket((prev) => prev.filter((x) => x !== item))
+          }
+          onClearBasket={() => setSelectedBasket([])}
         />
       </main>
 
@@ -402,6 +442,14 @@ export function TradePortalClient({ data }: TradePortalClientProps) {
               <li>
                 <a href="#contact" className="hover:text-white">
                   Contact
+                </a>
+              </li>
+              <li>
+                <a
+                  href="/api/company-profile"
+                  className="font-semibold text-amber-300 hover:text-white"
+                >
+                  Download Company Profile (PDF)
                 </a>
               </li>
             </ul>

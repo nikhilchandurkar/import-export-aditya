@@ -124,22 +124,32 @@ const DIVISIONS = [
 
 const FREIGHT_MODES = [
   {
-    id: "sea",
-    label: "Sea Freight (FCL / LCL)",
-    note: "Full container or consolidated loads for bulk agri & infrastructure cargo.",
+    id: "sea-20",
+    label: "20ft Dry Container",
+    loadSpec: "Standard ISO Payload: ~24–26 MT Grains / Packed Bags (~33 CBM)",
+    note: "Best suited for dense cargo: Basmati & Non-Basmati Rice, Pulses, Cereals, and Bagged Spices.",
     icon: Ship,
+  },
+  {
+    id: "sea-40",
+    label: "40ft High-Cube",
+    loadSpec: "Standard ISO Payload: ~26–28 MT Mixed Cargo (~76 CBM)",
+    note: "Ideal for lighter volume cartons, FMCG shipments, mixed pallet loads, and Electrical Equipment.",
+    icon: Package,
+  },
+  {
+    id: "reefer",
+    label: "Reefer (Chilled)",
+    loadSpec: "Controlled Chilled Temps · Tender Coconut / Fruits / Onions",
+    note: "Ventilated & temperature-controlled ocean containers preserving freshness for perishable produce.",
+    icon: Truck,
   },
   {
     id: "air",
     label: "Air Cargo",
-    note: "Priority dispatch for perishable produce, samples, and urgent electrical spares.",
+    loadSpec: "Fast Dispatch · Commercial Samples & High-Value Hardware",
+    note: "Priority air freight for time-sensitive fresh produce, samples, and urgent electrical spares.",
     icon: Plane,
-  },
-  {
-    id: "road",
-    label: "Domestic Road",
-    note: "Point-to-point transport across India and inland ICD / port handover.",
-    icon: Truck,
   },
 ] as const;
 
@@ -148,7 +158,7 @@ export function TradeOperationsStrip({
 }: TradeOperationsStripProps) {
   const [divisionId, setDivisionId] = useState<"agri" | "infra">("agri");
   const [activeStepIdx, setActiveStepIdx] = useState<number>(0);
-  const [freightModeId, setFreightModeId] = useState<string>("sea");
+  const [freightModeId, setFreightModeId] = useState<string>("sea-20");
 
   const division =
     DIVISIONS.find((d) => d.id === divisionId) ?? DIVISIONS[0];
@@ -272,12 +282,17 @@ export function TradeOperationsStrip({
               </div>
             </div>
 
-            {/* Interactive Freight Modes Selector */}
+            {/* Interactive Container Load Reference & Freight Presets */}
             <div className="mt-6 border-t border-slate-200 pt-5">
-              <p className="text-xs font-bold text-[#0b2a4a]">
-                Supported Freight Modes (Incoterms: EXW · FOB · CIF)
-              </p>
-              <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-xs font-bold text-[#0b2a4a]">
+                  Container Load Reference &amp; Freight Options (EXW · FOB · CIF)
+                </p>
+                <span className="text-[11px] font-medium text-slate-500">
+                  Standard ISO presets
+                </span>
+              </div>
+              <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                 {FREIGHT_MODES.map((mode) => {
                   const ModeIcon = mode.icon;
                   const active = mode.id === freightModeId;
@@ -302,9 +317,12 @@ export function TradeOperationsStrip({
                   );
                 })}
               </div>
-              <p className="mt-2.5 text-xs text-slate-600">
-                {activeFreight.note}
-              </p>
+              <div className="mt-3 rounded-xl border border-slate-200 bg-white p-3.5 text-xs">
+                <p className="font-mono font-bold text-[#0b2a4a]">
+                  {activeFreight.loadSpec}
+                </p>
+                <p className="mt-1 text-slate-600">{activeFreight.note}</p>
+              </div>
             </div>
           </div>
 

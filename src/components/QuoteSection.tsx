@@ -12,7 +12,9 @@ import {
   Phone,
   Send,
   ShieldCheck,
+  ShoppingBag,
   UserCheck,
+  X,
 } from "lucide-react";
 import type { BusinessProfile, Product, ServiceItem } from "@/types/trade";
 
@@ -24,6 +26,9 @@ interface QuoteSectionProps {
   onCommodityChange: (value: string) => void;
   destinationPort: string;
   onDestinationPortChange: (value: string) => void;
+  basket: string[];
+  onRemoveBasketItem: (name: string) => void;
+  onClearBasket: () => void;
 }
 
 interface InquiryReceipt {
@@ -48,6 +53,9 @@ export function QuoteSection({
   onCommodityChange,
   destinationPort,
   onDestinationPortChange,
+  basket,
+  onRemoveBasketItem,
+  onClearBasket,
 }: QuoteSectionProps) {
   const [companyName, setCompanyName] = useState("");
   const [contactName, setContactName] = useState("");
@@ -73,6 +81,9 @@ export function QuoteSection({
 
   const mapsLink = "https://maps.app.goo.gl/tjWfhd5MBQtFQFLd6";
 
+  const effectiveCommodity =
+    basket.length > 0 ? basket.join(", ") : commodity;
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg(null);
@@ -88,7 +99,7 @@ export function QuoteSection({
           email,
           phone,
           destinationPort,
-          commodity,
+          commodity: effectiveCommodity,
           quantityMt,
           incoterm,
           notes,
@@ -108,6 +119,7 @@ export function QuoteSection({
         onDestinationPortChange("");
         setQuantityMt("");
         setNotes("");
+        onClearBasket();
       }
     } catch {
       setErrorMsg(
@@ -311,6 +323,42 @@ export function QuoteSection({
               <p className="mt-1 text-sm text-slate-600">
                 All enquiries are logged directly to our desk for prompt follow-up.
               </p>
+
+              {basket.length > 0 && !receipt && (
+                <div className="mt-5 rounded-xl border border-amber-200 bg-amber-50/70 p-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#0b2a4a]">
+                      <ShoppingBag className="h-3.5 w-3.5 text-[#c83226]" />
+                      <span>Mixed Container Quote Basket ({basket.length})</span>
+                    </span>
+                    <button
+                      type="button"
+                      onClick={onClearBasket}
+                      className="text-[11px] font-semibold text-[#c83226] hover:underline"
+                    >
+                      Clear all
+                    </button>
+                  </div>
+                  <div className="mt-2.5 flex flex-wrap gap-2">
+                    {basket.map((item) => (
+                      <span
+                        key={item}
+                        className="inline-flex items-center gap-1.5 rounded-full border border-[#0b2a4a]/20 bg-white px-3 py-1 text-xs font-semibold text-[#0b2a4a]"
+                      >
+                        <span>{item}</span>
+                        <button
+                          type="button"
+                          aria-label={`Remove ${item} from basket`}
+                          onClick={() => onRemoveBasketItem(item)}
+                          className="rounded-full p-0.5 text-slate-400 hover:bg-slate-100 hover:text-[#c83226]"
+                        >
+                          <X className="h-3 w-3" />
+                        </button>
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
 
               {receipt ? (
                 <div className="mt-6 space-y-4 rounded-xl border border-emerald-200 bg-emerald-50 p-5">

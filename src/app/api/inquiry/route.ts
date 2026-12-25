@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { sendInquiryNotification } from "@/lib/mailer";
 
 interface InquiryPayload {
   companyName?: string;
@@ -48,15 +49,30 @@ export async function POST(request: NextRequest) {
       },
     });
 
+    const emailResult = await sendInquiryNotification({
+      referenceId: created.referenceId,
+      companyName: created.companyName,
+      contactName: created.contactName,
+      email: created.email,
+      phone: created.phone,
+      destinationPort: created.destinationPort,
+      commodity: created.commodity,
+      quantityMt: created.quantityMt,
+      incoterm: created.incoterm,
+      notes: created.notes,
+    });
+
     return NextResponse.json(
       {
         accepted: true,
         referenceId: created.referenceId,
         receivedAt: created.createdAt.toISOString(),
+        emailAlert: emailResult.sent ? "sent" : emailResult.skipped ? "smtp_not_configured" : "failed",
         summary: {
           companyName: created.companyName,
           contactName: created.contactName,
           email: created.email,
+          phone: created.phone,
           destinationPort: created.destinationPort,
           commodity: created.commodity,
           quantityMt: created.quantityMt,
