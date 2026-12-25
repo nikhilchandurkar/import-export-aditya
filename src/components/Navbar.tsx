@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Mail, MapPin, Menu, MessageCircle, Phone, ShieldCheck, X } from "lucide-react";
 import type { BusinessProfile } from "@/types/trade";
 
@@ -11,14 +11,37 @@ interface NavbarProps {
 
 const navLinks = [
   { href: "#", label: "Home" },
-  { href: "#about", label: "About" },
-  { href: "#services", label: "Services" },
   { href: "#products", label: "Products" },
+  { href: "#trade-routes", label: "Logistics" },
+  { href: "#services", label: "Services" },
+  { href: "#about", label: "About" },
   { href: "#contact", label: "Contact" },
 ];
 
 export function Navbar({ business }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [scrollPct, setScrollPct] = useState(0);
+
+  useEffect(() => {
+    const updateProgress = () => {
+      const docHeight =
+        document.documentElement.scrollHeight - window.innerHeight;
+      if (docHeight <= 0) {
+        setScrollPct(0);
+        return;
+      }
+      const next = Math.min(100, Math.max(0, (window.scrollY / docHeight) * 100));
+      setScrollPct(next);
+    };
+
+    window.addEventListener("scroll", updateProgress, { passive: true });
+    window.addEventListener("resize", updateProgress, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", updateProgress);
+      window.removeEventListener("resize", updateProgress);
+    };
+  }, []);
+
   const waHref = `https://wa.me/${business.phone_raw}?text=${encodeURIComponent(
     "Hello Asha Infinity Global, I would like to know more about your services."
   )}`;
@@ -76,12 +99,12 @@ export function Navbar({ business }: NavbarProps) {
             </div>
           </a>
 
-          <nav className="hidden items-center gap-7 md:flex" aria-label="Primary">
+          <nav className="hidden items-center gap-6 lg:gap-7 md:flex" aria-label="Primary">
             {navLinks.map((link) => (
               <a
                 key={link.label}
                 href={link.href}
-                className="text-sm font-semibold text-slate-600 transition hover:text-[#0b2a4a]"
+                className="text-sm font-semibold text-slate-600 transition hover:text-[#c83226]"
               >
                 {link.label}
               </a>
@@ -109,6 +132,14 @@ export function Navbar({ business }: NavbarProps) {
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
+        </div>
+
+        {/* Smooth GPU scroll reading progress indicator */}
+        <div className="h-[2px] w-full bg-transparent">
+          <div
+            style={{ width: `${scrollPct}%` }}
+            className="h-full bg-gradient-to-r from-[#0b2a4a] via-[#c83226] to-amber-500 transition-[width] duration-75"
+          />
         </div>
 
         {mobileOpen && (

@@ -21,7 +21,10 @@ import type { TradeOverviewPayload } from "@/types/trade";
 import { Navbar } from "@/components/Navbar";
 import { HeroCarousel } from "@/components/HeroCarousel";
 import { CommodityCarousel } from "@/components/CommodityCarousel";
+import { TradeOperationsStrip } from "@/components/TradeOperationsStrip";
 import { QuoteSection } from "@/components/QuoteSection";
+import { InitialLoader } from "@/components/InitialLoader";
+import { Reveal } from "@/components/Reveal";
 
 interface TradePortalClientProps {
   data: TradeOverviewPayload;
@@ -34,9 +37,11 @@ export function TradePortalClient({ data }: TradePortalClientProps) {
   const [selectedCommodity, setSelectedCommodity] = useState<string>(
     products[0]?.name || services[0]?.title || "Coconut"
   );
+  const [selectedPort, setSelectedPort] = useState<string>("");
 
-  const handleRequestQuote = (itemName: string) => {
+  const handleRequestQuote = (itemName: string, portName?: string) => {
     setSelectedCommodity(itemName);
+    if (portName) setSelectedPort(portName);
     const target = document.getElementById("contact");
     if (target) {
       target.scrollIntoView({ behavior: "smooth" });
@@ -45,6 +50,7 @@ export function TradePortalClient({ data }: TradePortalClientProps) {
 
   return (
     <>
+      <InitialLoader />
       <Navbar business={business} />
 
       <main className="flex-1">
@@ -141,36 +147,46 @@ export function TradePortalClient({ data }: TradePortalClientProps) {
         <CommodityCarousel
           products={products}
           phoneRaw={business.phone_raw}
-          onRequestQuote={handleRequestQuote}
+          onRequestQuote={(name) => handleRequestQuote(name)}
         />
+
+        {/* Interactive Trade Routes, Cargo Modes & Compliance Estimator */}
+        <Reveal>
+          <TradeOperationsStrip
+            onSelectCorridor={(commodityName, portName) =>
+              handleRequestQuote(commodityName, portName)
+            }
+          />
+        </Reveal>
 
         {/* Core Trade & Logistics Services */}
         <section
           id="services"
-          className="border-t border-slate-200 bg-white py-16 sm:py-20"
+          className="border-t border-slate-200 bg-slate-50 py-16 sm:py-20"
         >
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="max-w-2xl">
-              <p className="text-xs font-bold uppercase tracking-widest text-amber-600">
-                End-to-End Execution
-              </p>
-              <h2 className="mt-1.5 text-2xl font-extrabold tracking-tight text-[#0b2a4a] sm:text-3xl">
-                Import-Export &amp; Logistics Services
-              </h2>
-              <p className="mt-2 text-sm leading-relaxed text-slate-600">
-                Practical trade coordination covering Indian supplier verification,
-                export paperwork, cargo packing, and international freight.
-              </p>
-            </div>
+            <Reveal>
+              <div className="max-w-2xl">
+                <p className="text-xs font-bold uppercase tracking-widest text-[#c83226]">
+                  End-to-End Execution
+                </p>
+                <h2 className="mt-1.5 text-2xl font-extrabold tracking-tight text-[#0b2a4a] sm:text-3xl">
+                  Import-Export &amp; Logistics Services
+                </h2>
+                <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                  Practical trade coordination covering Indian supplier
+                  verification, export paperwork, cargo packing, and
+                  international freight.
+                </p>
+              </div>
+            </Reveal>
 
             <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
               {services.map((service, idx) => {
                 const Icon = SERVICE_ICONS[idx % SERVICE_ICONS.length];
                 return (
-                  <article
-                    key={service.slug}
-                    className="flex flex-col rounded-2xl border border-slate-200 bg-white p-6 shadow-xs transition hover:border-slate-300 hover:shadow-md"
-                  >
+                  <Reveal key={service.slug} delayMs={(idx % 3) * 80}>
+                    <article className="flex h-full flex-col rounded-2xl border border-slate-200 bg-white p-6 shadow-xs transition duration-300 hover:-translate-y-0.5 hover:border-[#0b2a4a]/30 hover:shadow-md">
                     <div className="flex items-start justify-between gap-3">
                       <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#0b2a4a]/10 text-[#0b2a4a]">
                         <Icon className="h-5 w-5" />
@@ -218,7 +234,8 @@ export function TradePortalClient({ data }: TradePortalClientProps) {
                         <ArrowRight className="h-3.5 w-3.5" />
                       </button>
                     </div>
-                  </article>
+                    </article>
+                  </Reveal>
                 );
               })}
             </div>
@@ -228,7 +245,7 @@ export function TradePortalClient({ data }: TradePortalClientProps) {
         {/* About & Verified Business Signboard */}
         <section
           id="about"
-          className="border-t border-slate-200 bg-slate-50 py-16 sm:py-20"
+          className="border-t border-slate-200 bg-white py-16 sm:py-20"
         >
           <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:items-center lg:px-8">
             <div className="lg:col-span-6">
@@ -304,30 +321,32 @@ export function TradePortalClient({ data }: TradePortalClientProps) {
         {/* FAQs */}
         {faqs.length > 0 && (
           <section className="border-t border-slate-200 bg-white py-16">
-            <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-              <div className="text-center">
-                <p className="text-xs font-bold uppercase tracking-widest text-amber-600">
-                  Trade Information
-                </p>
-                <h2 className="mt-1.5 text-2xl font-extrabold text-[#0b2a4a]">
-                  Frequently Asked Questions
-                </h2>
-              </div>
+            <Reveal>
+              <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+                <div className="text-center">
+                  <p className="text-xs font-bold uppercase tracking-widest text-[#c83226]">
+                    Trade Information
+                  </p>
+                  <h2 className="mt-1.5 text-2xl font-extrabold text-[#0b2a4a]">
+                    Frequently Asked Questions
+                  </h2>
+                </div>
 
-              <div className="mt-8 divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white shadow-xs">
-                {faqs.map((faq, idx) => (
-                  <details key={faq.id} open={idx === 0} className="group p-5">
-                    <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-bold text-[#0b2a4a]">
-                      <span>{faq.question}</span>
-                      <ChevronDown className="h-4 w-4 shrink-0 text-slate-400 transition group-open:rotate-180" />
-                    </summary>
-                    <p className="mt-2.5 text-sm leading-relaxed text-slate-600">
-                      {faq.answer}
-                    </p>
-                  </details>
-                ))}
+                <div className="mt-8 divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white shadow-xs">
+                  {faqs.map((faq, idx) => (
+                    <details key={faq.id} open={idx === 0} className="group p-5">
+                      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-bold text-[#0b2a4a]">
+                        <span>{faq.question}</span>
+                        <ChevronDown className="h-4 w-4 shrink-0 text-slate-400 transition group-open:rotate-180" />
+                      </summary>
+                      <p className="mt-2.5 text-sm leading-relaxed text-slate-600">
+                        {faq.answer}
+                      </p>
+                    </details>
+                  ))}
+                </div>
               </div>
-            </div>
+            </Reveal>
           </section>
         )}
 
@@ -337,6 +356,8 @@ export function TradePortalClient({ data }: TradePortalClientProps) {
           services={services}
           commodity={selectedCommodity}
           onCommodityChange={setSelectedCommodity}
+          destinationPort={selectedPort}
+          onDestinationPortChange={setSelectedPort}
         />
       </main>
 

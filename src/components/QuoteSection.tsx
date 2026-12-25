@@ -10,6 +10,8 @@ interface QuoteSectionProps {
   services: ServiceItem[];
   commodity: string;
   onCommodityChange: (value: string) => void;
+  destinationPort: string;
+  onDestinationPortChange: (value: string) => void;
 }
 
 interface InquiryReceipt {
@@ -32,12 +34,13 @@ export function QuoteSection({
   services,
   commodity,
   onCommodityChange,
+  destinationPort,
+  onDestinationPortChange,
 }: QuoteSectionProps) {
   const [companyName, setCompanyName] = useState("");
   const [contactName, setContactName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
-  const [destinationPort, setDestinationPort] = useState("");
   const [quantityMt, setQuantityMt] = useState("");
   const [incoterm, setIncoterm] = useState("CIF");
   const [notes, setNotes] = useState("");
@@ -77,7 +80,7 @@ export function QuoteSection({
         setContactName("");
         setEmail("");
         setPhone("");
-        setDestinationPort("");
+        onDestinationPortChange("");
         setQuantityMt("");
         setNotes("");
       }
@@ -339,7 +342,7 @@ export function QuoteSection({
                         id="rfq-port"
                         type="text"
                         value={destinationPort}
-                        onChange={(e) => setDestinationPort(e.target.value)}
+                        onChange={(e) => onDestinationPortChange(e.target.value)}
                         placeholder="e.g. Jebel Ali UAE, UK, USA"
                         className="rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-[#0b2a4a] focus:border-[#0b2a4a] focus:outline-none"
                       />
