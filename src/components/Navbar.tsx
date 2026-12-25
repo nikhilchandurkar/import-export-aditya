@@ -1,68 +1,54 @@
 "use client";
 
 import { useState } from "react";
-import { Menu, RotateCcw, Ship, X } from "lucide-react";
-
-interface NavbarProps {
-  onReplayLoader: () => void;
-}
+import { Menu, Ship, X } from "lucide-react";
 
 const navLinks = [
-  { href: "#commodities", label: "Commodities" },
-  { href: "#supply-chain", label: "Supply Chain" },
-  { href: "#markets", label: "Global Markets" },
-  { href: "#initiatives", label: "Initiatives" },
-  { href: "#quote", label: "Request Quote" },
+  { href: "#commodities", label: "Products" },
+  { href: "#supply-chain", label: "Process" },
+  { href: "#markets", label: "Destinations" },
+  { href: "#quote", label: "Inquiry" },
 ];
 
-export function Navbar({ onReplayLoader }: NavbarProps) {
+export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-white/10 bg-[#0b0f14]/85 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 backdrop-blur-md">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8">
         <a
           href="#"
-          className="flex items-center gap-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#e86a17]"
+          className="flex items-center gap-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c85a17]"
         >
-          <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-[#e86a17] text-white shadow-sm">
-            <Ship className="h-4 w-4" />
+          <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#0f233a] text-white shadow-sm">
+            <Ship className="h-5 w-5" />
           </span>
           <div className="leading-tight">
-            <span className="block text-base font-bold tracking-tight text-white">
-              ADITYA TRADE
+            <span className="block text-base font-extrabold tracking-tight text-[#0f233a]">
+              ADITYA
             </span>
-            <span className="block font-mono text-[10px] uppercase tracking-widest text-slate-400">
-              Import · Export
+            <span className="block font-mono text-[10px] uppercase tracking-widest text-slate-500">
+              Import &amp; Export
             </span>
           </div>
         </a>
 
-        <nav className="hidden items-center gap-7 md:flex" aria-label="Primary">
+        <nav className="hidden items-center gap-8 md:flex" aria-label="Primary">
           {navLinks.map((link) => (
             <a
               key={link.href}
               href={link.href}
-              className="text-sm font-medium text-slate-300 transition hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#e86a17]"
+              className="text-sm font-semibold text-slate-600 transition hover:text-[#0f233a] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#c85a17]"
             >
               {link.label}
             </a>
           ))}
         </nav>
 
-        <div className="hidden items-center gap-3 md:flex">
-          <button
-            type="button"
-            onClick={onReplayLoader}
-            title="Replay 2s cargo loader"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-xs font-medium text-slate-300 transition hover:bg-white/10 hover:text-white active:scale-[0.98]"
-          >
-            <RotateCcw className="h-3.5 w-3.5" />
-            <span>2s Loader</span>
-          </button>
+        <div className="hidden items-center md:flex">
           <a
             href="#quote"
-            className="inline-flex items-center rounded-lg bg-[#c24f08] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#a84306] active:scale-[0.98]"
+            className="inline-flex items-center rounded-xl bg-[#c85a17] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#ad4b10] active:scale-[0.98]"
           >
             Request Quote
           </a>
@@ -73,36 +59,25 @@ export function Navbar({ onReplayLoader }: NavbarProps) {
           aria-label="Toggle navigation menu"
           aria-expanded={mobileOpen}
           onClick={() => setMobileOpen((prev) => !prev)}
-          className="inline-flex items-center justify-center rounded-lg border border-white/10 p-2 text-slate-200 md:hidden"
+          className="inline-flex items-center justify-center rounded-lg border border-slate-200 p-2 text-[#0f233a] md:hidden"
         >
           {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
       </div>
 
       {mobileOpen && (
-        <div className="border-t border-white/10 bg-[#0b0f14] px-4 py-4 md:hidden">
+        <div className="border-t border-slate-200 bg-white px-4 py-4 md:hidden">
           <div className="flex flex-col gap-3">
             {navLinks.map((link) => (
               <a
                 key={link.href}
                 href={link.href}
                 onClick={() => setMobileOpen(false)}
-                className="rounded-lg px-2 py-1.5 text-sm font-medium text-slate-200 hover:bg-white/5"
+                className="rounded-lg px-2 py-1.5 text-sm font-semibold text-slate-700 hover:bg-slate-100"
               >
                 {link.label}
               </a>
             ))}
-            <button
-              type="button"
-              onClick={() => {
-                setMobileOpen(false);
-                onReplayLoader();
-              }}
-              className="inline-flex items-center gap-2 rounded-lg border border-white/10 px-3 py-2 text-xs font-medium text-slate-300"
-            >
-              <RotateCcw className="h-3.5 w-3.5" />
-              Replay 2s Cargo Loader
-            </button>
           </div>
         </div>
       )}

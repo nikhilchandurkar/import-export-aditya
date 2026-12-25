@@ -89,36 +89,36 @@ export function QuoteSection({
   return (
     <section
       id="quote"
-      className="border-t border-white/10 bg-[#0b0f14] py-20 sm:py-24"
+      className="border-t border-slate-200 bg-[#faf9f6] py-16 sm:py-20"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
           <div className="lg:col-span-5">
-            <p className="font-mono text-xs uppercase tracking-wider text-[#f5883b]">
+            <p className="font-mono text-xs font-semibold uppercase tracking-wider text-[#c85a17]">
               Export RFQ Builder
             </p>
-            <h2 className="mt-3 text-3xl font-bold tracking-tight text-white sm:text-4xl">
+            <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-[#0f233a] sm:text-4xl">
               Request an Export Quote
             </h2>
-            <p className="mt-3 text-base leading-relaxed text-slate-300">
+            <p className="mt-3 text-base leading-relaxed text-slate-600">
               Select a commodity, container volume, Incoterm (FOB / CIF / CFR),
-              and destination port to generate a structured export RFQ for{" "}
+              and destination port to generate a structured export inquiry for{" "}
               {company.name}.
             </p>
 
-            <div className="mt-8 space-y-5 border-t border-white/10 pt-6 text-sm">
+            <div className="mt-8 space-y-5 border-t border-slate-200 pt-6 text-sm">
               <div className="flex items-start gap-3">
-                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#e86a17]" />
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#c85a17]" />
                 <div>
-                  <p className="font-semibold text-white">Origin Hub</p>
-                  <p className="mt-0.5 text-slate-300">{company.hq_address}</p>
+                  <p className="font-bold text-[#0f233a]">Origin Hub</p>
+                  <p className="mt-0.5 text-slate-600">{company.hq_address}</p>
                 </div>
               </div>
               <div className="flex items-start gap-3">
-                <FileText className="mt-0.5 h-4 w-4 shrink-0 text-[#e86a17]" />
+                <FileText className="mt-0.5 h-4 w-4 shrink-0 text-[#c85a17]" />
                 <div>
-                  <p className="font-semibold text-white">Supported Trade Terms</p>
-                  <p className="mt-0.5 text-slate-300">
+                  <p className="font-bold text-[#0f233a]">Supported Trade Terms</p>
+                  <p className="mt-0.5 text-slate-600">
                     FOB (Mundra / JNPT), CIF, and CFR container pricing with
                     custom bag or carton specs.
                   </p>
@@ -128,17 +128,17 @@ export function QuoteSection({
           </div>
 
           <div className="lg:col-span-7">
-            <div className="rounded-2xl border border-white/10 bg-[#121821] p-6 sm:p-8">
+            <div className="rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm">
               {receipt ? (
                 <div className="space-y-4">
-                  <div className="inline-flex items-center gap-2 rounded-full bg-emerald-500/15 px-3 py-1 text-xs font-semibold text-emerald-300 border border-emerald-500/30">
+                  <div className="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 border border-emerald-200">
                     <CheckCircle2 className="h-4 w-4" />
                     <span>RFQ Generated · Ref {receipt.referenceId}</span>
                   </div>
-                  <h3 className="text-xl font-bold text-white">
+                  <h3 className="text-xl font-bold text-[#0f233a]">
                     Export Inquiry Ready for {receipt.summary.commodity}
                   </h3>
-                  <div className="rounded-xl border border-white/10 bg-[#0b0f14] p-4 font-mono text-xs text-slate-200 space-y-1">
+                  <div className="rounded-2xl border border-slate-200 bg-[#faf9f6] p-4 font-mono text-xs text-slate-700 space-y-1">
                     <p>Buyer: {receipt.summary.contactName} ({receipt.summary.companyName})</p>
                     <p>Email: {receipt.summary.email}</p>
                     <p>Destination: {receipt.summary.destinationPort} ({receipt.summary.incoterm})</p>
@@ -148,7 +148,7 @@ export function QuoteSection({
                     <button
                       type="button"
                       onClick={copySummary}
-                      className="inline-flex items-center gap-2 rounded-lg bg-[#c24f08] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#a84306]"
+                      className="inline-flex items-center gap-2 rounded-xl bg-[#0f233a] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#19375a]"
                     >
                       <Copy className="h-4 w-4" />
                       <span>{copied ? "Copied RFQ" : "Copy RFQ Summary"}</span>
@@ -156,7 +156,7 @@ export function QuoteSection({
                     <button
                       type="button"
                       onClick={() => setReceipt(null)}
-                      className="rounded-lg border border-white/15 px-4 py-2.5 text-sm font-medium text-slate-200 hover:bg-white/5"
+                      className="rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
                     >
                       New Inquiry
                     </button>
@@ -168,7 +168,7 @@ export function QuoteSection({
                     <div className="flex flex-col gap-2">
                       <label
                         htmlFor="rfq-name"
-                        className="text-xs font-semibold text-slate-200"
+                        className="text-xs font-semibold text-[#0f233a]"
                       >
                         Contact Name *
                       </label>
@@ -179,14 +179,14 @@ export function QuoteSection({
                         value={contactName}
                         onChange={(e) => setContactName(e.target.value)}
                         placeholder="Your name"
-                        className="rounded-xl border border-white/10 bg-[#0b0f14] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-400 focus:border-[#e86a17] focus:outline-none"
+                        className="rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-[#0f233a] placeholder:text-slate-400 focus:border-[#c85a17] focus:outline-none"
                       />
                     </div>
 
                     <div className="flex flex-col gap-2">
                       <label
                         htmlFor="rfq-company"
-                        className="text-xs font-semibold text-slate-200"
+                        className="text-xs font-semibold text-[#0f233a]"
                       >
                         Company / Importer
                       </label>
@@ -196,7 +196,7 @@ export function QuoteSection({
                         value={companyName}
                         onChange={(e) => setCompanyName(e.target.value)}
                         placeholder="Company name"
-                        className="rounded-xl border border-white/10 bg-[#0b0f14] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-400 focus:border-[#e86a17] focus:outline-none"
+                        className="rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-[#0f233a] placeholder:text-slate-400 focus:border-[#c85a17] focus:outline-none"
                       />
                     </div>
                   </div>
@@ -205,7 +205,7 @@ export function QuoteSection({
                     <div className="flex flex-col gap-2">
                       <label
                         htmlFor="rfq-email"
-                        className="text-xs font-semibold text-slate-200"
+                        className="text-xs font-semibold text-[#0f233a]"
                       >
                         Business Email *
                       </label>
@@ -216,14 +216,14 @@ export function QuoteSection({
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         placeholder="name@company.com"
-                        className="rounded-xl border border-white/10 bg-[#0b0f14] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-400 focus:border-[#e86a17] focus:outline-none"
+                        className="rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-[#0f233a] placeholder:text-slate-400 focus:border-[#c85a17] focus:outline-none"
                       />
                     </div>
 
                     <div className="flex flex-col gap-2">
                       <label
                         htmlFor="rfq-port"
-                        className="text-xs font-semibold text-slate-200"
+                        className="text-xs font-semibold text-[#0f233a]"
                       >
                         Destination Port
                       </label>
@@ -232,7 +232,7 @@ export function QuoteSection({
                         type="text"
                         value={destinationPort}
                         onChange={(e) => setDestinationPort(e.target.value)}
-                        className="rounded-xl border border-white/10 bg-[#0b0f14] px-3.5 py-2.5 text-sm text-white focus:border-[#e86a17] focus:outline-none"
+                        className="rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-[#0f233a] focus:border-[#c85a17] focus:outline-none"
                       />
                     </div>
                   </div>
@@ -241,7 +241,7 @@ export function QuoteSection({
                     <div className="flex flex-col gap-2 sm:col-span-1">
                       <label
                         htmlFor="rfq-commodity"
-                        className="text-xs font-semibold text-slate-200"
+                        className="text-xs font-semibold text-[#0f233a]"
                       >
                         Commodity *
                       </label>
@@ -252,7 +252,7 @@ export function QuoteSection({
                           onCommodityChange(e.target.value);
                           setReceipt(null);
                         }}
-                        className="rounded-xl border border-white/10 bg-[#0b0f14] px-3 py-2.5 text-sm text-white focus:border-[#e86a17] focus:outline-none"
+                        className="rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-[#0f233a] focus:border-[#c85a17] focus:outline-none"
                       >
                         {products.map((p) => (
                           <option key={p.slug} value={p.name}>
@@ -265,7 +265,7 @@ export function QuoteSection({
                     <div className="flex flex-col gap-2">
                       <label
                         htmlFor="rfq-qty"
-                        className="text-xs font-semibold text-slate-200"
+                        className="text-xs font-semibold text-[#0f233a]"
                       >
                         Container / Volume
                       </label>
@@ -274,14 +274,14 @@ export function QuoteSection({
                         type="text"
                         value={quantityMt}
                         onChange={(e) => setQuantityMt(e.target.value)}
-                        className="rounded-xl border border-white/10 bg-[#0b0f14] px-3.5 py-2.5 text-sm text-white focus:border-[#e86a17] focus:outline-none"
+                        className="rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-[#0f233a] focus:border-[#c85a17] focus:outline-none"
                       />
                     </div>
 
                     <div className="flex flex-col gap-2">
                       <label
                         htmlFor="rfq-incoterm"
-                        className="text-xs font-semibold text-slate-200"
+                        className="text-xs font-semibold text-[#0f233a]"
                       >
                         Incoterm
                       </label>
@@ -289,7 +289,7 @@ export function QuoteSection({
                         id="rfq-incoterm"
                         value={incoterm}
                         onChange={(e) => setIncoterm(e.target.value)}
-                        className="rounded-xl border border-white/10 bg-[#0b0f14] px-3 py-2.5 text-sm text-white focus:border-[#e86a17] focus:outline-none"
+                        className="rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm text-[#0f233a] focus:border-[#c85a17] focus:outline-none"
                       >
                         <option value="CIF">CIF (Cost, Insurance, Freight)</option>
                         <option value="FOB">FOB (Mundra / JNPT)</option>
@@ -301,7 +301,7 @@ export function QuoteSection({
                   <div className="flex flex-col gap-2">
                     <label
                       htmlFor="rfq-notes"
-                      className="text-xs font-semibold text-slate-200"
+                      className="text-xs font-semibold text-[#0f233a]"
                     >
                       Grade &amp; Packaging Notes
                     </label>
@@ -311,12 +311,12 @@ export function QuoteSection({
                       value={notes}
                       onChange={(e) => setNotes(e.target.value)}
                       placeholder="Specify bag weight, grade, or packaging requirements."
-                      className="rounded-xl border border-white/10 bg-[#0b0f14] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-400 focus:border-[#e86a17] focus:outline-none"
+                      className="rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-[#0f233a] placeholder:text-slate-400 focus:border-[#c85a17] focus:outline-none"
                     />
                   </div>
 
                   {errorMsg && (
-                    <p role="alert" className="text-xs font-medium text-rose-400">
+                    <p role="alert" className="text-xs font-medium text-rose-600">
                       {errorMsg}
                     </p>
                   )}
@@ -325,7 +325,7 @@ export function QuoteSection({
                     <button
                       type="submit"
                       disabled={submitting}
-                      className="inline-flex items-center gap-2 rounded-xl bg-[#c24f08] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#a84306] active:scale-[0.98] disabled:opacity-60"
+                      className="inline-flex items-center gap-2 rounded-xl bg-[#c85a17] px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#ad4b10] active:scale-[0.98] disabled:opacity-60"
                     >
                       <Send className="h-4 w-4" />
                       <span>{submitting ? "Generating RFQ..." : "Generate Export RFQ"}</span>

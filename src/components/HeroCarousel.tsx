@@ -21,26 +21,26 @@ const SLIDES = [
   {
     id: "port",
     image: "/images/hero-port.webp",
-    eyebrow: "INDIAN AGRICULTURAL EXPORTS",
-    title: "Global Agricultural Trade, Delivered Fresh",
+    eyebrow: "Indian Agricultural Exports",
+    title: "Global Trade, Delivered Fresh",
     subtitle: "Rice, spices, pulses, cereals, coconuts & fresh produce packed for export.",
-    badge: "FOB / CIF Containers",
+    badge: "Sea & Air Dispatch",
   },
   {
     id: "farm",
     image: "/images/farm-harvest.webp",
-    eyebrow: "HARVEST-GRADE COMMODITIES",
+    eyebrow: "Harvest-Grade Produce",
     title: "7 Core Export Product Lines",
-    subtitle: "Graded grains, botanical spices, pulses, vegetables, and seasonal fruits.",
-    badge: "Sortex & Export Graded",
+    subtitle: "Graded grains, botanical spices, lentils, vegetables & seasonal fruits.",
+    badge: "Export Graded",
   },
   {
     id: "dubai",
     image: "/images/dubai-hub.webp",
-    eyebrow: "INTERNATIONAL PORT LANES",
-    title: "GCC, Europe & Global Destinations",
+    eyebrow: "International Shipping Lanes",
+    title: "GCC, Europe & Global Ports",
     subtitle: "Dry FCL, reefer sea containers, and air freight packaging options.",
-    badge: "Sea & Air Dispatch",
+    badge: "FOB / CIF Terms",
   },
 ];
 
@@ -65,148 +65,151 @@ export function HeroCarousel({ productCount }: HeroCarouselProps) {
 
   return (
     <section
-      className="relative overflow-hidden bg-[#0b0f14] min-h-[86svh] flex flex-col justify-between"
+      className="bg-[#faf9f6] py-10 sm:py-14 lg:py-16"
       aria-roledescription="carousel"
       aria-label="Aditya Import-Export Visual Highlights"
     >
-      <div className="absolute inset-0">
-        {SLIDES.map((slide, idx) => (
-          <div
-            key={slide.id}
-            className={`absolute inset-0 transition-opacity duration-700 ${
-              idx === activeIndex ? "opacity-100" : "opacity-0 pointer-events-none"
-            }`}
-          >
-            <Image
-              src={slide.image}
-              alt={slide.title}
-              fill
-              priority={idx === 0}
-              sizes="100vw"
-              className="object-cover object-center"
-            />
-          </div>
-        ))}
-        <div className="absolute inset-0 bg-gradient-to-r from-[#0b0f14]/92 via-[#0b0f14]/65 to-[#0b0f14]/25" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#0b0f14] via-transparent to-[#0b0f14]/35" />
-      </div>
-
-      <div className="relative mx-auto flex w-full max-w-7xl flex-1 items-center px-4 pt-16 pb-8 sm:px-6 lg:px-8">
-        <div className="max-w-2xl">
-          <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#0b0f14]/60 px-3.5 py-1.5 text-xs font-mono uppercase tracking-wider text-[#f5883b] backdrop-blur-md">
-            <span className="h-2 w-2 rounded-full bg-[#e86a17]" />
+      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:items-center lg:px-8">
+        {/* Left Clean Editorial Copy */}
+        <div className="lg:col-span-5">
+          <div className="inline-flex items-center gap-2 rounded-full border border-[#14532d]/20 bg-[#14532d]/10 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-wider text-[#14532d]">
+            <span className="h-2 w-2 rounded-full bg-[#c85a17]" />
             <span>{current.eyebrow}</span>
           </div>
 
-          <h1 className="mt-5 text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-6xl leading-[1.05]">
+          <h1 className="mt-5 text-4xl font-extrabold tracking-tight text-[#0f233a] sm:text-5xl leading-[1.08]">
             {current.title}
           </h1>
 
-          <p className="mt-4 text-lg font-medium text-slate-200 sm:text-xl">
+          <p className="mt-4 text-base leading-relaxed text-slate-600 sm:text-lg">
             {current.subtitle}
           </p>
 
-          <div className="mt-7 flex flex-wrap gap-3">
-            <div className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-[#10161e]/80 px-3.5 py-2 text-xs font-semibold text-white backdrop-blur-md">
-              <PackageCheck className="h-4 w-4 text-[#e86a17]" />
+          <div className="mt-6 flex flex-wrap gap-2.5">
+            <div className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-[#0f233a] shadow-xs">
+              <PackageCheck className="h-4 w-4 text-[#c85a17]" />
               <span className="font-mono">{productCount}</span>
-              <span className="text-slate-300">Product Categories</span>
+              <span className="text-slate-600">Product Lines</span>
             </div>
-            <div className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-[#10161e]/80 px-3.5 py-2 text-xs font-semibold text-white backdrop-blur-md">
-              <Sprout className="h-4 w-4 text-[#e86a17]" />
-              <span className="font-mono">Indian Origin</span>
-              <span className="text-slate-300">Agri Produce</span>
+            <div className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-[#0f233a] shadow-xs">
+              <Sprout className="h-4 w-4 text-[#14532d]" />
+              <span>Indian Origin</span>
             </div>
-            <div className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-[#10161e]/80 px-3.5 py-2 text-xs font-semibold text-white backdrop-blur-md">
-              <Globe2 className="h-4 w-4 text-[#e86a17]" />
-              <span className="font-mono">FOB / CIF</span>
-              <span className="text-slate-300">Sea &amp; Air Freight</span>
+            <div className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-[#0f233a] shadow-xs">
+              <Globe2 className="h-4 w-4 text-[#0f233a]" />
+              <span>FOB / CIF</span>
             </div>
           </div>
 
-          <div className="mt-8 flex flex-wrap items-center gap-4">
+          <div className="mt-8 flex flex-wrap items-center gap-3.5">
             <a
               href="#commodities"
-              className="inline-flex items-center gap-2 rounded-xl bg-[#c24f08] px-6 py-3 text-sm font-semibold text-white shadow-lg transition hover:bg-[#a84306] active:scale-[0.98]"
+              className="inline-flex items-center gap-2 rounded-xl bg-[#0f233a] px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#19375a] active:scale-[0.98]"
             >
-              <span>Browse Commodity Carousel</span>
+              <span>View Product Catalog</span>
               <ArrowRight className="h-4 w-4" />
             </a>
             <a
               href="#quote"
-              className="inline-flex items-center gap-2 rounded-xl border border-white/25 bg-black/50 px-6 py-3 text-sm font-semibold text-white backdrop-blur-md transition hover:bg-white/15 active:scale-[0.98]"
+              className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-6 py-3 text-sm font-semibold text-[#0f233a] transition hover:border-[#0f233a] active:scale-[0.98]"
             >
               <span>Request Quote</span>
             </a>
           </div>
         </div>
-      </div>
 
-      <div className="relative mx-auto w-full max-w-7xl px-4 pb-8 sm:px-6 lg:px-8">
-        <div className="flex flex-col gap-4 rounded-2xl border border-white/10 bg-[#0b0f14]/75 p-3 backdrop-blur-md sm:flex-row sm:items-center sm:justify-between">
-          <div className="grid grid-cols-3 gap-2.5 sm:flex sm:flex-1 sm:gap-3">
-            {SLIDES.map((slide, idx) => {
-              const active = idx === activeIndex;
-              return (
-                <button
+        {/* Right Bright Interactive Visual Carousel */}
+        <div className="lg:col-span-7">
+          <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white p-2.5 shadow-xl">
+            <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl bg-slate-100">
+              {SLIDES.map((slide, idx) => (
+                <div
                   key={slide.id}
-                  type="button"
-                  onClick={() => setActiveIndex(idx)}
-                  className={`group flex items-center gap-3 rounded-xl border p-1.5 pr-3 text-left transition sm:flex-1 ${
-                    active
-                      ? "border-[#e86a17] bg-white/10"
-                      : "border-white/10 bg-white/[0.03] hover:bg-white/[0.08]"
+                  className={`absolute inset-0 transition-opacity duration-700 ${
+                    idx === activeIndex ? "opacity-100" : "opacity-0 pointer-events-none"
                   }`}
                 >
-                  <div className="relative h-11 w-16 shrink-0 overflow-hidden rounded-lg">
-                    <Image
-                      src={slide.image}
-                      alt={slide.title}
-                      fill
-                      sizes="80px"
-                      className="object-cover"
-                    />
-                  </div>
-                  <div className="hidden min-w-0 sm:block">
-                    <p className="truncate text-xs font-semibold text-white">
-                      {slide.title}
-                    </p>
-                    <p className="truncate font-mono text-[10px] text-slate-300">
-                      {slide.badge}
-                    </p>
-                  </div>
-                </button>
-              );
-            })}
-          </div>
+                  <Image
+                    src={slide.image}
+                    alt={slide.title}
+                    fill
+                    priority={idx === 0}
+                    sizes="(max-width: 1024px) 100vw, 58vw"
+                    className="object-cover"
+                  />
+                </div>
+              ))}
 
-          <div className="flex items-center justify-end gap-2">
-            <button
-              type="button"
-              aria-label={paused ? "Play hero slideshow" : "Pause hero slideshow"}
-              onClick={() => setPaused((p) => !p)}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-white/15 bg-white/5 text-slate-200 hover:bg-white/15"
-            >
-              {paused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}
-            </button>
-            <button
-              type="button"
-              aria-label="Previous slide"
-              onClick={() =>
-                setActiveIndex((prev) => (prev - 1 + SLIDES.length) % SLIDES.length)
-              }
-              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-white/15 bg-white/5 text-slate-200 hover:bg-white/15"
-            >
-              <ChevronLeft className="h-4 w-4" />
-            </button>
-            <button
-              type="button"
-              aria-label="Next slide"
-              onClick={() => setActiveIndex((prev) => (prev + 1) % SLIDES.length)}
-              className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-white/15 bg-white/5 text-slate-200 hover:bg-white/15"
-            >
-              <ChevronRight className="h-4 w-4" />
-            </button>
+              <div className="absolute left-4 top-4 rounded-lg bg-white/90 px-3 py-1.5 font-mono text-xs font-semibold text-[#0f233a] shadow-sm backdrop-blur-sm">
+                {current.badge}
+              </div>
+
+              <div className="absolute bottom-4 right-4 flex items-center gap-2">
+                <button
+                  type="button"
+                  aria-label={paused ? "Play hero slideshow" : "Pause hero slideshow"}
+                  onClick={() => setPaused((p) => !p)}
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-[#0f233a] shadow-sm backdrop-blur-sm transition hover:bg-white"
+                >
+                  {paused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}
+                </button>
+                <button
+                  type="button"
+                  aria-label="Previous slide"
+                  onClick={() =>
+                    setActiveIndex((prev) => (prev - 1 + SLIDES.length) % SLIDES.length)
+                  }
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-[#0f233a] shadow-sm backdrop-blur-sm transition hover:bg-white"
+                >
+                  <ChevronLeft className="h-4 w-4" />
+                </button>
+                <button
+                  type="button"
+                  aria-label="Next slide"
+                  onClick={() => setActiveIndex((prev) => (prev + 1) % SLIDES.length)}
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-[#0f233a] shadow-sm backdrop-blur-sm transition hover:bg-white"
+                >
+                  <ChevronRight className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+
+            {/* Thumbnail Switcher Strip */}
+            <div className="mt-2.5 grid grid-cols-3 gap-2">
+              {SLIDES.map((slide, idx) => {
+                const active = idx === activeIndex;
+                return (
+                  <button
+                    key={slide.id}
+                    type="button"
+                    onClick={() => setActiveIndex(idx)}
+                    className={`flex items-center gap-2.5 rounded-xl border p-1.5 text-left transition ${
+                      active
+                        ? "border-[#c85a17] bg-[#c85a17]/5"
+                        : "border-slate-200 bg-slate-50/70 hover:bg-slate-100"
+                    }`}
+                  >
+                    <div className="relative h-11 w-14 shrink-0 overflow-hidden rounded-lg">
+                      <Image
+                        src={slide.image}
+                        alt={slide.title}
+                        fill
+                        sizes="70px"
+                        className="object-cover"
+                      />
+                    </div>
+                    <div className="hidden min-w-0 sm:block">
+                      <p className="truncate text-xs font-bold text-[#0f233a]">
+                        {slide.title}
+                      </p>
+                      <p className="truncate font-mono text-[10px] text-slate-500">
+                        {slide.badge}
+                      </p>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
       </div>
