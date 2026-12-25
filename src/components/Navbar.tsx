@@ -68,6 +68,15 @@ export function Navbar({ business }: NavbarProps) {
               <Phone className="h-3.5 w-3.5 text-amber-400" />
               {business.phone_display}
             </a>
+            {business.secondary_phone_display && (
+              <a
+                href={`tel:${business.secondary_phone_display.replace(/\s+/g, "")}`}
+                className="inline-flex items-center gap-1.5 hover:text-white"
+              >
+                <Phone className="h-3.5 w-3.5 text-[#f87171]" />
+                {business.secondary_phone_display}
+              </a>
+            )}
             <a
               href={`mailto:${business.email}`}
               className="inline-flex items-center gap-1.5 hover:text-white"

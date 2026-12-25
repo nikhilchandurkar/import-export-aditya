@@ -1,7 +1,19 @@
 "use client";
 
 import { useState } from "react";
-import { CheckCircle2, Mail, MapPin, MessageCircle, Phone, Send } from "lucide-react";
+import {
+  Check,
+  CheckCircle2,
+  Copy,
+  ExternalLink,
+  Mail,
+  MapPin,
+  MessageCircle,
+  Phone,
+  Send,
+  ShieldCheck,
+  UserCheck,
+} from "lucide-react";
 import type { BusinessProfile, Product, ServiceItem } from "@/types/trade";
 
 interface QuoteSectionProps {
@@ -47,6 +59,19 @@ export function QuoteSection({
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [receipt, setReceipt] = useState<InquiryReceipt | null>(null);
+  const [copiedField, setCopiedField] = useState<"gst" | "address" | null>(null);
+
+  const handleCopy = async (text: string, field: "gst" | "address") => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedField(field);
+      window.setTimeout(() => setCopiedField(null), 2000);
+    } catch {
+      // Clipboard API unavailable
+    }
+  };
+
+  const mapsLink = "https://maps.app.goo.gl/tjWfhd5MBQtFQFLd6";
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -100,88 +125,182 @@ export function QuoteSection({
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
-          {/* Left: Verified Nagpur Office Details & Google Map */}
+          {/* Left: Verified Nagpur Office Details & Exact Google Map */}
           <div className="lg:col-span-5">
-            <p className="text-xs font-bold uppercase tracking-widest text-amber-600">
-              Trade Desk &amp; Office
+            <p className="text-xs font-bold uppercase tracking-widest text-[#c83226]">
+              Trade Desk &amp; Office Location
             </p>
             <h2 className="mt-1.5 text-2xl font-extrabold tracking-tight text-[#0b2a4a] sm:text-3xl">
               Nagpur Office &amp; Direct Channels
             </h2>
             <p className="mt-2 text-sm text-slate-600">
-              Connect with our trade desk directly for export quotes, product
-              specifications, or documentation guidance.
+              Reach our trade desk directly for export quotes, product specs,
+              or factory inspection visits in Nagpur.
             </p>
 
-            <div className="mt-6 space-y-3.5 text-sm">
-              <div className="flex items-start gap-3 rounded-xl border border-slate-200 bg-white p-4">
-                <Phone className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
-                <div>
-                  <p className="font-bold text-[#0b2a4a]">Phone &amp; WhatsApp</p>
-                  <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1">
-                    <a
-                      href={`tel:${business.phone_tel}`}
-                      className="font-semibold text-slate-700 hover:text-[#0b2a4a]"
-                    >
-                      {business.phone_display}
-                    </a>
+            {/* Verified Office Credentials Card */}
+            <div className="mt-6 space-y-3 rounded-2xl border border-slate-200 bg-white p-5 text-sm shadow-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3.5">
+                <div className="flex items-center gap-2.5">
+                  <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-[#0b2a4a] text-white">
+                    <UserCheck className="h-4 w-4 text-amber-300" />
+                  </span>
+                  <div>
+                    <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
+                      Contact Person
+                    </p>
+                    <p className="text-sm font-extrabold text-[#0b2a4a]">
+                      {business.founder}
+                    </p>
+                  </div>
+                </div>
+                <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-[#15803d]">
+                  {business.name}
+                </span>
+              </div>
+
+              <div className="flex items-start gap-3 pt-1">
+                <Phone className="mt-0.5 h-4 w-4 shrink-0 text-[#c83226]" />
+                <div className="flex-1">
+                  <p className="text-xs font-bold text-[#0b2a4a]">
+                    Phone &amp; WhatsApp Desk
+                  </p>
+                  <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
                     {business.secondary_phone_display && (
                       <a
                         href={`tel:${business.secondary_phone_display.replace(/\s+/g, "")}`}
-                        className="font-semibold text-slate-700 hover:text-[#0b2a4a]"
+                        className="font-bold text-[#0b2a4a] hover:text-[#c83226]"
                       >
                         {business.secondary_phone_display}
                       </a>
                     )}
+                    <a
+                      href={`tel:${business.phone_tel}`}
+                      className="font-semibold text-slate-700 hover:text-[#c83226]"
+                    >
+                      {business.phone_display}
+                    </a>
                   </div>
-                  <a
-                    href={`https://wa.me/${business.phone_raw}?text=${encodeURIComponent(
-                      "Hello Asha Infinity Global, I have an enquiry about shipping."
-                    )}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-[#15803d] hover:underline"
-                  >
-                    <MessageCircle className="h-3.5 w-3.5" />
-                    Message on WhatsApp
-                  </a>
+                  <div className="mt-1.5 flex flex-wrap gap-3">
+                    <a
+                      href={`https://wa.me/${business.phone_raw}?text=${encodeURIComponent(
+                        "Hello Asha Infinity Global, I have an enquiry about export/import."
+                      )}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#15803d] hover:underline"
+                    >
+                      <MessageCircle className="h-3.5 w-3.5" />
+                      <span>WhatsApp Chat</span>
+                    </a>
+                    <a
+                      href={business.instagram_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#0b2a4a] hover:text-[#c83226] hover:underline"
+                    >
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-3.5 w-3.5 text-[#c83226]" aria-hidden="true"><rect width="20" height="20" x="2" y="2" rx="5" ry="5" /><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" /><line x1="17.5" x2="17.51" y1="6.5" y2="6.5" /></svg>
+                      <span>@{business.instagram_handle}</span>
+                    </a>
+                  </div>
                 </div>
               </div>
 
-              <div className="flex items-start gap-3 rounded-xl border border-slate-200 bg-white p-4">
-                <Mail className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+              <div className="flex items-start gap-3 border-t border-slate-100 pt-3">
+                <Mail className="mt-0.5 h-4 w-4 shrink-0 text-[#c83226]" />
                 <div>
-                  <p className="font-bold text-[#0b2a4a]">Email</p>
+                  <p className="text-xs font-bold text-[#0b2a4a]">Email</p>
                   <a
                     href={`mailto:${business.email}`}
-                    className="mt-0.5 block font-medium text-slate-700 hover:text-[#0b2a4a]"
+                    className="mt-0.5 block text-xs font-medium text-slate-700 hover:text-[#0b2a4a] sm:text-sm"
                   >
                     {business.email}
                   </a>
                 </div>
               </div>
 
-              <div className="flex items-start gap-3 rounded-xl border border-slate-200 bg-white p-4">
-                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
-                <div>
-                  <p className="font-bold text-[#0b2a4a]">Office Address</p>
-                  <p className="mt-0.5 text-slate-600">{business.address_full}</p>
-                  <p className="mt-1 text-xs font-semibold text-slate-700">
-                    GSTIN: {business.gst_number}
+              <div className="flex items-start gap-3 border-t border-slate-100 pt-3">
+                <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#15803d]" />
+                <div className="flex flex-1 items-center justify-between gap-2">
+                  <div>
+                    <p className="text-xs font-bold text-[#0b2a4a]">GSTIN Printed</p>
+                    <p className="font-mono text-xs font-bold text-slate-700">
+                      {business.gst_number}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleCopy(business.gst_number, "gst")}
+                    className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-[#0b2a4a] transition hover:bg-slate-100"
+                  >
+                    {copiedField === "gst" ? (
+                      <>
+                        <Check className="h-3 w-3 text-[#15803d]" />
+                        <span className="text-[#15803d]">Copied</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="h-3 w-3" />
+                        <span>Copy GST</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-3 border-t border-slate-100 pt-3">
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#c83226]" />
+                <div className="flex-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-xs font-bold text-[#0b2a4a]">Office Address</p>
+                    <button
+                      type="button"
+                      onClick={() => handleCopy(business.address_full, "address")}
+                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500 hover:text-[#0b2a4a]"
+                    >
+                      {copiedField === "address" ? (
+                        <span className="text-[#15803d]">Copied ✓</span>
+                      ) : (
+                        <>
+                          <Copy className="h-3 w-3" />
+                          <span>Copy</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                  <p className="mt-0.5 text-xs leading-relaxed text-slate-600">
+                    {business.address_full}
                   </p>
                 </div>
               </div>
             </div>
 
+            {/* Interactive Embedded Google Map Panel with Direct Pin Link */}
             <div className="mt-4 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
+              <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50/80 px-4 py-2.5">
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#0b2a4a]">
+                  <MapPin className="h-3.5 w-3.5 text-[#c83226]" />
+                  <span>New Khasala, Nagpur · 21°11&apos;54.9&quot;N 79°07&apos;59.5&quot;E</span>
+                </span>
+                <a
+                  href={mapsLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 rounded-md bg-[#0b2a4a] px-2.5 py-1 text-[11px] font-semibold text-white transition hover:bg-[#c83226]"
+                >
+                  <span>Directions</span>
+                  <ExternalLink className="h-3 w-3" />
+                </a>
+              </div>
               <iframe
                 src={business.map_embed_url}
                 width="100%"
-                height="220"
+                height="280"
                 style={{ border: 0 }}
+                allowFullScreen
                 loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-                title="Asha Infinity Global Nagpur Office Map"
+                referrerPolicy="strict-origin-when-cross-origin"
+                title="Asha Infinity Global Verified Nagpur Office Map"
               />
             </div>
           </div>

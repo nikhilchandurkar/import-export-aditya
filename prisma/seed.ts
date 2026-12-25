@@ -30,7 +30,7 @@ async function main() {
       linkedinUrl: "https://www.linkedin.com/in/aditya-jumde-46aa7841a/",
       indiamartUrl: "https://www.indiamart.com/company/136577655/",
       mapEmbedUrl:
-        "https://maps.google.com/maps?q=Kawtha%20Road%20New%20Khasala%20Nagpur%20441001&t=&z=14&ie=UTF8&iwloc=&output=embed",
+        "https://www.google.com/maps/embed?pb=!1m17!1m12!1m3!1d3719.8385089299536!2d79.13062097526141!3d21.1985732804933!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m2!1m1!2zMjHCsDExJzU0LjkiTiA3OcKwMDcnNTkuNSJF!5e0!3m2!1sen!2sin!4v1798185360588!5m2!1sen!2sin",
     },
   });
 

@@ -4,15 +4,18 @@ import Image from "next/image";
 import { useState } from "react";
 import {
   ArrowRight,
+  ArrowUp,
   CheckCircle2,
   ChevronDown,
   Compass,
   Cpu,
+  ExternalLink,
   FileCheck2,
   Leaf,
   MapPin,
   MessageCircle,
   PackageOpen,
+  Phone,
   ShieldCheck,
   Truck,
   UserCheck,
@@ -276,14 +279,44 @@ export function TradePortalClient({ data }: TradePortalClientProps) {
                     <dd className="mt-0.5">{business.founder}</dd>
                   </div>
                   <div>
-                    <dt className="font-semibold text-[#0b2a4a]">GSTIN</dt>
+                    <dt className="font-semibold text-[#0b2a4a]">GSTIN Printed</dt>
                     <dd className="mt-0.5 font-mono font-semibold text-[#0b2a4a]">
                       {business.gst_number}
                     </dd>
                   </div>
                   <div>
-                    <dt className="font-semibold text-[#0b2a4a]">Domain</dt>
-                    <dd className="mt-0.5">{business.domain}</dd>
+                    <dt className="font-semibold text-[#0b2a4a]">Direct Phone</dt>
+                    <dd className="mt-0.5 font-semibold text-[#0b2a4a]">
+                      {business.secondary_phone_display || business.phone_display}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="font-semibold text-[#0b2a4a]">Instagram</dt>
+                    <dd className="mt-0.5">
+                      <a
+                        href={business.instagram_url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 font-semibold text-[#c83226] hover:underline"
+                      >
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-3.5 w-3.5" aria-hidden="true"><rect width="20" height="20" x="2" y="2" rx="5" ry="5" /><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" /><line x1="17.5" x2="17.51" y1="6.5" y2="6.5" /></svg>
+                        <span>@{business.instagram_handle}</span>
+                      </a>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="font-semibold text-[#0b2a4a]">Location Pin</dt>
+                    <dd className="mt-0.5">
+                      <a
+                        href="https://maps.app.goo.gl/tjWfhd5MBQtFQFLd6"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 font-semibold text-[#0b2a4a] hover:text-[#c83226] hover:underline"
+                      >
+                        <span>Open Google Maps</span>
+                        <ExternalLink className="h-3 w-3" />
+                      </a>
+                    </dd>
                   </div>
                   <div className="sm:col-span-2">
                     <dt className="font-semibold text-[#0b2a4a]">Registered Address</dt>
@@ -472,6 +505,37 @@ export function TradePortalClient({ data }: TradePortalClientProps) {
           </div>
         </div>
       </footer>
+
+      {/* Discreet Floating Quick-Action Trade Dock */}
+      <div className="fixed bottom-4 right-4 z-40 flex items-center gap-2 rounded-full border border-slate-200 bg-white/95 p-1.5 shadow-lg backdrop-blur-md">
+        <a
+          href={`https://wa.me/${business.phone_raw}?text=${encodeURIComponent(
+            "Hello Asha Infinity Global, I would like to discuss an import/export enquiry."
+          )}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Chat on WhatsApp"
+          className="inline-flex items-center gap-1.5 rounded-full bg-[#15803d] px-3.5 py-2 text-xs font-bold text-white transition hover:bg-[#166534]"
+        >
+          <MessageCircle className="h-4 w-4" />
+          <span className="hidden sm:inline">WhatsApp</span>
+        </a>
+        <a
+          href={`tel:${(business.secondary_phone_display || business.phone_tel).replace(/\s+/g, "")}`}
+          aria-label="Call Nagpur Trade Desk"
+          className="inline-flex items-center gap-1.5 rounded-full bg-[#0b2a4a] px-3.5 py-2 text-xs font-bold text-white transition hover:bg-[#c83226]"
+        >
+          <Phone className="h-3.5 w-3.5" />
+          <span className="hidden sm:inline">Call Desk</span>
+        </a>
+        <a
+          href="#"
+          aria-label="Back to top"
+          className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 text-slate-600 transition hover:bg-slate-100 hover:text-[#0b2a4a]"
+        >
+          <ArrowUp className="h-4 w-4" />
+        </a>
+      </div>
     </>
   );
 }
