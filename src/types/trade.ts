@@ -33,6 +33,7 @@ export interface Product {
   image_webp: string;
   wa_text: string;
   sort_order: number;
+  is_active: boolean;
 }
 
 export interface ServiceItem {
@@ -44,12 +45,29 @@ export interface ServiceItem {
   included: string[];
   wa_text: string;
   sort_order: number;
+  is_active: boolean;
 }
 
 export interface FaqItem {
   id: number;
   question: string;
   answer: string;
+}
+
+export interface EnquiryItem {
+  id: number;
+  referenceId: string;
+  contactName: string;
+  companyName: string;
+  email: string;
+  phone: string;
+  destinationPort: string;
+  commodity: string;
+  quantityMt: string;
+  incoterm: string;
+  notes: string;
+  status: string;
+  createdAt: string;
 }
 
 export interface TradeOverviewPayload {

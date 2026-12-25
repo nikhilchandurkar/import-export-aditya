@@ -1,8 +1,12 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
+import { useState } from "react";
 import {
+  ArrowRight,
   CheckCircle2,
+  ChevronDown,
   Compass,
   FileCheck2,
   MapPin,
@@ -26,6 +30,17 @@ const SERVICE_ICONS = [Compass, FileCheck2, PackageOpen, Truck, CheckCircle2];
 
 export function TradePortalClient({ data }: TradePortalClientProps) {
   const { business, products, services, faqs } = data;
+  const [selectedCommodity, setSelectedCommodity] = useState<string>(
+    products[0]?.name || services[0]?.title || "Coconut"
+  );
+
+  const handleRequestQuote = (itemName: string) => {
+    setSelectedCommodity(itemName);
+    const target = document.getElementById("contact");
+    if (target) {
+      target.scrollIntoView({ behavior: "smooth" });
+    }
+  };
 
   return (
     <>
@@ -34,44 +49,44 @@ export function TradePortalClient({ data }: TradePortalClientProps) {
       <main className="flex-1">
         <HeroCarousel business={business} />
 
-        {/* Trust Strip */}
-        <section className="border-y border-slate-200 bg-slate-50 py-6">
+        {/* Verified Credentials Bar */}
+        <section className="border-b border-slate-200 bg-white py-8">
           <div className="mx-auto grid max-w-7xl grid-cols-1 gap-4 px-4 sm:grid-cols-3 sm:px-6 lg:px-8">
-            <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-4">
-              <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#0b2a4a]/10 text-[#0b2a4a]">
+            <div className="flex items-center gap-3.5 rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+              <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-[#0b2a4a] text-amber-300">
                 <ShieldCheck className="h-5 w-5" />
               </span>
               <div>
                 <p className="text-sm font-bold text-[#0b2a4a]">
-                  GST Registered Business
+                  GST Registered Exporter
                 </p>
                 <p className="text-xs text-slate-600">
-                  GSTIN: {business.gst_number}
+                  GSTIN: {business.gst_number} ({business.gst_state})
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-4">
-              <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#0b2a4a]/10 text-[#0b2a4a]">
+            <div className="flex items-center gap-3.5 rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+              <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-[#0b2a4a] text-amber-300">
                 <UserCheck className="h-5 w-5" />
               </span>
               <div>
                 <p className="text-sm font-bold text-[#0b2a4a]">
-                  Single Point of Contact
+                  Dedicated Trade Desk
                 </p>
                 <p className="text-xs text-slate-600">
-                  Direct updates via phone &amp; WhatsApp
+                  Direct coordination with {business.founder}
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-4">
-              <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#0b2a4a]/10 text-[#0b2a4a]">
+            <div className="flex items-center gap-3.5 rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+              <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-[#0b2a4a] text-amber-300">
                 <MapPin className="h-5 w-5" />
               </span>
               <div>
                 <p className="text-sm font-bold text-[#0b2a4a]">
-                  Central India Base
+                  Central India Hub
                 </p>
                 <p className="text-xs text-slate-600">
                   New Khasala, {business.address_city}, {business.address_state}
@@ -81,34 +96,45 @@ export function TradePortalClient({ data }: TradePortalClientProps) {
           </div>
         </section>
 
-        {/* WebP Products Carousel */}
-        <CommodityCarousel products={products} phoneRaw={business.phone_raw} />
+        {/* Vertical Product Grid (one below one, zero horizontal scroll) */}
+        <CommodityCarousel
+          products={products}
+          phoneRaw={business.phone_raw}
+          onRequestQuote={handleRequestQuote}
+        />
 
         {/* Core Trade & Logistics Services */}
-        <section id="services" className="border-t border-slate-200 bg-white py-14 sm:py-16">
+        <section
+          id="services"
+          className="border-t border-slate-200 bg-white py-16 sm:py-20"
+        >
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div>
-              <p className="text-xs font-bold uppercase tracking-wider text-amber-600">
-                What We Do
+            <div className="max-w-2xl">
+              <p className="text-xs font-bold uppercase tracking-widest text-amber-600">
+                End-to-End Execution
               </p>
-              <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-[#0b2a4a] sm:text-3xl">
+              <h2 className="mt-1.5 text-2xl font-extrabold tracking-tight text-[#0b2a4a] sm:text-3xl">
                 Import-Export &amp; Logistics Services
               </h2>
+              <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                Practical trade coordination covering Indian supplier verification,
+                export paperwork, cargo packing, and international freight.
+              </p>
             </div>
 
-            <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
               {services.map((service, idx) => {
                 const Icon = SERVICE_ICONS[idx % SERVICE_ICONS.length];
                 return (
                   <article
                     key={service.slug}
-                    className="flex flex-col rounded-2xl border border-slate-200 bg-white p-6 shadow-xs"
+                    className="flex flex-col rounded-2xl border border-slate-200 bg-white p-6 shadow-xs transition hover:border-slate-300 hover:shadow-md"
                   >
                     <div className="flex items-start justify-between gap-3">
-                      <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-[#0b2a4a]/10 text-[#0b2a4a]">
+                      <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#0b2a4a]/10 text-[#0b2a4a]">
                         <Icon className="h-5 w-5" />
                       </span>
-                      <span className="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[11px] font-semibold text-slate-700">
+                      <span className="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-700">
                         {service.badge}
                       </span>
                     </div>
@@ -120,7 +146,7 @@ export function TradePortalClient({ data }: TradePortalClientProps) {
                       {service.short_desc}
                     </p>
 
-                    <ul className="mt-4 flex-1 space-y-1.5 text-xs text-slate-600">
+                    <ul className="mt-4 flex-1 space-y-2 border-t border-slate-100 pt-4 text-xs text-slate-600">
                       {service.included.slice(0, 3).map((item) => (
                         <li key={item} className="flex items-start gap-2">
                           <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#15803d]" />
@@ -129,7 +155,7 @@ export function TradePortalClient({ data }: TradePortalClientProps) {
                       ))}
                     </ul>
 
-                    <div className="mt-5 border-t border-slate-100 pt-3">
+                    <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-4">
                       <a
                         href={`https://wa.me/${business.phone_raw}?text=${encodeURIComponent(
                           service.wa_text
@@ -139,8 +165,17 @@ export function TradePortalClient({ data }: TradePortalClientProps) {
                         className="inline-flex items-center gap-1.5 text-xs font-bold text-[#15803d] hover:underline"
                       >
                         <MessageCircle className="h-4 w-4" />
-                        <span>Enquire on WhatsApp</span>
+                        <span>WhatsApp</span>
                       </a>
+
+                      <button
+                        type="button"
+                        onClick={() => handleRequestQuote(service.title)}
+                        className="inline-flex items-center gap-1 text-xs font-bold text-[#0b2a4a] hover:underline"
+                      >
+                        <span>Enquire</span>
+                        <ArrowRight className="h-3.5 w-3.5" />
+                      </button>
                     </div>
                   </article>
                 );
@@ -152,46 +187,49 @@ export function TradePortalClient({ data }: TradePortalClientProps) {
         {/* About & Verified Business Signboard */}
         <section
           id="about"
-          className="border-t border-slate-200 bg-slate-50 py-14 sm:py-16"
+          className="border-t border-slate-200 bg-slate-50 py-16 sm:py-20"
         >
-          <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-4 sm:px-6 lg:grid-cols-12 lg:items-center lg:px-8">
+          <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:items-center lg:px-8">
             <div className="lg:col-span-6">
-              <p className="text-xs font-bold uppercase tracking-wider text-amber-600">
-                About {business.name}
+              <p className="text-xs font-bold uppercase tracking-widest text-amber-600">
+                Corporate Profile
               </p>
-              <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-[#0b2a4a] sm:text-3xl">
-                Making Global Trade Clear &amp; Practical
+              <h2 className="mt-1.5 text-2xl font-extrabold tracking-tight text-[#0b2a4a] sm:text-3xl">
+                Built for Transparent Cross-Border Trade
               </h2>
               <p className="mt-3 text-sm leading-relaxed text-slate-600 sm:text-base">
-                Based in {business.address_city}, {business.address_state},{" "}
+                Headquartered in {business.address_city}, {business.address_state},{" "}
                 <strong className="text-[#0b2a4a]">{business.name}</strong> works
-                with Indian manufacturers, traders, and overseas buyers on
-                documentation checklists, product sourcing, and freight
-                coordination.
+                with Indian growers, mills, manufacturers, and global importers
+                on product sourcing, export compliance, and freight movement.
               </p>
 
-              <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-5 text-sm">
+              <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-5 text-sm shadow-xs">
                 <p className="font-bold text-[#0b2a4a]">
-                  Business &amp; GST Registration
+                  Registered Business Credentials
                 </p>
-                <dl className="mt-3 space-y-2 text-xs text-slate-600">
-                  <div className="flex flex-wrap gap-1">
-                    <dt className="font-semibold text-[#0b2a4a]">Trade Name:</dt>
-                    <dd>{business.name}</dd>
+                <dl className="mt-3 grid grid-cols-1 gap-2.5 text-xs text-slate-600 sm:grid-cols-2">
+                  <div>
+                    <dt className="font-semibold text-[#0b2a4a]">Trade Name</dt>
+                    <dd className="mt-0.5">{business.name}</dd>
                   </div>
-                  <div className="flex flex-wrap gap-1">
-                    <dt className="font-semibold text-[#0b2a4a]">Proprietor:</dt>
-                    <dd>{business.founder}</dd>
+                  <div>
+                    <dt className="font-semibold text-[#0b2a4a]">Proprietor</dt>
+                    <dd className="mt-0.5">{business.founder}</dd>
                   </div>
-                  <div className="flex flex-wrap gap-1">
-                    <dt className="font-semibold text-[#0b2a4a]">GSTIN:</dt>
-                    <dd className="font-mono font-semibold text-[#0b2a4a]">
+                  <div>
+                    <dt className="font-semibold text-[#0b2a4a]">GSTIN</dt>
+                    <dd className="mt-0.5 font-mono font-semibold text-[#0b2a4a]">
                       {business.gst_number}
                     </dd>
                   </div>
-                  <div className="flex flex-wrap gap-1">
-                    <dt className="font-semibold text-[#0b2a4a]">Office:</dt>
-                    <dd>{business.address_full}</dd>
+                  <div>
+                    <dt className="font-semibold text-[#0b2a4a]">Domain</dt>
+                    <dd className="mt-0.5">{business.domain}</dd>
+                  </div>
+                  <div className="sm:col-span-2">
+                    <dt className="font-semibold text-[#0b2a4a]">Registered Address</dt>
+                    <dd className="mt-0.5">{business.address_full}</dd>
                   </div>
                 </dl>
               </div>
@@ -208,9 +246,9 @@ export function TradePortalClient({ data }: TradePortalClientProps) {
                     className="object-cover"
                   />
                 </div>
-                <div className="p-4">
+                <div className="border-t border-slate-100 p-4">
                   <p className="text-sm font-bold text-[#0b2a4a]">
-                    {business.name} — {business.address_city} Office
+                    {business.name} — {business.address_city} Trade Office
                   </p>
                   <p className="mt-0.5 text-xs text-slate-600">
                     {business.address_full}
@@ -221,35 +259,46 @@ export function TradePortalClient({ data }: TradePortalClientProps) {
           </div>
         </section>
 
-        {/* Simple FAQs */}
-        <section className="border-t border-slate-200 bg-white py-14">
-          <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-            <h2 className="text-center text-2xl font-extrabold text-[#0b2a4a]">
-              Frequently Asked Questions
-            </h2>
-            <div className="mt-8 divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white">
-              {faqs.map((faq) => (
-                <div key={faq.id} className="p-5">
-                  <h3 className="text-sm font-bold text-[#0b2a4a]">
-                    {faq.question}
-                  </h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
-                    {faq.answer}
-                  </p>
-                </div>
-              ))}
+        {/* FAQs */}
+        {faqs.length > 0 && (
+          <section className="border-t border-slate-200 bg-white py-16">
+            <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+              <div className="text-center">
+                <p className="text-xs font-bold uppercase tracking-widest text-amber-600">
+                  Trade Information
+                </p>
+                <h2 className="mt-1.5 text-2xl font-extrabold text-[#0b2a4a]">
+                  Frequently Asked Questions
+                </h2>
+              </div>
+
+              <div className="mt-8 divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white shadow-xs">
+                {faqs.map((faq, idx) => (
+                  <details key={faq.id} open={idx === 0} className="group p-5">
+                    <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-bold text-[#0b2a4a]">
+                      <span>{faq.question}</span>
+                      <ChevronDown className="h-4 w-4 shrink-0 text-slate-400 transition group-open:rotate-180" />
+                    </summary>
+                    <p className="mt-2.5 text-sm leading-relaxed text-slate-600">
+                      {faq.answer}
+                    </p>
+                  </details>
+                ))}
+              </div>
             </div>
-          </div>
-        </section>
+          </section>
+        )}
 
         <QuoteSection
           business={business}
           products={products}
           services={services}
+          commodity={selectedCommodity}
+          onCommodityChange={setSelectedCommodity}
         />
       </main>
 
-      <footer className="bg-[#0b2a4a] py-10 text-xs text-slate-300">
+      <footer className="bg-[#0b2a4a] py-12 text-xs text-slate-300">
         <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-4 sm:px-6 md:grid-cols-3 lg:px-8">
           <div>
             <div className="flex items-center gap-3">
@@ -300,6 +349,11 @@ export function TradePortalClient({ data }: TradePortalClientProps) {
                 <a href="#contact" className="hover:text-white">
                   Contact
                 </a>
+              </li>
+              <li>
+                <Link href="/admin" className="text-slate-400 hover:text-amber-300">
+                  Admin Portal
+                </Link>
               </li>
             </ul>
           </div>

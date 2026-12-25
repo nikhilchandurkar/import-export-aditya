@@ -8,6 +8,8 @@ interface QuoteSectionProps {
   business: BusinessProfile;
   products: Product[];
   services: ServiceItem[];
+  commodity: string;
+  onCommodityChange: (value: string) => void;
 }
 
 interface InquiryReceipt {
@@ -16,6 +18,7 @@ interface InquiryReceipt {
     companyName: string;
     contactName: string;
     email: string;
+    phone: string;
     destinationPort: string;
     commodity: string;
     quantityMt: string;
@@ -27,14 +30,14 @@ export function QuoteSection({
   business,
   products,
   services,
+  commodity,
+  onCommodityChange,
 }: QuoteSectionProps) {
   const [companyName, setCompanyName] = useState("");
   const [contactName, setContactName] = useState("");
   const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
   const [destinationPort, setDestinationPort] = useState("");
-  const [commodity, setCommodity] = useState(
-    products[0]?.name || services[0]?.title || "Coconut"
-  );
   const [quantityMt, setQuantityMt] = useState("");
   const [incoterm, setIncoterm] = useState("CIF");
   const [notes, setNotes] = useState("");
@@ -55,6 +58,7 @@ export function QuoteSection({
           companyName,
           contactName,
           email,
+          phone,
           destinationPort,
           commodity,
           quantityMt,
@@ -64,12 +68,23 @@ export function QuoteSection({
       });
       const data = await res.json();
       if (!res.ok) {
-        setErrorMsg(data.error || "Please check your name, email, and product/service.");
+        setErrorMsg(
+          data.error || "Please check your name, email, and product/service."
+        );
       } else {
         setReceipt(data as InquiryReceipt);
+        setCompanyName("");
+        setContactName("");
+        setEmail("");
+        setPhone("");
+        setDestinationPort("");
+        setQuantityMt("");
+        setNotes("");
       }
     } catch {
-      setErrorMsg("Unable to send enquiry right now. Please message us on WhatsApp.");
+      setErrorMsg(
+        "Unable to send enquiry right now. Please message us on WhatsApp."
+      );
     } finally {
       setSubmitting(false);
     }
@@ -78,20 +93,24 @@ export function QuoteSection({
   return (
     <section
       id="contact"
-      className="border-t border-slate-200 bg-slate-50 py-14 sm:py-16"
+      className="border-t border-slate-200 bg-slate-50 py-16 sm:py-20"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
-          {/* Left: Real Nagpur Office Details & Google Map */}
+          {/* Left: Verified Nagpur Office Details & Google Map */}
           <div className="lg:col-span-5">
-            <p className="text-xs font-bold uppercase tracking-wider text-amber-600">
-              Get in Touch
+            <p className="text-xs font-bold uppercase tracking-widest text-amber-600">
+              Trade Desk &amp; Office
             </p>
-            <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-[#0b2a4a] sm:text-3xl">
+            <h2 className="mt-1.5 text-2xl font-extrabold tracking-tight text-[#0b2a4a] sm:text-3xl">
               Nagpur Office &amp; Direct Channels
             </h2>
+            <p className="mt-2 text-sm text-slate-600">
+              Connect with our trade desk directly for export quotes, product
+              specifications, or documentation guidance.
+            </p>
 
-            <div className="mt-6 space-y-4 text-sm">
+            <div className="mt-6 space-y-3.5 text-sm">
               <div className="flex items-start gap-3 rounded-xl border border-slate-200 bg-white p-4">
                 <Phone className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
                 <div>
@@ -154,25 +173,26 @@ export function QuoteSection({
             </div>
           </div>
 
-          {/* Right: Simple Enquiry Form */}
+          {/* Right: Structured B2B Enquiry Form */}
           <div className="lg:col-span-7">
-            <div className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-xs">
+            <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs sm:p-8">
               <h3 className="text-xl font-bold text-[#0b2a4a]">
-                Send an Enquiry
+                Request a Business Quote
               </h3>
               <p className="mt-1 text-sm text-slate-600">
-                Share your product, shipment, or documentation requirement below.
+                All enquiries are logged directly to our desk for prompt follow-up.
               </p>
 
               {receipt ? (
                 <div className="mt-6 space-y-4 rounded-xl border border-emerald-200 bg-emerald-50 p-5">
                   <div className="flex items-center gap-2 text-sm font-bold text-emerald-800">
                     <CheckCircle2 className="h-5 w-5" />
-                    <span>Enquiry Ready · Ref {receipt.referenceId}</span>
+                    <span>Enquiry Saved · Ref {receipt.referenceId}</span>
                   </div>
                   <p className="text-sm text-emerald-900">
-                    Send your details directly on WhatsApp or email for a quick
-                    response from our team.
+                    Thank you, {receipt.summary.contactName}. Your request for{" "}
+                    <strong>{receipt.summary.commodity}</strong> has been logged.
+                    You can also send this reference on WhatsApp for priority handling.
                   </p>
                   <div className="flex flex-wrap gap-3">
                     <a
@@ -184,14 +204,14 @@ export function QuoteSection({
                       className="inline-flex items-center gap-2 rounded-lg bg-[#15803d] px-4 py-2 text-sm font-semibold text-white hover:bg-[#166534]"
                     >
                       <MessageCircle className="h-4 w-4" />
-                      <span>Send on WhatsApp</span>
+                      <span>Send Reference on WhatsApp</span>
                     </a>
                     <button
                       type="button"
                       onClick={() => setReceipt(null)}
                       className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
                     >
-                      New Enquiry
+                      Submit Another Enquiry
                     </button>
                   </div>
                 </div>
@@ -211,7 +231,7 @@ export function QuoteSection({
                         required
                         value={contactName}
                         onChange={(e) => setContactName(e.target.value)}
-                        placeholder="Your name"
+                        placeholder="Your full name"
                         className="rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-[#0b2a4a] focus:border-[#0b2a4a] focus:outline-none"
                       />
                     </div>
@@ -221,14 +241,14 @@ export function QuoteSection({
                         htmlFor="rfq-company"
                         className="text-xs font-semibold text-[#0b2a4a]"
                       >
-                        Company Name
+                        Company / Organization
                       </label>
                       <input
                         id="rfq-company"
                         type="text"
                         value={companyName}
                         onChange={(e) => setCompanyName(e.target.value)}
-                        placeholder="Your company"
+                        placeholder="Company name"
                         className="rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-[#0b2a4a] focus:border-[#0b2a4a] focus:outline-none"
                       />
                     </div>
@@ -255,23 +275,23 @@ export function QuoteSection({
 
                     <div className="flex flex-col gap-1.5">
                       <label
-                        htmlFor="rfq-port"
+                        htmlFor="rfq-phone"
                         className="text-xs font-semibold text-[#0b2a4a]"
                       >
-                        Target Country / Port
+                        Phone / WhatsApp
                       </label>
                       <input
-                        id="rfq-port"
-                        type="text"
-                        value={destinationPort}
-                        onChange={(e) => setDestinationPort(e.target.value)}
-                        placeholder="e.g. UAE, UK, USA"
+                        id="rfq-phone"
+                        type="tel"
+                        value={phone}
+                        onChange={(e) => setPhone(e.target.value)}
+                        placeholder="+91 or country code"
                         className="rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-[#0b2a4a] focus:border-[#0b2a4a] focus:outline-none"
                       />
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div className="flex flex-col gap-1.5">
                       <label
                         htmlFor="rfq-commodity"
@@ -282,7 +302,7 @@ export function QuoteSection({
                       <select
                         id="rfq-commodity"
                         value={commodity}
-                        onChange={(e) => setCommodity(e.target.value)}
+                        onChange={(e) => onCommodityChange(e.target.value)}
                         className="rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-[#0b2a4a] focus:border-[#0b2a4a] focus:outline-none"
                       >
                         {products.map((p) => (
@@ -300,17 +320,36 @@ export function QuoteSection({
 
                     <div className="flex flex-col gap-1.5">
                       <label
+                        htmlFor="rfq-port"
+                        className="text-xs font-semibold text-[#0b2a4a]"
+                      >
+                        Destination Country / Port
+                      </label>
+                      <input
+                        id="rfq-port"
+                        type="text"
+                        value={destinationPort}
+                        onChange={(e) => setDestinationPort(e.target.value)}
+                        placeholder="e.g. Jebel Ali UAE, UK, USA"
+                        className="rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-[#0b2a4a] focus:border-[#0b2a4a] focus:outline-none"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div className="flex flex-col gap-1.5">
+                      <label
                         htmlFor="rfq-qty"
                         className="text-xs font-semibold text-[#0b2a4a]"
                       >
-                        Quantity / Load
+                        Quantity / Container Load
                       </label>
                       <input
                         id="rfq-qty"
                         type="text"
                         value={quantityMt}
                         onChange={(e) => setQuantityMt(e.target.value)}
-                        placeholder="e.g. 1 x 20ft FCL"
+                        placeholder="e.g. 1 x 20ft FCL or 10 MT"
                         className="rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-[#0b2a4a] focus:border-[#0b2a4a] focus:outline-none"
                       />
                     </div>
@@ -320,7 +359,7 @@ export function QuoteSection({
                         htmlFor="rfq-incoterm"
                         className="text-xs font-semibold text-[#0b2a4a]"
                       >
-                        Incoterm
+                        Preferred Incoterm
                       </label>
                       <select
                         id="rfq-incoterm"
@@ -328,9 +367,9 @@ export function QuoteSection({
                         onChange={(e) => setIncoterm(e.target.value)}
                         className="rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-[#0b2a4a] focus:border-[#0b2a4a] focus:outline-none"
                       >
-                        <option value="CIF">CIF</option>
-                        <option value="FOB">FOB</option>
-                        <option value="EXW">EXW</option>
+                        <option value="CIF">CIF (Cost, Insurance &amp; Freight)</option>
+                        <option value="FOB">FOB (Free On Board)</option>
+                        <option value="EXW">EXW (Ex Works)</option>
                       </select>
                     </div>
                   </div>
@@ -340,14 +379,14 @@ export function QuoteSection({
                       htmlFor="rfq-notes"
                       className="text-xs font-semibold text-[#0b2a4a]"
                     >
-                      Message
+                      Specifications &amp; Notes
                     </label>
                     <textarea
                       id="rfq-notes"
                       rows={3}
                       value={notes}
                       onChange={(e) => setNotes(e.target.value)}
-                      placeholder="Packaging preference, shipment schedule, or questions."
+                      placeholder="Packaging size, grade preference, shipment timeline, or questions."
                       className="rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-[#0b2a4a] focus:border-[#0b2a4a] focus:outline-none"
                     />
                   </div>

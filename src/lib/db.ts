@@ -1,6 +1,4 @@
-import fs from "node:fs";
-import path from "node:path";
-import initSqlJs, { type Database, type SqlJsStatic } from "sql.js";
+import { prisma } from "@/lib/prisma";
 import type {
   BusinessProfile,
   FaqItem,
@@ -9,142 +7,93 @@ import type {
   TradeOverviewPayload,
 } from "@/types/trade";
 
-let sqlPromise: Promise<SqlJsStatic> | null = null;
-let dbInstance: Database | null = null;
-
-function resolveDataPath(filename: string): string {
-  return path.join(process.cwd(), "data", filename);
-}
-
-async function getSqlJs(): Promise<SqlJsStatic> {
-  if (!sqlPromise) {
-    const wasmPath = resolveDataPath("sql-wasm.wasm");
-    const wasmBuffer = fs.readFileSync(wasmPath);
-    const wasmBinary = wasmBuffer.buffer.slice(
-      wasmBuffer.byteOffset,
-      wasmBuffer.byteOffset + wasmBuffer.byteLength
-    );
-    sqlPromise = initSqlJs({ wasmBinary });
-  }
-  return sqlPromise;
-}
-
-async function getDatabase(): Promise<Database> {
-  if (!dbInstance) {
-    const SQL = await getSqlJs();
-    const dbBuffer = fs.readFileSync(resolveDataPath("catalog.db"));
-    dbInstance = new SQL.Database(new Uint8Array(dbBuffer));
-  }
-  return dbInstance;
-}
-
-function queryAll<T>(
-  db: Database,
-  sql: string,
-  params: (string | number)[] = []
-): T[] {
-  const stmt = db.prepare(sql);
-  if (params.length > 0) {
-    stmt.bind(params);
-  }
-  const rows: T[] = [];
-  while (stmt.step()) {
-    rows.push(stmt.getAsObject() as unknown as T);
-  }
-  stmt.free();
-  return rows;
-}
-
-interface RawProductRow {
-  id: number;
-  slug: string;
-  name: string;
-  category: string;
-  short_description: string;
-  highlights_json: string;
-  image_webp: string;
-  wa_text: string;
-  sort_order: number;
-}
-
-interface RawServiceRow {
-  id: number;
-  slug: string;
-  title: string;
-  badge: string;
-  short_desc: string;
-  included_json: string;
-  wa_text: string;
-  sort_order: number;
-}
-
-function safeParseList(jsonText: string): string[] {
-  try {
-    return JSON.parse(jsonText) as string[];
-  } catch {
-    return [];
-  }
-}
-
 export async function getBusinessProfile(): Promise<BusinessProfile> {
-  const db = await getDatabase();
-  const rows = queryAll<BusinessProfile>(
-    db,
-    "SELECT * FROM business_profile WHERE id = 1 LIMIT 1"
-  );
-  if (!rows[0]) {
-    throw new Error("Business profile missing in SQLite database.");
+  const row = await prisma.businessProfile.findFirst({
+    orderBy: { id: "asc" },
+  });
+  if (!row) {
+    throw new Error("Business profile missing in Postgres database.");
   }
-  return rows[0];
+  return {
+    id: row.id,
+    name: row.name,
+    tagline: row.tagline,
+    founder: row.founder,
+    gst_number: row.gstNumber,
+    gst_state: row.gstState,
+    phone_display: row.phoneDisplay,
+    phone_raw: row.phoneRaw,
+    phone_tel: row.phoneTel,
+    secondary_phone_display: row.secondaryPhoneDisplay,
+    email: row.email,
+    address_street: row.addressStreet,
+    address_city: row.addressCity,
+    address_state: row.addressState,
+    address_pin: row.addressPin,
+    address_full: row.addressFull,
+    domain: row.domain,
+    instagram_handle: row.instagramHandle,
+    instagram_url: row.instagramUrl,
+    linkedin_url: row.linkedinUrl,
+    indiamart_url: row.indiamartUrl,
+    map_embed_url: row.mapEmbedUrl,
+  };
 }
 
-export async function getProducts(category?: string): Promise<Product[]> {
-  const db = await getDatabase();
-  const rows =
-    category && category !== "All"
-      ? queryAll<RawProductRow>(
-          db,
-          "SELECT * FROM products WHERE category = ? ORDER BY sort_order ASC",
-          [category]
-        )
-      : queryAll<RawProductRow>(
-          db,
-          "SELECT * FROM products ORDER BY sort_order ASC"
-        );
+export async function getProducts(
+  category?: string,
+  includeInactive = false
+): Promise<Product[]> {
+  const rows = await prisma.product.findMany({
+    where: {
+      ...(includeInactive ? {} : { isActive: true }),
+      ...(category && category !== "All" ? { category } : {}),
+    },
+    orderBy: [{ sortOrder: "asc" }, { id: "asc" }],
+  });
+
   return rows.map((row) => ({
     id: row.id,
     slug: row.slug,
     name: row.name,
     category: row.category,
-    short_description: row.short_description,
-    highlights: safeParseList(row.highlights_json),
-    image_webp: row.image_webp,
-    wa_text: row.wa_text,
-    sort_order: row.sort_order,
+    short_description: row.shortDescription,
+    highlights: row.highlights,
+    image_webp: row.imageWebp,
+    wa_text: row.waText,
+    sort_order: row.sortOrder,
+    is_active: row.isActive,
   }));
 }
 
-export async function getServices(): Promise<ServiceItem[]> {
-  const db = await getDatabase();
-  const rows = queryAll<RawServiceRow>(
-    db,
-    "SELECT * FROM services ORDER BY sort_order ASC"
-  );
+export async function getServices(includeInactive = false): Promise<ServiceItem[]> {
+  const rows = await prisma.serviceItem.findMany({
+    where: includeInactive ? {} : { isActive: true },
+    orderBy: [{ sortOrder: "asc" }, { id: "asc" }],
+  });
+
   return rows.map((row) => ({
     id: row.id,
     slug: row.slug,
     title: row.title,
     badge: row.badge,
-    short_desc: row.short_desc,
-    included: safeParseList(row.included_json),
-    wa_text: row.wa_text,
-    sort_order: row.sort_order,
+    short_desc: row.shortDesc,
+    included: row.included,
+    wa_text: row.waText,
+    sort_order: row.sortOrder,
+    is_active: row.isActive,
   }));
 }
 
 export async function getFaqs(): Promise<FaqItem[]> {
-  const db = await getDatabase();
-  return queryAll<FaqItem>(db, "SELECT * FROM faqs ORDER BY id ASC");
+  const rows = await prisma.faqItem.findMany({
+    orderBy: [{ sortOrder: "asc" }, { id: "asc" }],
+  });
+  return rows.map((row) => ({
+    id: row.id,
+    question: row.question,
+    answer: row.answer,
+  }));
 }
 
 export async function getTradeOverview(): Promise<TradeOverviewPayload> {

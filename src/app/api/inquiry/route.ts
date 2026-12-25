@@ -1,9 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
+import { prisma } from "@/lib/prisma";
 
 interface InquiryPayload {
   companyName?: string;
   contactName?: string;
   email?: string;
+  phone?: string;
   destinationPort?: string;
   commodity?: string;
   quantityMt?: string;
@@ -20,35 +22,56 @@ export async function POST(request: NextRequest) {
 
     if (!contactName || !email || !email.includes("@") || !commodity) {
       return NextResponse.json(
-        { error: "Please provide your name, a valid business email, and commodity." },
+        {
+          error:
+            "Please provide your name, a valid email address, and product or service.",
+        },
         { status: 400 }
       );
     }
 
-    const referenceId = `AD-${Date.now().toString(36).toUpperCase()}`;
+    const referenceId = `AIG-${Date.now().toString(36).toUpperCase()}`;
+
+    const created = await prisma.enquiry.create({
+      data: {
+        referenceId,
+        contactName,
+        companyName: body.companyName?.trim() || "Direct Enquiry",
+        email,
+        phone: body.phone?.trim() || "",
+        destinationPort: body.destinationPort?.trim() || "Not specified",
+        commodity,
+        quantityMt: body.quantityMt?.trim() || "Not specified",
+        incoterm: body.incoterm?.trim() || "CIF",
+        notes: body.notes?.trim() || "",
+        status: "NEW",
+      },
+    });
 
     return NextResponse.json(
       {
         accepted: true,
-        referenceId,
-        receivedAt: new Date().toISOString(),
+        referenceId: created.referenceId,
+        receivedAt: created.createdAt.toISOString(),
         summary: {
-          companyName: body.companyName?.trim() || "Direct Buyer",
-          contactName,
-          email,
-          destinationPort: body.destinationPort?.trim() || "Jebel Ali, UAE",
-          commodity,
-          quantityMt: body.quantityMt?.trim() || "1 x 20ft FCL",
-          incoterm: body.incoterm?.trim() || "CIF",
-          notes: body.notes?.trim() || "",
+          companyName: created.companyName,
+          contactName: created.contactName,
+          email: created.email,
+          destinationPort: created.destinationPort,
+          commodity: created.commodity,
+          quantityMt: created.quantityMt,
+          incoterm: created.incoterm,
         },
       },
       { status: 201 }
     );
-  } catch {
+  } catch (error) {
     return NextResponse.json(
-      { error: "Invalid request payload." },
-      { status: 400 }
+      {
+        error: "Unable to save enquiry right now.",
+        detail: error instanceof Error ? error.message : "Unknown error",
+      },
+      { status: 500 }
     );
   }
 }

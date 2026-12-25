@@ -1,21 +1,25 @@
 import { NextResponse } from "next/server";
-import { getBusinessProfile, getProducts, getServices } from "@/lib/db";
+import { prisma } from "@/lib/prisma";
 
 export async function GET() {
   try {
-    const [business, products, services] = await Promise.all([
-      getBusinessProfile(),
-      getProducts(),
-      getServices(),
-    ]);
+    const [business, productCount, serviceCount, enquiryCount] =
+      await Promise.all([
+        prisma.businessProfile.findFirst({ orderBy: { id: "asc" } }),
+        prisma.product.count({ where: { isActive: true } }),
+        prisma.serviceItem.count({ where: { isActive: true } }),
+        prisma.enquiry.count(),
+      ]);
+
     return NextResponse.json(
       {
         status: "ok",
-        database: "sqlite (read-only)",
-        company: business.name,
-        gst: business.gst_number,
-        productCount: products.length,
-        serviceCount: services.length,
+        database: "prisma-postgres",
+        company: business?.name ?? "Asha Infinity Global",
+        gst: business?.gstNumber ?? "",
+        productCount,
+        serviceCount,
+        enquiryCount,
       },
       { status: 200 }
     );
@@ -23,7 +27,7 @@ export async function GET() {
     return NextResponse.json(
       {
         status: "error",
-        detail: error instanceof Error ? error.message : "Unknown error",
+        detail: error instanceof Error ? error.message : "Database error",
       },
       { status: 500 }
     );
