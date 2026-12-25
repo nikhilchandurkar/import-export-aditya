@@ -3,17 +3,28 @@ import {
   ADMIN_COOKIE_NAME,
   createSessionToken,
   getAdminPassword,
+  getAdminUsername,
 } from "@/lib/auth";
 
 export async function POST(request: NextRequest) {
   try {
-    const body = (await request.json()) as { password?: string };
-    const provided = body.password ?? "";
-    const expected = getAdminPassword();
+    const body = (await request.json()) as {
+      username?: string;
+      password?: string;
+    };
+    const providedUser = (body.username ?? "").trim().toLowerCase();
+    const expectedUser = getAdminUsername().toLowerCase();
+    const providedPass = body.password ?? "";
+    const expectedPass = getAdminPassword();
 
-    if (!provided || provided !== expected) {
+    if (
+      !providedUser ||
+      providedUser !== expectedUser ||
+      !providedPass ||
+      providedPass !== expectedPass
+    ) {
       return NextResponse.json(
-        { error: "Incorrect admin password." },
+        { error: "Invalid admin username or password." },
         { status: 401 }
       );
     }

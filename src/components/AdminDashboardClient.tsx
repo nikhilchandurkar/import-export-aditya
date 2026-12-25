@@ -39,7 +39,8 @@ const IMAGE_CHOICES = [
   { label: "Basmati & Rice", value: "/images/rice.webp" },
   { label: "Pulses & Lentils", value: "/images/pulses.webp" },
   { label: "Cereals & Grains", value: "/images/cereals.webp" },
-  { label: "Export Port / FMCG", value: "/images/hero-port.webp" },
+  { label: "FMCG Packaged Goods", value: "/images/fmcg.webp" },
+  { label: "Export Port Vessel", value: "/images/hero-port.webp" },
 ];
 
 export function AdminDashboardClient({
@@ -50,7 +51,9 @@ export function AdminDashboardClient({
   initialEnquiries,
 }: AdminDashboardClientProps) {
   const [authenticated, setAuthenticated] = useState(initialAuthenticated);
+  const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [loginError, setLoginError] = useState<string | null>(null);
   const [loggingIn, setLoggingIn] = useState(false);
 
@@ -115,11 +118,11 @@ export function AdminDashboardClient({
       const res = await fetch("/api/admin/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ password }),
+        body: JSON.stringify({ username, password }),
       });
       if (!res.ok) {
         const d = await res.json();
-        setLoginError(d.error || "Invalid password.");
+        setLoginError(d.error || "Invalid username or password.");
       } else {
         setAuthenticated(true);
         setPassword("");
@@ -158,20 +161,54 @@ export function AdminDashboardClient({
           <form onSubmit={handleLogin} className="mt-6 space-y-4">
             <div className="flex flex-col gap-1.5">
               <label
+                htmlFor="admin-username"
+                className="text-xs font-semibold text-[#0b2a4a]"
+              >
+                Admin Username / Email
+              </label>
+              <input
+                id="admin-username"
+                type="text"
+                required
+                autoComplete="username"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                placeholder="admin@ashainfinityglobal.com"
+                className="rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-[#0b2a4a] focus:border-[#0b2a4a] focus:outline-none"
+              />
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <label
                 htmlFor="admin-password"
                 className="text-xs font-semibold text-[#0b2a4a]"
               >
                 Admin Password
               </label>
-              <input
-                id="admin-password"
-                type="password"
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Enter admin password"
-                className="rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-[#0b2a4a] focus:border-[#0b2a4a] focus:outline-none"
-              />
+              <div className="relative">
+                <input
+                  id="admin-password"
+                  type={showPassword ? "text" : "password"}
+                  required
+                  autoComplete="current-password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Enter admin password"
+                  className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 pr-10 text-sm text-[#0b2a4a] focus:border-[#0b2a4a] focus:outline-none"
+                />
+                <button
+                  type="button"
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded p-1 text-slate-400 hover:text-[#0b2a4a]"
+                >
+                  {showPassword ? (
+                    <EyeOff className="h-4 w-4" />
+                  ) : (
+                    <Eye className="h-4 w-4" />
+                  )}
+                </button>
+              </div>
             </div>
 
             {loginError && (

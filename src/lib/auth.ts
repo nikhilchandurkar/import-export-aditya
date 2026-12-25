@@ -10,6 +10,10 @@ function getSecret(): string {
   );
 }
 
+export function getAdminUsername(): string {
+  return (process.env.ADMIN_USERNAME || "admin@ashainfinityglobal.com").trim();
+}
+
 export function getAdminPassword(): string {
   return process.env.ADMIN_PASSWORD || "asha-admin-2026";
 }
