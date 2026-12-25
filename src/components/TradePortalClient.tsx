@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import {
   ArrowUp,
@@ -12,12 +13,15 @@ import {
   Download,
   ExternalLink,
   FileCheck2,
+  Handshake,
   Leaf,
   MessageCircle,
   PackageOpen,
   Plus,
+  ShieldCheck,
   Truck,
 } from "lucide-react";
+import { trackEvent } from "@/lib/analytics";
 import type { TradeOverviewPayload } from "@/types/trade";
 import { Navbar } from "@/components/Navbar";
 import { HeroCarousel } from "@/components/HeroCarousel";
@@ -140,7 +144,7 @@ export function TradePortalClient({ data }: TradePortalClientProps) {
           onRequestQuote={(name) => handleRequestQuote(name)}
         />
 
-        {/* Interactive Trade Routes, Cargo Modes & Compliance Estimator */}
+        {/* Interactive 6-Step Export Process & Container Presets */}
         <Reveal>
           <TradeOperationsStrip
             onSelectCorridor={(commodityName, portName) =>
@@ -148,6 +152,66 @@ export function TradePortalClient({ data }: TradePortalClientProps) {
             }
           />
         </Reveal>
+
+        {/* Why Importers Work With Asha Infinity Global (Truthful Verified Capabilities) */}
+        <section className="border-t border-slate-200 bg-slate-50/70 py-14 sm:py-16">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <Reveal>
+              <div className="max-w-2xl">
+                <h2 className="text-2xl font-extrabold tracking-tight text-[#0b2a4a] sm:text-3xl">
+                  Why Buyers Source With Us
+                </h2>
+                <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                  Focused operational execution from Central India — connecting
+                  verified suppliers, clear documentation, and responsive
+                  coordination without middleman confusion.
+                </p>
+              </div>
+            </Reveal>
+
+            <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {[
+                {
+                  title: "Indian Sourcing Network",
+                  desc: "Procurement across Nagpur and regional agricultural, food, electrical, and steel hubs.",
+                  icon: Compass,
+                },
+                {
+                  title: "Pre-Dispatch Quality Checks",
+                  desc: "Physical sorting verification and packing photos shared prior to cargo loading.",
+                  icon: ShieldCheck,
+                },
+                {
+                  title: "Structured Export Paperwork",
+                  desc: "Commercial invoices, packing lists, certificates of origin, and phytosanitary coordination.",
+                  icon: FileCheck2,
+                },
+                {
+                  title: "Direct Trade Desk",
+                  desc: "Responsive communication directly with Aditya Jumde via WhatsApp, phone, and email.",
+                  icon: Handshake,
+                },
+              ].map((reason, idx) => {
+                const Icon = reason.icon;
+                return (
+                  <Reveal key={reason.title} delayMs={idx * 70}>
+                    <div className="flex h-full flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs">
+                      <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#0b2a4a] text-amber-300">
+                        <Icon className="h-5 w-5" />
+                      </span>
+                      <h3 className="mt-4 text-sm font-extrabold text-[#0b2a4a]">
+                        {reason.title}
+                      </h3>
+                      <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
+                        {reason.desc}
+                      </p>
+                    </div>
+                  </Reveal>
+                );
+              })}
+            </div>
+          </div>
+        </section>
 
         {/* Core Trade & Logistics Services */}
         <section
@@ -414,126 +478,151 @@ export function TradePortalClient({ data }: TradePortalClientProps) {
       </main>
 
       <footer className="bg-[#0b2a4a] py-12 text-xs text-slate-300">
-        <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-4 sm:px-6 md:grid-cols-3 lg:px-8">
-          <div>
-            <div className="group flex items-center gap-3">
-              <Image
-                src="/images/logo.webp"
-                alt={`${business.name} logo`}
-                width={40}
-                height={40}
-                className="h-10 w-10 rounded-full border border-amber-400 object-cover transition duration-300 ease-out group-hover:scale-105 group-hover:ring-2 group-hover:ring-amber-300/60"
-              />
-              <div>
-                <p className="text-sm font-bold text-white">{business.name}</p>
-                <p className="text-[11px] text-amber-300">
-                  {business.address_city}, {business.address_state}, India
-                </p>
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-4">
+            <div>
+              <div className="group flex items-center gap-3">
+                <Image
+                  src="/images/logo.webp"
+                  alt={`${business.name} logo`}
+                  width={40}
+                  height={40}
+                  className="h-10 w-10 rounded-full border border-amber-400 object-cover transition duration-300 ease-out group-hover:scale-105 group-hover:ring-2 group-hover:ring-amber-300/60"
+                />
+                <div>
+                  <p className="text-sm font-bold text-white">{business.name}</p>
+                  <p className="text-[11px] text-amber-300">
+                    {business.address_city}, {business.address_state}, India
+                  </p>
+                </div>
               </div>
+              <p className="mt-3 leading-relaxed">{business.tagline}</p>
+              <p className="mt-2 font-mono font-semibold text-white">
+                GSTIN: {business.gst_number}
+              </p>
             </div>
-            <p className="mt-3 leading-relaxed">{business.tagline}</p>
-            <p className="mt-2 font-semibold text-white">
-              GSTIN: {business.gst_number}
-            </p>
-          </div>
 
-          <div>
-            <p className="text-sm font-bold text-white">Quick Links</p>
-            <ul className="mt-3 space-y-2">
-              <li>
-                <a href="#" className="hover:text-white">
-                  Home
-                </a>
-              </li>
-              <li>
-                <a href="#products" className="hover:text-white">
-                  Products
-                </a>
-              </li>
-              <li>
-                <a href="#services" className="hover:text-white">
-                  Services
-                </a>
-              </li>
-              <li>
-                <a href="#about" className="hover:text-white">
-                  About Us
-                </a>
-              </li>
-              <li>
-                <a href="#contact" className="hover:text-white">
-                  Contact
-                </a>
-              </li>
-              <li>
-                <a
-                  href="/api/company-profile"
-                  className="font-semibold text-amber-300 hover:text-white"
-                >
-                  Download Company Profile (PDF)
-                </a>
-              </li>
-            </ul>
-          </div>
-
-          <div>
-            <p className="text-sm font-bold text-white">Contact &amp; Profiles</p>
-            <ul className="mt-3 space-y-2">
-              <li>{business.address_full}</li>
-              <li>
-                <a href={`tel:${business.phone_tel}`} className="hover:text-white">
-                  {business.phone_display}
-                </a>
-                {business.secondary_phone_display && (
-                  <>
-                    {" "}
-                    |{" "}
-                    <a
-                      href={`tel:${business.secondary_phone_display.replace(/\s+/g, "")}`}
+            <div>
+              <p className="text-sm font-bold text-white">Export Products</p>
+              <ul className="mt-3 space-y-2">
+                {products.slice(0, 6).map((p) => (
+                  <li key={p.slug}>
+                    <Link
+                      href={`/products/${p.slug}`}
                       className="hover:text-white"
                     >
-                      {business.secondary_phone_display}
-                    </a>
-                  </>
-                )}
-              </li>
-              <li>
-                <a href={`mailto:${business.email}`} className="hover:text-white">
-                  {business.email}
-                </a>
-              </li>
-              <li className="flex flex-wrap gap-4 pt-1">
-                <a
-                  href={business.instagram_url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-amber-300 hover:text-white"
-                >
-                  Instagram
-                </a>
-                <a
-                  href={business.linkedin_url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-amber-300 hover:text-white"
-                >
-                  LinkedIn
-                </a>
-                <a
-                  href={business.indiamart_url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-amber-300 hover:text-white"
-                >
-                  IndiaMART
-                </a>
-              </li>
-            </ul>
+                      {p.name}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div>
+              <p className="text-sm font-bold text-white">Company &amp; Legal</p>
+              <ul className="mt-3 space-y-2">
+                <li>
+                  <a href="#trade-routes" className="hover:text-white">
+                    Export Process
+                  </a>
+                </li>
+                <li>
+                  <a href="#services" className="hover:text-white">
+                    Trade Services
+                  </a>
+                </li>
+                <li>
+                  <a href="#about" className="hover:text-white">
+                    About Us
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="/api/company-profile"
+                    className="font-semibold text-amber-300 hover:text-white"
+                  >
+                    Company Profile (PDF)
+                  </a>
+                </li>
+                <li>
+                  <Link href="/privacy-policy" className="hover:text-white">
+                    Privacy Policy
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/terms" className="hover:text-white">
+                    Terms &amp; Conditions
+                  </Link>
+                </li>
+              </ul>
+            </div>
+
+            <div>
+              <p className="text-sm font-bold text-white">Contact &amp; Profiles</p>
+              <ul className="mt-3 space-y-2">
+                <li>{business.address_full}</li>
+                <li>
+                  <a href={`tel:${business.phone_tel}`} className="hover:text-white">
+                    {business.phone_display}
+                  </a>
+                  {business.secondary_phone_display && (
+                    <>
+                      {" "}
+                      |{" "}
+                      <a
+                        href={`tel:${business.secondary_phone_display.replace(/\s+/g, "")}`}
+                        className="hover:text-white"
+                      >
+                        {business.secondary_phone_display}
+                      </a>
+                    </>
+                  )}
+                </li>
+                <li>
+                  <a href={`mailto:${business.email}`} className="hover:text-white">
+                    {business.email}
+                  </a>
+                </li>
+                <li className="flex flex-wrap gap-4 pt-1">
+                  <a
+                    href={business.instagram_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-amber-300 hover:text-white"
+                  >
+                    Instagram
+                  </a>
+                  <a
+                    href={business.linkedin_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-amber-300 hover:text-white"
+                  >
+                    LinkedIn
+                  </a>
+                  <a
+                    href={business.indiamart_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-amber-300 hover:text-white"
+                  >
+                    IndiaMART
+                  </a>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div className="mt-10 flex flex-col items-center justify-between gap-2 border-t border-white/10 pt-6 text-[11px] text-slate-400 sm:flex-row">
+            <p>
+              © {new Date().getFullYear()} {business.name}. All rights reserved.
+            </p>
+            <p>Proprietor: {business.founder} · Registered Indian Exporter</p>
           </div>
         </div>
       </footer>
 
-        {/* Minimal, sleek floating utility actions (Single WhatsApp circle + scroll-triggered top button — no chunky pill bubble) */}
+      {/* Minimal, sleek floating utility actions (Single WhatsApp circle + scroll-triggered top button — no chunky pill bubble) */}
       <div className="fixed bottom-5 right-5 z-40 flex flex-col items-center gap-2.5">
         {showScrollTop && (
           <a
@@ -550,6 +639,7 @@ export function TradePortalClient({ data }: TradePortalClientProps) {
           )}`}
           target="_blank"
           rel="noopener noreferrer"
+          onClick={() => trackEvent("whatsapp_click", { source: "floating_fab" })}
           title="Chat on WhatsApp"
           aria-label="Chat on WhatsApp"
           className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#15803d] text-white shadow-lg ring-4 ring-white/80 transition hover:scale-105 hover:bg-[#166534] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700"

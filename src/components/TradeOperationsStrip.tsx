@@ -3,10 +3,12 @@
 import { useState } from "react";
 import {
   ArrowRight,
+  BadgeDollarSign,
   CheckCircle2,
   ClipboardCheck,
   Cpu,
   FileCheck2,
+  Handshake,
   Leaf,
   Package,
   Plane,
@@ -28,39 +30,57 @@ const DIVISIONS = [
     steps: [
       {
         num: "01",
-        title: "Requirement & Sourcing",
+        title: "Product Requirement",
         summary:
-          "Share your required commodity, grade, volume, and preferred Incoterm (EXW, FOB, or CIF).",
+          "Share your product category, desired grade, quantity, and destination port.",
         detail:
-          "We source directly from trusted growers, mills, and packhouses across Nagpur and agricultural belts.",
-        icon: SearchCheck,
+          "Initial requirement review from Nagpur covering seasonal availability and packing specs.",
+        icon: ClipboardCheck,
       },
       {
         num: "02",
-        title: "Sorting & Export Packing",
+        title: "Sourcing & Specification",
         summary:
-          "Produce is graded, cleaned, and packed in export-standard cartons, ventilated crates, or PP sacks.",
+          "Verified supplier, mill, or packhouse matching across Indian producing belts.",
         detail:
-          "Packaging is tailored for moisture control, shelf stability, and safe container loading.",
-        icon: Package,
+          "Moisture, sizing, sorting, and ventilated or multiwall export packaging alignment.",
+        icon: SearchCheck,
       },
       {
         num: "03",
-        title: "Quality Check & Documentation",
+        title: "Commercial Quotation",
         summary:
-          "Pre-dispatch photos and complete export paperwork prepared prior to gate-in.",
+          "Clear offer issued under requested Incoterms (EXW, FOB, or CIF).",
         detail:
-          "Commercial Invoice, Packing List, Certificate of Origin, and phytosanitary/lab clearances.",
-        icon: FileCheck2,
+          "Transparent breakdown of product packing and coordinated freight options.",
+        icon: BadgeDollarSign,
       },
       {
         num: "04",
-        title: "Freight Dispatch & Updates",
+        title: "Confirmation & Docs",
         summary:
-          "Coordinated Sea (FCL/LCL), Air, or Road transport through vetted freight partners.",
+          "Export paperwork prepared cleanly before cargo gate-in.",
         detail:
-          "Single-point updates shared directly on WhatsApp and email until cargo dispatch.",
+          "Commercial Invoice, Packing List, Certificate of Origin, and phytosanitary clearance.",
+        icon: FileCheck2,
+      },
+      {
+        num: "05",
+        title: "Shipment Coordination",
+        summary:
+          "Pre-dispatch loading photos and Sea (FCL/LCL), Air, or Road booking.",
+        detail:
+          "Handled through vetted customs brokers and licensed shipping forwarders.",
         icon: Ship,
+      },
+      {
+        num: "06",
+        title: "Delivery & Follow-Up",
+        summary:
+          "Direct Bill of Lading / Air Waybill handover and regular desk updates.",
+        detail:
+          "Single point of contact via WhatsApp and email through cargo arrival.",
+        icon: Handshake,
       },
     ],
     documents: [
@@ -78,39 +98,57 @@ const DIVISIONS = [
     steps: [
       {
         num: "01",
-        title: "Technical Spec Review",
+        title: "Product Requirement",
         summary:
-          "Share BOQ, equipment ratings, voltage/material standards, and target delivery site.",
+          "Share technical BOQ, ratings, dimensions, quantities, and delivery country.",
         detail:
-          "We match verified electrical, switchgear, cable, and utility pole manufacturers.",
-        icon: SearchCheck,
+          "Structured review of commercial, electrical, or structural utility requirements.",
+        icon: ClipboardCheck,
       },
       {
         num: "02",
-        title: "Protective Crating & Packing",
+        title: "Sourcing & Specification",
         summary:
-          "Heavy-duty sea-worthy wooden crating, palletization, and anti-corrosion wrapping.",
+          "Vendor matching for switchgear, cables, hardware, or galvanized utility poles.",
         detail:
-          "Structured lashing plans for sensitive electronics or oversized steel utility poles.",
-        icon: Package,
+          "Dimensional checks, coating review, and sea-worthy protective wooden crating specs.",
+        icon: SearchCheck,
       },
       {
         num: "03",
-        title: "Testing & Trade Paperwork",
+        title: "Commercial Quotation",
         summary:
-          "Verification checklist, test reports, and HSN-classified export/import documents.",
+          "Formal EXW, FOB, or CIF export quotation aligned to your schedule.",
         detail:
-          "Organized Bill of Lading drafts, packing lists, and inspection summaries.",
-        icon: FileCheck2,
+          "Covers unit pricing, palletization/bundling, and heavy container transport options.",
+        icon: BadgeDollarSign,
       },
       {
         num: "04",
-        title: "Container & Road Dispatch",
+        title: "Confirmation & Docs",
         summary:
-          "Dry container, open-top/flat-rack ocean freight, or domestic road logistics.",
+          "HSN-classified invoices, technical spec checklists, and packing lists.",
         detail:
-          "Direct dispatch coordination from our Nagpur trade desk with clear tracking.",
+          "Organized export clearance paperwork prior to factory dispatch.",
+        icon: FileCheck2,
+      },
+      {
+        num: "05",
+        title: "Shipment Coordination",
+        summary:
+          "Container stuffing, open-top/flat-rack loading, or air freight dispatch.",
+        detail:
+          "Coordinated bracing and pre-dispatch verification photos from our desk.",
         icon: Ship,
+      },
+      {
+        num: "06",
+        title: "Delivery & Follow-Up",
+        summary:
+          "Complete document handover and responsive post-dispatch communication.",
+        detail:
+          "Direct updates from Aditya Jumde's trade desk until final clearance.",
+        icon: Handshake,
       },
     ],
     documents: [
@@ -176,12 +214,12 @@ export function TradeOperationsStrip({
         <div className="flex flex-col gap-5 border-b border-slate-200 pb-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-2xl">
             <h2 className="text-2xl font-extrabold tracking-tight text-[#0b2a4a] sm:text-3xl">
-              How Our Export &amp; Logistics Process Works
+              6-Step Export &amp; Logistics Process
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-slate-600">
-              Practical, transparent execution from Nagpur — select a product
-              division below to inspect our step-by-step sourcing, documentation,
-              and freight workflow.
+              Clear end-to-end execution from requirement review to dispatch —
+              switch divisions or click any stage below to inspect how orders
+              are coordinated.
             </p>
           </div>
 
@@ -217,72 +255,69 @@ export function TradeOperationsStrip({
           </div>
         </div>
 
-        <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-12">
-          {/* Left: Clean Interactive 4-Step Export Workflow */}
-          <div className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-slate-50/70 p-6 lg:col-span-7 sm:p-8">
-            <div>
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                {division.steps.map((step, idx) => {
-                  const Icon = step.icon;
-                  const active = idx === activeStepIdx;
-                  return (
-                    <button
-                      key={step.num}
-                      type="button"
-                      onClick={() => setActiveStepIdx(idx)}
-                      className={`group flex flex-col items-start rounded-xl border p-3.5 text-left transition active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0b2a4a]/40 ${
-                        active
-                          ? "border-[#0b2a4a] bg-[#0b2a4a] text-white shadow-sm"
-                          : "border-slate-200 bg-white text-[#0b2a4a] hover:border-[#0b2a4a]/40"
-                      }`}
-                    >
-                      <div className="flex w-full items-center justify-between">
-                        <span
-                          className={`font-mono text-xs font-bold ${
-                            active ? "text-amber-300" : "text-[#c83226]"
-                          }`}
-                        >
-                          {step.num}
-                        </span>
-                        <Icon
-                          className={`h-4 w-4 ${
-                            active ? "text-white" : "text-slate-400 group-hover:text-[#0b2a4a]"
-                          }`}
-                        />
-                      </div>
-                      <span className="mt-2.5 text-xs font-bold leading-snug">
-                        {step.title}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* Active Step Detail Card */}
-              <div className="mt-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs">
-                <div className="flex items-start gap-4">
-                  <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#0b2a4a] text-white">
-                    <CurrentStepIcon className="h-5 w-5 text-amber-300" />
+        {/* Horizontal 6-Step Timeline (Responsive 2/3/6 columns) */}
+        <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+          {division.steps.map((step, idx) => {
+            const Icon = step.icon;
+            const active = idx === activeStepIdx;
+            return (
+              <button
+                key={step.num}
+                type="button"
+                onClick={() => setActiveStepIdx(idx)}
+                className={`group flex flex-col items-start rounded-xl border p-3.5 text-left transition active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0b2a4a]/40 ${
+                  active
+                    ? "border-[#0b2a4a] bg-[#0b2a4a] text-white shadow-sm"
+                    : "border-slate-200 bg-slate-50/70 text-[#0b2a4a] hover:border-[#0b2a4a]/40 hover:bg-white"
+                }`}
+              >
+                <div className="flex w-full items-center justify-between">
+                  <span
+                    className={`font-mono text-xs font-bold ${
+                      active ? "text-amber-300" : "text-[#c83226]"
+                    }`}
+                  >
+                    {step.num}
                   </span>
-                  <div>
-                    <span className="font-mono text-xs font-bold text-[#c83226]">
-                      Stage {currentStep.num} · {division.label}
-                    </span>
-                    <h3 className="mt-0.5 text-lg font-extrabold text-[#0b2a4a]">
-                      {currentStep.title}
-                    </h3>
-                    <p className="mt-2 text-sm font-medium leading-relaxed text-slate-700">
-                      {currentStep.summary}
-                    </p>
-                    <p className="mt-2 text-xs leading-relaxed text-slate-600">
-                      {currentStep.detail}
-                    </p>
-                  </div>
+                  <Icon
+                    className={`h-4 w-4 ${
+                      active ? "text-white" : "text-slate-400 group-hover:text-[#0b2a4a]"
+                    }`}
+                  />
+                </div>
+                <span className="mt-2.5 text-xs font-bold leading-snug">
+                  {step.title}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
+          {/* Left: Selected Stage Details & ISO Container Presets */}
+          <div className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-slate-50/70 p-6 lg:col-span-7 sm:p-8">
+            <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs">
+              <div className="flex items-start gap-4">
+                <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#0b2a4a] text-white">
+                  <CurrentStepIcon className="h-5 w-5 text-amber-300" />
+                </span>
+                <div>
+                  <span className="font-mono text-xs font-bold text-[#c83226]">
+                    Stage {currentStep.num} · {division.label}
+                  </span>
+                  <h3 className="mt-0.5 text-lg font-extrabold text-[#0b2a4a]">
+                    {currentStep.title}
+                  </h3>
+                  <p className="mt-2 text-sm font-medium leading-relaxed text-slate-700">
+                    {currentStep.summary}
+                  </p>
+                  <p className="mt-2 text-xs leading-relaxed text-slate-600">
+                    {currentStep.detail}
+                  </p>
                 </div>
               </div>
             </div>
 
-            {/* Interactive Container Load Reference & Freight Presets */}
             <div className="mt-6 border-t border-slate-200 pt-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="text-xs font-bold text-[#0b2a4a]">
@@ -326,7 +361,7 @@ export function TradeOperationsStrip({
             </div>
           </div>
 
-          {/* Right: Documentation Checklist & Direct CTA */}
+          {/* Right: Export Paperwork & Direct CTA */}
           <div className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-xs lg:col-span-5 sm:p-8">
             <div>
               <div className="flex items-center gap-3">
@@ -358,11 +393,11 @@ export function TradeOperationsStrip({
 
             <div className="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-4">
               <p className="text-xs font-bold text-[#0b2a4a]">
-                Have a requirement ready?
+                Looking for a reliable sourcing partner in India?
               </p>
               <p className="mt-1 text-xs leading-relaxed text-slate-600">
-                Send your product quantity and destination port to receive a
-                tailored export quote from Nagpur.
+                Share your product quantity and destination port to receive a
+                formal quotation from Nagpur.
               </p>
               <button
                 type="button"

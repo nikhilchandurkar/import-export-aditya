@@ -118,6 +118,22 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
     ],
   };
 
+  const faqLd =
+    specs.faqs.length > 0
+      ? {
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: specs.faqs.map((faq) => ({
+            "@type": "Question",
+            name: faq.question,
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: faq.answer,
+            },
+          })),
+        }
+      : null;
+
   const waHref = `https://wa.me/${business.phone_raw}?text=${encodeURIComponent(
     product.wa_text
   )}`;
@@ -127,7 +143,9 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify([productLd, breadcrumbLd]),
+          __html: JSON.stringify(
+            faqLd ? [productLd, breadcrumbLd, faqLd] : [productLd, breadcrumbLd]
+          ),
         }}
       />
 
@@ -218,13 +236,37 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
                           {specs.incoterms}
                         </p>
                       </div>
-                      <div className="sm:col-span-2">
+                      <div>
+                        <p className="font-semibold text-slate-500">Typical Order Lot</p>
+                        <p className="mt-0.5 font-semibold text-[#0b2a4a]">
+                          {specs.moqReference}
+                        </p>
+                      </div>
+                      <div>
                         <p className="font-semibold text-slate-500">Sourcing Origin</p>
                         <p className="mt-0.5 font-semibold text-[#0b2a4a]">
                           {specs.origin}
                         </p>
                       </div>
                     </div>
+
+                    {specs.varieties.length > 0 && (
+                      <div className="mt-5">
+                        <p className="text-xs font-extrabold uppercase tracking-wider text-[#0b2a4a]">
+                          Available Formats &amp; Varieties
+                        </p>
+                        <div className="mt-2 flex flex-wrap gap-2">
+                          {specs.varieties.map((v) => (
+                            <span
+                              key={v}
+                              className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-[#0b2a4a]"
+                            >
+                              {v}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    )}
 
                     <div className="mt-6 space-y-4">
                       <div>
@@ -309,6 +351,29 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
             </div>
           </div>
         </section>
+
+        {/* Product-Specific Buyer FAQs */}
+        {specs.faqs.length > 0 && (
+          <section className="border-t border-slate-200 bg-slate-50 py-12">
+            <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+              <h2 className="text-lg font-extrabold text-[#0b2a4a] sm:text-xl">
+                {product.name} — Buyer Questions
+              </h2>
+              <div className="mt-5 divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white shadow-xs">
+                {specs.faqs.map((faq) => (
+                  <details key={faq.question} open className="group p-5">
+                    <summary className="cursor-pointer list-none text-sm font-bold text-[#0b2a4a]">
+                      {faq.question}
+                    </summary>
+                    <p className="mt-2 text-xs leading-relaxed text-slate-600 sm:text-sm">
+                      {faq.answer}
+                    </p>
+                  </details>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
 
         {/* Other Export Categories */}
         {siblings.length > 0 && (

@@ -12,11 +12,21 @@ interface InquiryPayload {
   quantityMt?: string;
   incoterm?: string;
   notes?: string;
+  website?: string;
 }
 
 export async function POST(request: NextRequest) {
   try {
     const body = (await request.json()) as InquiryPayload;
+    if (body.website && body.website.trim().length > 0) {
+      return NextResponse.json(
+        {
+          accepted: true,
+          referenceId: "AIG-FILTERED",
+        },
+        { status: 201 }
+      );
+    }
     const contactName = body.contactName?.trim() ?? "";
     const email = body.email?.trim() ?? "";
     const commodity = body.commodity?.trim() ?? "";

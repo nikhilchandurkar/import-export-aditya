@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import {
   Check,
@@ -17,6 +18,7 @@ import {
   X,
 } from "lucide-react";
 import type { BusinessProfile, Product, ServiceItem } from "@/types/trade";
+import { trackEvent } from "@/lib/analytics";
 
 interface QuoteSectionProps {
   business: BusinessProfile;
@@ -64,6 +66,7 @@ export function QuoteSection({
   const [quantityMt, setQuantityMt] = useState("");
   const [incoterm, setIncoterm] = useState("CIF");
   const [notes, setNotes] = useState("");
+  const [websiteTrap, setWebsiteTrap] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [receipt, setReceipt] = useState<InquiryReceipt | null>(null);
@@ -118,6 +121,7 @@ export function QuoteSection({
           quantityMt,
           incoterm,
           notes,
+          website: websiteTrap,
         }),
       });
       const data = await res.json();
@@ -126,6 +130,10 @@ export function QuoteSection({
           data.error || "Please check your name, email, and product/service."
         );
       } else {
+        trackEvent("quote_form_submit", {
+          incoterm,
+          basket_count: basket.length || 1,
+        });
         setReceipt(data as InquiryReceipt);
         setCompanyName("");
         setContactName("");
@@ -640,7 +648,31 @@ export function QuoteSection({
                     </p>
                   )}
 
-                  <div className="flex justify-end pt-1">
+                  {/* Honeypot field hidden from human users */}
+                  <div className="sr-only" aria-hidden="true">
+                    <label htmlFor="rfq-website">Website</label>
+                    <input
+                      id="rfq-website"
+                      name="website"
+                      type="text"
+                      tabIndex={-1}
+                      autoComplete="off"
+                      value={websiteTrap}
+                      onChange={(e) => setWebsiteTrap(e.target.value)}
+                    />
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                    <p className="text-[11px] text-slate-500">
+                      By submitting, you agree to our{" "}
+                      <Link
+                        href="/privacy-policy"
+                        className="font-semibold text-[#0b2a4a] underline"
+                      >
+                        Privacy Policy
+                      </Link>
+                      .
+                    </p>
                     <button
                       type="submit"
                       disabled={submitting}

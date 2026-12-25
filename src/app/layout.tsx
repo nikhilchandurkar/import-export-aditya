@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
+import { AnalyticsScripts } from "@/components/AnalyticsScripts";
 import "./globals.css";
 
 const plusJakarta = Plus_Jakarta_Sans({
@@ -76,6 +77,9 @@ export const metadata: Metadata = {
       "max-snippet": -1,
     },
   },
+  verification: process.env.NEXT_PUBLIC_GSC_VERIFICATION
+    ? { google: process.env.NEXT_PUBLIC_GSC_VERIFICATION }
+    : undefined,
   icons: {
     icon: [
       { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
@@ -97,6 +101,7 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col bg-white text-[#0b2a4a] selection:bg-amber-100 selection:text-[#0b2a4a]">
         {children}
+        <AnalyticsScripts />
       </body>
     </html>
   );
