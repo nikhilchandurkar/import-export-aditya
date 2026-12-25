@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ArrowRight,
   ArrowUp,
@@ -12,13 +12,9 @@ import {
   ExternalLink,
   FileCheck2,
   Leaf,
-  MapPin,
   MessageCircle,
   PackageOpen,
-  Phone,
-  ShieldCheck,
   Truck,
-  UserCheck,
 } from "lucide-react";
 import type { TradeOverviewPayload } from "@/types/trade";
 import { Navbar } from "@/components/Navbar";
@@ -41,6 +37,15 @@ export function TradePortalClient({ data }: TradePortalClientProps) {
     products[0]?.name || services[0]?.title || "Coconut"
   );
   const [selectedPort, setSelectedPort] = useState<string>("");
+  const [showScrollTop, setShowScrollTop] = useState<boolean>(false);
+
+  useEffect(() => {
+    const onScroll = () => {
+      setShowScrollTop(window.scrollY > 480);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   const handleRequestQuote = (itemName: string, portName?: string) => {
     setSelectedCommodity(itemName);
@@ -59,18 +64,18 @@ export function TradePortalClient({ data }: TradePortalClientProps) {
       <main className="flex-1">
         <HeroCarousel business={business} />
 
-        {/* Verified Credentials & Core Specializations Bar */}
+        {/* Core Trade Specializations (Zero Duplication — GST & Nagpur Office live cleanly in Header / About / Contact) */}
         <section className="border-b border-slate-200 bg-white py-8">
-          <div className="mx-auto max-w-7xl space-y-5 px-4 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <div className="flex items-start gap-4 rounded-2xl border border-slate-200 border-l-4 border-l-[#c83226] bg-slate-50/70 p-5">
                 <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#0b2a4a] text-white">
                   <Leaf className="h-5 w-5 text-emerald-300" />
                 </span>
                 <div>
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#c83226]">
-                    Specialization 01
-                  </p>
+                  <span className="text-xs font-bold text-[#c83226]">
+                    Division 01
+                  </span>
                   <h2 className="mt-0.5 text-base font-extrabold text-[#0b2a4a]">
                     Agricultural Export &amp; Import
                   </h2>
@@ -86,59 +91,15 @@ export function TradePortalClient({ data }: TradePortalClientProps) {
                   <Cpu className="h-5 w-5 text-sky-300" />
                 </span>
                 <div>
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-[#0b2a4a]">
-                    Specialization 02
-                  </p>
+                  <span className="text-xs font-bold text-[#0b2a4a]">
+                    Division 02
+                  </span>
                   <h2 className="mt-0.5 text-base font-extrabold text-[#0b2a4a]">
                     Electronics &amp; Infrastructure Supplies
                   </h2>
                   <p className="mt-1 text-xs leading-relaxed text-slate-600">
                     Electronic products, electrical equipment, utility poles
                     &amp; commercial industrial supplies.
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-              <div className="flex items-center gap-3.5 rounded-xl border border-slate-200 bg-white p-4">
-                <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#0b2a4a]/10 text-[#0b2a4a]">
-                  <ShieldCheck className="h-5 w-5" />
-                </span>
-                <div>
-                  <p className="text-sm font-bold text-[#0b2a4a]">
-                    GST Registered Exporter
-                  </p>
-                  <p className="text-xs text-slate-600">
-                    GSTIN: {business.gst_number}
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-3.5 rounded-xl border border-slate-200 bg-white p-4">
-                <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#0b2a4a]/10 text-[#0b2a4a]">
-                  <UserCheck className="h-5 w-5" />
-                </span>
-                <div>
-                  <p className="text-sm font-bold text-[#0b2a4a]">
-                    Director Trade Desk
-                  </p>
-                  <p className="text-xs text-slate-600">
-                    {business.founder} · {business.phone_display}
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-3.5 rounded-xl border border-slate-200 bg-white p-4">
-                <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#0b2a4a]/10 text-[#0b2a4a]">
-                  <MapPin className="h-5 w-5" />
-                </span>
-                <div>
-                  <p className="text-sm font-bold text-[#0b2a4a]">
-                    Nagpur Head Office
-                  </p>
-                  <p className="text-xs text-slate-600">
-                    New Khasala, {business.address_city}, {business.address_state}
                   </p>
                 </div>
               </div>
@@ -170,10 +131,7 @@ export function TradePortalClient({ data }: TradePortalClientProps) {
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <Reveal>
               <div className="max-w-2xl">
-                <p className="text-xs font-bold uppercase tracking-widest text-[#c83226]">
-                  End-to-End Execution
-                </p>
-                <h2 className="mt-1.5 text-2xl font-extrabold tracking-tight text-[#0b2a4a] sm:text-3xl">
+                <h2 className="text-2xl font-extrabold tracking-tight text-[#0b2a4a] sm:text-3xl">
                   Import-Export &amp; Logistics Services
                 </h2>
                 <p className="mt-2 text-sm leading-relaxed text-slate-600">
@@ -506,34 +464,28 @@ export function TradePortalClient({ data }: TradePortalClientProps) {
         </div>
       </footer>
 
-      {/* Discreet Floating Quick-Action Trade Dock */}
-      <div className="fixed bottom-4 right-4 z-40 flex items-center gap-2 rounded-full border border-slate-200 bg-white/95 p-1.5 shadow-lg backdrop-blur-md">
+        {/* Minimal, sleek floating utility actions (Single WhatsApp circle + scroll-triggered top button — no chunky pill bubble) */}
+      <div className="fixed bottom-5 right-5 z-40 flex flex-col items-center gap-2.5">
+        {showScrollTop && (
+          <a
+            href="#"
+            aria-label="Back to top"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white/95 text-[#0b2a4a] shadow-md backdrop-blur-xs transition hover:-translate-y-0.5 hover:bg-slate-50 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0b2a4a]/40"
+          >
+            <ArrowUp className="h-4 w-4" />
+          </a>
+        )}
         <a
           href={`https://wa.me/${business.phone_raw}?text=${encodeURIComponent(
             "Hello Asha Infinity Global, I would like to discuss an import/export enquiry."
           )}`}
           target="_blank"
           rel="noopener noreferrer"
+          title="Chat on WhatsApp"
           aria-label="Chat on WhatsApp"
-          className="inline-flex items-center gap-1.5 rounded-full bg-[#15803d] px-3.5 py-2 text-xs font-bold text-white transition hover:bg-[#166534]"
+          className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#15803d] text-white shadow-lg ring-4 ring-white/80 transition hover:scale-105 hover:bg-[#166534] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700"
         >
-          <MessageCircle className="h-4 w-4" />
-          <span className="hidden sm:inline">WhatsApp</span>
-        </a>
-        <a
-          href={`tel:${(business.secondary_phone_display || business.phone_tel).replace(/\s+/g, "")}`}
-          aria-label="Call Nagpur Trade Desk"
-          className="inline-flex items-center gap-1.5 rounded-full bg-[#0b2a4a] px-3.5 py-2 text-xs font-bold text-white transition hover:bg-[#c83226]"
-        >
-          <Phone className="h-3.5 w-3.5" />
-          <span className="hidden sm:inline">Call Desk</span>
-        </a>
-        <a
-          href="#"
-          aria-label="Back to top"
-          className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 text-slate-600 transition hover:bg-slate-100 hover:text-[#0b2a4a]"
-        >
-          <ArrowUp className="h-4 w-4" />
+          <MessageCircle className="h-5 w-5" />
         </a>
       </div>
     </>

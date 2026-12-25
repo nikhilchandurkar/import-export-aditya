@@ -127,10 +127,7 @@ export function QuoteSection({
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
           {/* Left: Verified Nagpur Office Details & Exact Google Map */}
           <div className="lg:col-span-5">
-            <p className="text-xs font-bold uppercase tracking-widest text-[#c83226]">
-              Trade Desk &amp; Office Location
-            </p>
-            <h2 className="mt-1.5 text-2xl font-extrabold tracking-tight text-[#0b2a4a] sm:text-3xl">
+            <h2 className="text-2xl font-extrabold tracking-tight text-[#0b2a4a] sm:text-3xl">
               Nagpur Office &amp; Direct Channels
             </h2>
             <p className="mt-2 text-sm text-slate-600">
@@ -533,7 +530,7 @@ export function QuoteSection({
                     <button
                       type="submit"
                       disabled={submitting}
-                      className="inline-flex items-center gap-2 rounded-xl bg-[#0b2a4a] px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-[#133b66] disabled:opacity-60"
+                      className="inline-flex items-center gap-2 rounded-xl bg-[#0b2a4a] px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-[#133b66] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0b2a4a]/40 disabled:opacity-60"
                     >
                       <Send className="h-4 w-4" />
                       <span>{submitting ? "Submitting..." : "Submit Enquiry"}</span>

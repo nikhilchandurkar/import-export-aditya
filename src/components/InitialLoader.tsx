@@ -10,17 +10,26 @@ export function InitialLoader() {
     const prefersReduced = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     ).matches;
-    if (prefersReduced) {
-      const quickTimer = window.setTimeout(() => setPhase("done"), 120);
-      return () => window.cancelAnimationFrame(quickTimer);
+    const alreadySeen = window.sessionStorage.getItem("aig_intro_seen") === "1";
+
+    if (prefersReduced || alreadySeen) {
+      const quickTimer = window.setTimeout(() => setPhase("done"), 0);
+      return () => window.clearTimeout(quickTimer);
     }
 
-    const fadeTimer = window.setTimeout(() => setPhase("exiting"), 720);
-    const doneTimer = window.setTimeout(() => setPhase("done"), 1040);
+    window.sessionStorage.setItem("aig_intro_seen", "1");
+    const fadeTimer = window.setTimeout(() => setPhase("exiting"), 560);
+    const doneTimer = window.setTimeout(() => setPhase("done"), 860);
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setPhase("exiting");
+    };
+    window.addEventListener("keydown", onKeyDown);
 
     return () => {
       window.clearTimeout(fadeTimer);
       window.clearTimeout(doneTimer);
+      window.removeEventListener("keydown", onKeyDown);
     };
   }, []);
 
@@ -53,7 +62,6 @@ export function InitialLoader() {
           Nagpur · Global Trading Desk
         </p>
 
-        {/* Crisp animated vessel & sea lane */}
         <div className="relative mx-auto mt-5 h-10 w-56 overflow-hidden rounded-lg border border-white/10 bg-[#08203a] px-3">
           <svg
             viewBox="0 0 220 38"
@@ -72,10 +80,7 @@ export function InitialLoader() {
               className="animate-route-dash"
             />
             <g className="animate-ship-rock">
-              <path
-                d="M72 22H142L135 31H79L72 22Z"
-                fill="#c83226"
-              />
+              <path d="M72 22H142L135 31H79L72 22Z" fill="#c83226" />
               <rect x="82" y="15" width="16" height="7" rx="1" fill="#f59e0b" />
               <rect x="100" y="15" width="16" height="7" rx="1" fill="#38bdf8" />
               <rect x="118" y="12" width="13" height="10" rx="1" fill="#f8fafc" />
@@ -86,10 +91,6 @@ export function InitialLoader() {
         <div className="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-white/15">
           <div className="animate-loader-bar h-full w-full rounded-full bg-gradient-to-r from-[#c83226] via-amber-400 to-emerald-400" />
         </div>
-
-        <p className="mt-2.5 text-[10px] text-slate-300">
-          Click anywhere to enter directly
-        </p>
       </div>
     </div>
   );

@@ -113,10 +113,7 @@ export function TradeOperationsStrip({
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-5 border-b border-slate-200 pb-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-2xl">
-            <p className="text-xs font-bold uppercase tracking-widest text-[#c83226]">
-              Interactive Export Dispatch Desk
-            </p>
-            <h2 className="mt-1.5 text-2xl font-extrabold tracking-tight text-[#0b2a4a] sm:text-3xl">
+            <h2 className="text-2xl font-extrabold tracking-tight text-[#0b2a4a] sm:text-3xl">
               How We Move Cargo From Nagpur to Your Port
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-slate-600">
@@ -279,7 +276,7 @@ export function TradeOperationsStrip({
                 onClick={() =>
                   onSelectCorridor(division.defaultCommodity, corridor.port)
                 }
-                className="inline-flex items-center gap-1.5 rounded-xl bg-white px-4 py-2 text-xs font-bold text-[#0b2a4a] shadow-xs transition hover:bg-amber-300"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-white px-4 py-2 text-xs font-bold text-[#0b2a4a] shadow-xs transition hover:bg-amber-300 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
               >
                 <span>Quote This Corridor</span>
                 <ArrowRight className="h-3.5 w-3.5" />

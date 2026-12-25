@@ -17,23 +17,19 @@ export function HeroCarousel({ business }: HeroCarouselProps) {
     <section className="relative overflow-hidden border-b border-slate-200 bg-gradient-to-b from-slate-50 via-white to-white py-12 sm:py-16">
       <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:items-center lg:px-8">
         <div className="lg:col-span-6">
-          <div className="inline-flex items-center gap-2 rounded-full border border-red-200 bg-red-50/80 px-3.5 py-1.5 text-xs font-semibold text-[#0b2a4a]">
+          <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-[#0b2a4a] shadow-2xs">
             <Globe2 className="h-3.5 w-3.5 text-[#c83226]" />
-            <span>
-              {business.address_city}, {business.address_state} · GSTIN:{" "}
-              {business.gst_number}
-            </span>
+            <span>Global Trading · Export &amp; Import</span>
           </div>
 
           <h1 className="mt-5 text-3xl font-extrabold tracking-tight text-[#0b2a4a] sm:text-5xl sm:leading-[1.1]">
-            Global Trading in <span className="text-[#c83226]">Agri Produce</span>,{" "}
-            Electrical &amp; Infrastructure Supplies
+            Reliable Sourcing &amp; Global Trade From Central India
           </h1>
 
           <p className="mt-4 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg">
-            {business.tagline} Supplying Indian agricultural commodities, FMCG,
-            electronic equipment, and utility infrastructure hardware worldwide
-            from Nagpur.
+            {business.tagline} Exporting Indian agricultural produce, packaged
+            FMCG, electrical equipment, and utility infrastructure hardware from
+            Nagpur.
           </p>
 
           <ul className="mt-6 grid grid-cols-1 gap-2.5 text-sm text-slate-700 sm:grid-cols-2">
@@ -57,24 +53,24 @@ export function HeroCarousel({ business }: HeroCarouselProps) {
 
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <a
-              href={waHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-xl bg-[#15803d] px-5 py-3 text-sm font-semibold text-white shadow-xs transition hover:bg-[#166534]"
-            >
-              <MessageCircle className="h-4 w-4" />
-              <span>Chat on WhatsApp</span>
-            </a>
-            <a
               href="#contact"
-              className="inline-flex items-center gap-2 rounded-xl bg-[#0b2a4a] px-5 py-3 text-sm font-semibold text-white shadow-xs transition hover:bg-[#133b66]"
+              className="inline-flex items-center gap-2 rounded-xl bg-[#0b2a4a] px-5 py-3 text-sm font-semibold text-white shadow-xs transition hover:bg-[#133b66] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0b2a4a]/40"
             >
               <span>Request a Quote</span>
               <ArrowRight className="h-4 w-4" />
             </a>
             <a
+              href={waHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-xl bg-[#15803d] px-5 py-3 text-sm font-semibold text-white shadow-xs transition hover:bg-[#166534] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700/40"
+            >
+              <MessageCircle className="h-4 w-4" />
+              <span>Chat on WhatsApp</span>
+            </a>
+            <a
               href="#products"
-              className="inline-flex items-center rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-[#0b2a4a] transition hover:bg-slate-50"
+              className="inline-flex items-center rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-[#0b2a4a] transition hover:bg-slate-50 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0b2a4a]/30"
             >
               Explore Products
             </a>
