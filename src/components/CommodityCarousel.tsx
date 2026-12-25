@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowUpRight,
   Box,
@@ -32,6 +32,7 @@ export function CommodityCarousel({
   const [spotlightIndex, setSpotlightIndex] = useState<number>(0);
   const [autoplay, setAutoplay] = useState<boolean>(true);
   const [modalProduct, setModalProduct] = useState<Product | null>(null);
+  const trackRef = useRef<HTMLDivElement | null>(null);
 
   const categories = useMemo(() => {
     const unique = Array.from(new Set(products.map((p) => p.category)));
@@ -81,13 +82,21 @@ export function CommodityCarousel({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [modalProduct]);
 
+  const scrollTrack = (direction: -1 | 1) => {
+    if (!trackRef.current) return;
+    const amount = Math.max(300, trackRef.current.clientWidth * 0.72);
+    trackRef.current.scrollBy({
+      left: direction * amount,
+      behavior: "smooth",
+    });
+  };
+
   return (
     <section
       id="commodities"
       className="border-t border-white/10 bg-[#0b0f14] py-16 sm:py-20"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* Crisp Header */}
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="font-mono text-xs uppercase tracking-wider text-[#f5883b]">
@@ -106,12 +115,12 @@ export function CommodityCarousel({
             >
               {autoplay ? (
                 <>
-                  <Pause className="h-3.5 w-3.5 text-[#e86a17]" />
+                  <Pause className="h-3.5 w-3.5 text-[#f5883b]" />
                   <span>Auto-Slide On</span>
                 </>
               ) : (
                 <>
-                  <Play className="h-3.5 w-3.5 text-[#e86a17]" />
+                  <Play className="h-3.5 w-3.5 text-[#f5883b]" />
                   <span>Paused</span>
                 </>
               )}
@@ -149,7 +158,6 @@ export function CommodityCarousel({
             onMouseLeave={() => setAutoplay(true)}
           >
             <div className="grid grid-cols-1 lg:grid-cols-12">
-              {/* Large Visual WebP Stage */}
               <div className="relative aspect-[16/10] lg:col-span-7 lg:aspect-auto lg:min-h-[430px] bg-[#090d12]">
                 {products.map((prod, idx) => (
                   <div
@@ -169,15 +177,14 @@ export function CommodityCarousel({
                     />
                   </div>
                 ))}
-                <div className="absolute inset-0 bg-gradient-to-t from-[#0b0f14]/85 via-transparent to-[#0b0f14]/25" />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#0b0f14]/90 via-transparent to-[#0b0f14]/25" />
 
-                {/* Floating Visual Chips */}
                 <div className="absolute left-5 top-5 flex flex-wrap items-center gap-2">
-                  <span className="rounded-lg bg-[#0b0f14]/85 px-3 py-1.5 font-mono text-xs font-semibold text-white backdrop-blur-md border border-white/15">
+                  <span className="rounded-lg bg-[#0b0f14]/90 px-3 py-1.5 font-mono text-xs font-semibold text-white backdrop-blur-md border border-white/15">
                     {String(safeIndex + 1).padStart(2, "0")} /{" "}
                     {String(products.length).padStart(2, "0")}
                   </span>
-                  <span className="rounded-lg bg-[#e86a17] px-3 py-1.5 font-mono text-xs font-semibold text-white">
+                  <span className="rounded-lg bg-[#c24f08] px-3 py-1.5 font-mono text-xs font-semibold text-white">
                     HS {activeProduct.hs_code}
                   </span>
                 </div>
@@ -191,21 +198,19 @@ export function CommodityCarousel({
                       {activeProduct.name}
                     </h3>
                   </div>
-                  <span className="hidden sm:inline-flex items-center gap-1.5 rounded-lg bg-[#0b0f14]/80 px-3 py-1.5 text-xs text-slate-200 backdrop-blur-md border border-white/10">
-                    <MapPin className="h-3.5 w-3.5 text-[#e86a17]" />
+                  <span className="hidden sm:inline-flex items-center gap-1.5 rounded-lg bg-[#0b0f14]/85 px-3 py-1.5 text-xs text-slate-200 backdrop-blur-md border border-white/15">
+                    <MapPin className="h-3.5 w-3.5 text-[#f5883b]" />
                     {activeProduct.origin_regions}
                   </span>
                 </div>
               </div>
 
-              {/* Right Scannable Spec Panel (Zero Wall of Text) */}
               <div className="flex flex-col justify-between p-6 sm:p-8 lg:col-span-5">
                 <div>
-                  {/* 3 Quick Visual Metric Boxes */}
                   <div className="grid grid-cols-2 gap-3">
                     <div className="rounded-xl border border-white/10 bg-[#0b0f14] p-3.5">
-                      <span className="flex items-center gap-1.5 font-mono text-[11px] uppercase text-slate-400">
-                        <Sparkles className="h-3.5 w-3.5 text-[#e86a17]" />
+                      <span className="flex items-center gap-1.5 font-mono text-[11px] uppercase text-slate-300">
+                        <Sparkles className="h-3.5 w-3.5 text-[#f5883b]" />
                         MOQ
                       </span>
                       <p className="mt-1 font-mono text-sm font-bold text-white">
@@ -213,8 +218,8 @@ export function CommodityCarousel({
                       </p>
                     </div>
                     <div className="rounded-xl border border-white/10 bg-[#0b0f14] p-3.5">
-                      <span className="flex items-center gap-1.5 font-mono text-[11px] uppercase text-slate-400">
-                        <Clock className="h-3.5 w-3.5 text-[#e86a17]" />
+                      <span className="flex items-center gap-1.5 font-mono text-[11px] uppercase text-slate-300">
+                        <Clock className="h-3.5 w-3.5 text-[#f5883b]" />
                         Shelf Life
                       </span>
                       <p className="mt-1 font-mono text-sm font-bold text-white">
@@ -224,8 +229,8 @@ export function CommodityCarousel({
                   </div>
 
                   <div className="mt-3 rounded-xl border border-white/10 bg-[#0b0f14] p-3.5">
-                    <span className="flex items-center gap-1.5 font-mono text-[11px] uppercase text-slate-400">
-                      <Box className="h-3.5 w-3.5 text-[#e86a17]" />
+                    <span className="flex items-center gap-1.5 font-mono text-[11px] uppercase text-slate-300">
+                      <Box className="h-3.5 w-3.5 text-[#f5883b]" />
                       Export Packaging
                     </span>
                     <p className="mt-1 text-sm font-medium text-slate-200">
@@ -233,16 +238,15 @@ export function CommodityCarousel({
                     </p>
                   </div>
 
-                  {/* Variety Tags */}
                   <div className="mt-5">
-                    <p className="font-mono text-[11px] uppercase tracking-wider text-slate-400">
+                    <p className="font-mono text-[11px] uppercase tracking-wider text-slate-300">
                       Key Export Varieties
                     </p>
                     <div className="mt-2.5 flex flex-wrap gap-1.5">
                       {activeProduct.varieties.map((v) => (
                         <span
                           key={v}
-                          className="rounded-lg border border-white/10 bg-white/[0.04] px-2.5 py-1 text-xs font-medium text-slate-200"
+                          className="rounded-lg border border-white/15 bg-white/[0.05] px-2.5 py-1 text-xs font-medium text-slate-200"
                         >
                           {v}
                         </span>
@@ -255,7 +259,7 @@ export function CommodityCarousel({
                   <button
                     type="button"
                     onClick={() => onSelectForQuote(activeProduct.name)}
-                    className="flex-1 rounded-xl bg-[#e86a17] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#d55d0e] active:scale-[0.98]"
+                    className="flex-1 rounded-xl bg-[#c24f08] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#a84306] active:scale-[0.98]"
                   >
                     Request Quote
                   </button>
@@ -271,7 +275,6 @@ export function CommodityCarousel({
               </div>
             </div>
 
-            {/* Filmstrip Thumbnail Carousel Selector */}
             <div className="border-t border-white/10 bg-[#0d131a] p-3">
               <div className="flex gap-3 overflow-x-auto pb-1">
                 {products.map((prod, idx) => {
@@ -300,7 +303,7 @@ export function CommodityCarousel({
                         <p className="text-xs font-semibold text-white whitespace-nowrap">
                           {prod.name}
                         </p>
-                        <p className="font-mono text-[10px] text-slate-400">
+                        <p className="font-mono text-[10px] text-slate-300">
                           HS {prod.hs_code}
                         </p>
                       </div>
@@ -312,7 +315,7 @@ export function CommodityCarousel({
           </div>
         )}
 
-        {/* VISUAL GALLERY GRID (Photo-Forward Quick Picker) */}
+        {/* HORIZONTAL SLIDING VISUAL PRODUCT CAROUSEL + FILTER */}
         <div className="mt-14">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex flex-wrap gap-2">
@@ -325,8 +328,8 @@ export function CommodityCarousel({
                     onClick={() => setActiveCategory(cat)}
                     className={`rounded-lg px-3.5 py-2 text-xs font-semibold transition ${
                       active
-                        ? "bg-[#e86a17] text-white"
-                        : "border border-white/10 bg-[#121821] text-slate-300 hover:text-white"
+                        ? "bg-[#c24f08] text-white"
+                        : "border border-white/15 bg-[#121821] text-slate-200 hover:text-white"
                     }`}
                   >
                     {cat}
@@ -335,16 +338,34 @@ export function CommodityCarousel({
               })}
             </div>
 
-            <div className="relative w-full lg:w-72">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
-              <input
-                type="search"
-                aria-label="Filter visual gallery"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search rice, spices, 0801..."
-                className="w-full rounded-xl border border-white/10 bg-[#121821] py-2 pl-9 pr-3 text-sm text-white placeholder:text-slate-500 focus:border-[#e86a17] focus:outline-none"
-              />
+            <div className="flex items-center gap-2">
+              <div className="relative flex-1 lg:w-64">
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-300" />
+                <input
+                  type="search"
+                  aria-label="Filter visual product gallery"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search rice, spices, 0801..."
+                  className="w-full rounded-xl border border-white/15 bg-[#121821] py-2 pl-9 pr-3 text-sm text-white placeholder:text-slate-400 focus:border-[#e86a17] focus:outline-none"
+                />
+              </div>
+              <button
+                type="button"
+                aria-label="Scroll product carousel left"
+                onClick={() => scrollTrack(-1)}
+                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/15 bg-[#121821] text-white hover:border-[#e86a17]"
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                aria-label="Scroll product carousel right"
+                onClick={() => scrollTrack(1)}
+                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/15 bg-[#121821] text-white hover:border-[#e86a17]"
+              >
+                <ChevronRight className="h-4 w-4" />
+              </button>
             </div>
           </div>
 
@@ -359,41 +380,45 @@ export function CommodityCarousel({
                   setActiveCategory("All");
                   setSearchQuery("");
                 }}
-                className="mt-3 rounded-lg bg-[#e86a17] px-4 py-2 text-xs font-semibold text-white"
+                className="mt-3 rounded-lg bg-[#c24f08] px-4 py-2 text-xs font-semibold text-white"
               >
                 Show All 7 Products
               </button>
             </div>
           ) : (
-            <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div
+              ref={trackRef}
+              className="mt-6 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3"
+            >
               {filtered.map((product) => (
-                <div
+                <article
                   key={product.slug}
-                  className="group relative aspect-[4/3] overflow-hidden rounded-2xl border border-white/10 bg-[#121821]"
+                  className="group relative aspect-[4/3] w-[82%] shrink-0 snap-start overflow-hidden rounded-2xl border border-white/15 bg-[#121821] sm:w-[46%] lg:w-[31%]"
                 >
                   <Image
                     src={product.image_webp}
                     alt={product.name}
                     fill
-                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                    sizes="(max-width: 640px) 82vw, (max-width: 1024px) 46vw, 31vw"
                     className="object-cover transition duration-500 group-hover:scale-105"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#0b0f14] via-[#0b0f14]/30 to-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#0b0f14] via-[#0b0f14]/35 to-transparent" />
 
-                  <span className="absolute left-3 top-3 rounded-md bg-[#0b0f14]/80 px-2 py-0.5 font-mono text-[10px] text-slate-200 backdrop-blur-sm border border-white/10">
+                  <span className="absolute left-3 top-3 rounded-md bg-[#0b0f14]/90 px-2.5 py-0.5 font-mono text-[11px] text-slate-200 backdrop-blur-sm border border-white/15">
                     HS {product.hs_code}
                   </span>
 
                   <div className="absolute inset-x-0 bottom-0 p-4">
-                    <p className="font-mono text-[10px] uppercase tracking-wider text-[#f5883b]">
+                    <p className="font-mono text-[11px] uppercase tracking-wider text-[#f5883b]">
                       {product.category}
                     </p>
-                    <h3 className="mt-0.5 text-base font-bold text-white">
+                    <h3 className="mt-0.5 text-lg font-bold text-white">
                       {product.name}
                     </h3>
                     <div className="mt-3 flex items-center gap-2">
                       <button
                         type="button"
+                        aria-label={`View specifications for ${product.name}`}
                         onClick={() => {
                           const idx = products.findIndex(
                             (p) => p.slug === product.slug
@@ -401,27 +426,27 @@ export function CommodityCarousel({
                           if (idx >= 0) setSpotlightIndex(idx);
                           setModalProduct(product);
                         }}
-                        className="rounded-lg border border-white/20 bg-black/50 px-2.5 py-1 text-xs font-semibold text-white backdrop-blur-sm hover:bg-white/15"
+                        className="rounded-lg border border-white/25 bg-black/60 px-3 py-1.5 text-xs font-semibold text-white backdrop-blur-sm hover:bg-white/20"
                       >
                         Specs
                       </button>
                       <button
                         type="button"
+                        aria-label={`Request quote for ${product.name}`}
                         onClick={() => onSelectForQuote(product.name)}
-                        className="rounded-lg bg-[#e86a17] px-2.5 py-1 text-xs font-semibold text-white hover:bg-[#d55d0e]"
+                        className="rounded-lg bg-[#c24f08] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#a84306]"
                       >
                         Quote
                       </button>
                     </div>
                   </div>
-                </div>
+                </article>
               ))}
             </div>
           )}
         </div>
       </div>
 
-      {/* Specification Modal */}
       {modalProduct && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
@@ -450,7 +475,7 @@ export function CommodityCarousel({
                 type="button"
                 aria-label="Close specifications"
                 onClick={() => setModalProduct(null)}
-                className="rounded-lg border border-white/10 p-2 text-slate-300 hover:bg-white/10 hover:text-white"
+                className="rounded-lg border border-white/15 p-2 text-slate-200 hover:bg-white/10 hover:text-white"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -468,8 +493,8 @@ export function CommodityCarousel({
 
             <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div className="rounded-xl border border-white/10 bg-[#0b0f14] p-4">
-                <span className="flex items-center gap-1.5 text-xs font-medium text-slate-400">
-                  <Box className="h-3.5 w-3.5 text-[#e86a17]" />
+                <span className="flex items-center gap-1.5 text-xs font-medium text-slate-300">
+                  <Box className="h-3.5 w-3.5 text-[#f5883b]" />
                   Export Packaging
                 </span>
                 <p className="mt-1 text-sm text-white">
@@ -477,8 +502,8 @@ export function CommodityCarousel({
                 </p>
               </div>
               <div className="rounded-xl border border-white/10 bg-[#0b0f14] p-4">
-                <span className="flex items-center gap-1.5 text-xs font-medium text-slate-400">
-                  <Sparkles className="h-3.5 w-3.5 text-[#e86a17]" />
+                <span className="flex items-center gap-1.5 text-xs font-medium text-slate-300">
+                  <Sparkles className="h-3.5 w-3.5 text-[#f5883b]" />
                   MOQ Capacity
                 </span>
                 <p className="mt-1 font-mono text-sm text-white">
@@ -486,8 +511,8 @@ export function CommodityCarousel({
                 </p>
               </div>
               <div className="rounded-xl border border-white/10 bg-[#0b0f14] p-4">
-                <span className="flex items-center gap-1.5 text-xs font-medium text-slate-400">
-                  <MapPin className="h-3.5 w-3.5 text-[#e86a17]" />
+                <span className="flex items-center gap-1.5 text-xs font-medium text-slate-300">
+                  <MapPin className="h-3.5 w-3.5 text-[#f5883b]" />
                   Sourcing Belts
                 </span>
                 <p className="mt-1 text-sm text-white">
@@ -495,8 +520,8 @@ export function CommodityCarousel({
                 </p>
               </div>
               <div className="rounded-xl border border-white/10 bg-[#0b0f14] p-4">
-                <span className="flex items-center gap-1.5 text-xs font-medium text-slate-400">
-                  <Clock className="h-3.5 w-3.5 text-[#e86a17]" />
+                <span className="flex items-center gap-1.5 text-xs font-medium text-slate-300">
+                  <Clock className="h-3.5 w-3.5 text-[#f5883b]" />
                   Transit Shelf Life
                 </span>
                 <p className="mt-1 text-sm text-white">
@@ -509,7 +534,7 @@ export function CommodityCarousel({
               {modalProduct.varieties.map((v) => (
                 <span
                   key={v}
-                  className="rounded-lg border border-white/10 bg-white/5 px-3 py-1 text-xs text-slate-200"
+                  className="rounded-lg border border-white/15 bg-white/5 px-3 py-1 text-xs text-slate-200"
                 >
                   {v}
                 </span>
@@ -520,7 +545,7 @@ export function CommodityCarousel({
               <button
                 type="button"
                 onClick={() => setModalProduct(null)}
-                className="rounded-lg border border-white/15 px-4 py-2 text-sm font-medium text-slate-300 hover:bg-white/5"
+                className="rounded-lg border border-white/15 px-4 py-2 text-sm font-medium text-slate-200 hover:bg-white/5"
               >
                 Close
               </button>
@@ -531,7 +556,7 @@ export function CommodityCarousel({
                   setModalProduct(null);
                   onSelectForQuote(name);
                 }}
-                className="rounded-lg bg-[#e86a17] px-5 py-2 text-sm font-semibold text-white hover:bg-[#d55d0e]"
+                className="rounded-lg bg-[#c24f08] px-5 py-2 text-sm font-semibold text-white hover:bg-[#a84306]"
               >
                 Request FOB / CIF Quote
               </button>

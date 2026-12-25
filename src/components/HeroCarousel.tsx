@@ -140,16 +140,16 @@ export function HeroCarousel({
           <div className="mt-8 flex flex-wrap items-center gap-4">
             <a
               href="#commodities"
-              className="inline-flex items-center gap-2 rounded-xl bg-[#e86a17] px-6 py-3 text-sm font-semibold text-white shadow-lg transition hover:bg-[#d55d0e] active:scale-[0.98]"
+              className="inline-flex items-center gap-2 rounded-xl bg-[#c24f08] px-6 py-3 text-sm font-semibold text-white shadow-lg transition hover:bg-[#a84306] active:scale-[0.98]"
             >
               <span>Browse Commodity Carousel</span>
               <ArrowRight className="h-4 w-4" />
             </a>
             <a
               href="#quote"
-              className="inline-flex items-center gap-2 rounded-xl border border-white/25 bg-black/40 px-6 py-3 text-sm font-semibold text-white backdrop-blur-md transition hover:bg-white/15 active:scale-[0.98]"
+              className="inline-flex items-center gap-2 rounded-xl border border-white/25 bg-black/50 px-6 py-3 text-sm font-semibold text-white backdrop-blur-md transition hover:bg-white/15 active:scale-[0.98]"
             >
-              <span>Get Export Quote</span>
+              <span>Request Quote</span>
             </a>
           </div>
         </div>

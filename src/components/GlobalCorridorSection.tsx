@@ -225,7 +225,7 @@ export function GlobalCorridorSection({
                   >
                     <td className="px-5 py-4 font-semibold text-white">
                       {market.country}
-                      <span className="ml-2 font-mono text-xs font-normal text-slate-500">
+                      <span className="ml-2 font-mono text-xs font-normal text-slate-300">
                         {market.code}
                       </span>
                     </td>
@@ -240,13 +240,13 @@ export function GlobalCorridorSection({
                         {market.status === "active" ? "Active" : "Expanding"}
                       </span>
                     </td>
-                    <td className="px-5 py-4 text-slate-300">
+                    <td className="px-5 py-4 text-slate-200">
                       {market.corridor_port}
                     </td>
-                    <td className="px-5 py-4 font-mono text-xs text-slate-300">
+                    <td className="px-5 py-4 font-mono text-xs text-slate-200">
                       {market.transit_days}
                     </td>
-                    <td className="px-5 py-4 text-slate-400">
+                    <td className="px-5 py-4 text-slate-300">
                       {market.top_commodities}
                     </td>
                   </tr>

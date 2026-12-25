@@ -62,9 +62,9 @@ export function Navbar({ onReplayLoader }: NavbarProps) {
           </button>
           <a
             href="#quote"
-            className="inline-flex items-center rounded-lg bg-[#e86a17] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#d55d0e] active:scale-[0.98]"
+            className="inline-flex items-center rounded-lg bg-[#c24f08] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#a84306] active:scale-[0.98]"
           >
-            Export Inquiry
+            Request Quote
           </a>
         </div>
 
