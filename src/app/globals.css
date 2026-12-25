@@ -1,0 +1,97 @@
+@import "tailwindcss";
+
+:root {
+  --surface-obsidian: #0b0f14;
+  --surface-elevated: #121821;
+  --surface-ivory: #f6f3ec;
+  --ink-light: #f4f1ea;
+  --ink-muted: #9aa6b5;
+  --ink-dark: #11171f;
+  --accent-copper: #e86a17;
+  --accent-copper-soft: #f5883b;
+}
+
+@theme inline {
+  --color-background: var(--surface-obsidian);
+  --color-foreground: var(--ink-light);
+  --font-sans: var(--font-plus-jakarta);
+  --font-mono: var(--font-jetbrains-mono);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--surface-obsidian);
+  color: var(--ink-light);
+  font-family: var(--font-plus-jakarta), system-ui, -apple-system, sans-serif;
+}
+
+@keyframes wave-drift {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes truck-bob {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-2px);
+  }
+}
+
+@keyframes ship-rock {
+  0%,
+  100% {
+    transform: translateY(0px) rotate(-1.2deg);
+  }
+  50% {
+    transform: translateY(-3px) rotate(1.2deg);
+  }
+}
+
+@keyframes wheel-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-wave-drift {
+  animation: wave-drift 2.4s linear infinite;
+}
+
+.animate-truck-bob {
+  animation: truck-bob 0.45s ease-in-out infinite;
+}
+
+.animate-ship-rock {
+  animation: ship-rock 1.1s ease-in-out infinite;
+  transform-origin: center bottom;
+}
+
+.animate-wheel-spin {
+  animation: wheel-spin 0.4s linear infinite;
+  transform-origin: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-wave-drift,
+  .animate-truck-bob,
+  .animate-ship-rock,
+  .animate-wheel-spin {
+    animation: none !important;
+  }
+}
