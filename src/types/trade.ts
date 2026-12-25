@@ -1,22 +1,26 @@
-export interface CompanyProfile {
+export interface BusinessProfile {
   id: number;
   name: string;
   tagline: string;
-  founded_year: number;
-  founder_director: string;
-  hq_address: string;
-  city: string;
-  state: string;
-  country: string;
-  dubai_entity: string;
-  dubai_role: string;
-  farmer_network_count: number;
-  website: string;
-  primary_email: string;
-  secondary_email: string;
-  phone_primary: string;
-  phone_secondary: string;
+  founder: string;
+  gst_number: string;
+  gst_state: string;
+  phone_display: string;
+  phone_raw: string;
+  phone_tel: string;
+  secondary_phone_display: string;
+  email: string;
+  address_street: string;
+  address_city: string;
+  address_state: string;
+  address_pin: string;
+  address_full: string;
+  domain: string;
   instagram_handle: string;
+  instagram_url: string;
+  linkedin_url: string;
+  indiamart_url: string;
+  map_embed_url: string;
 }
 
 export interface Product {
@@ -24,51 +28,33 @@ export interface Product {
   slug: string;
   name: string;
   category: string;
-  hs_code: string;
   short_description: string;
-  full_description: string;
-  origin_regions: string;
-  varieties: string[];
-  packaging_options: string;
-  moq_metric_tons: string;
-  shelf_life: string;
+  highlights: string[];
   image_webp: string;
-  is_featured: boolean;
+  wa_text: string;
   sort_order: number;
 }
 
-export interface ExportMarket {
+export interface ServiceItem {
   id: number;
-  country: string;
-  code: string;
-  region: string;
-  status: "primary" | "global";
-  corridor_port: string;
-  transit_days: string;
-  top_commodities: string;
-  notes: string;
+  slug: string;
+  title: string;
+  badge: string;
+  short_desc: string;
+  included: string[];
+  wa_text: string;
+  sort_order: number;
 }
 
-export interface SupplyChainPillar {
+export interface FaqItem {
   id: number;
-  step_number: string;
-  title: string;
-  summary: string;
-  details: string;
-}
-
-export interface Initiative {
-  id: number;
-  title: string;
-  mode: string;
-  summary: string;
-  impact_metric: string;
+  question: string;
+  answer: string;
 }
 
 export interface TradeOverviewPayload {
-  company: CompanyProfile;
+  business: BusinessProfile;
   products: Product[];
-  markets: ExportMarket[];
-  pillars: SupplyChainPillar[];
-  initiatives: Initiative[];
+  services: ServiceItem[];
+  faqs: FaqItem[];
 }

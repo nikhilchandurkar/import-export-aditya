@@ -1,86 +1,142 @@
 "use client";
 
+import Image from "next/image";
 import { useState } from "react";
-import { Menu, Ship, X } from "lucide-react";
+import { Mail, MapPin, Menu, MessageCircle, Phone, ShieldCheck, X } from "lucide-react";
+import type { BusinessProfile } from "@/types/trade";
+
+interface NavbarProps {
+  business: BusinessProfile;
+}
 
 const navLinks = [
-  { href: "#commodities", label: "Products" },
-  { href: "#supply-chain", label: "Process" },
-  { href: "#markets", label: "Destinations" },
-  { href: "#quote", label: "Inquiry" },
+  { href: "#", label: "Home" },
+  { href: "#about", label: "About" },
+  { href: "#services", label: "Services" },
+  { href: "#products", label: "Products" },
+  { href: "#contact", label: "Contact" },
 ];
 
-export function Navbar() {
+export function Navbar({ business }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const waHref = `https://wa.me/${business.phone_raw}?text=${encodeURIComponent(
+    "Hello Asha Infinity Global, I would like to know more about your services."
+  )}`;
 
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 backdrop-blur-md">
-      <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8">
-        <a
-          href="#"
-          className="flex items-center gap-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#c85a17]"
-        >
-          <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#0f233a] text-white shadow-sm">
-            <Ship className="h-5 w-5" />
-          </span>
-          <div className="leading-tight">
-            <span className="block text-base font-extrabold tracking-tight text-[#0f233a]">
-              ADITYA
+    <>
+      <div className="hidden border-b border-slate-800 bg-[#0b2a4a] py-2 text-xs text-slate-200 md:block">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center gap-6">
+            <span className="inline-flex items-center gap-1.5">
+              <MapPin className="h-3.5 w-3.5 text-amber-400" />
+              {business.address_city}, {business.address_state}
             </span>
-            <span className="block font-mono text-[10px] uppercase tracking-widest text-slate-500">
-              Import &amp; Export
+            <span className="inline-flex items-center gap-1.5">
+              <ShieldCheck className="h-3.5 w-3.5 text-amber-400" />
+              GST: {business.gst_number}
             </span>
           </div>
-        </a>
-
-        <nav className="hidden items-center gap-8 md:flex" aria-label="Primary">
-          {navLinks.map((link) => (
+          <div className="flex items-center gap-6">
             <a
-              key={link.href}
-              href={link.href}
-              className="text-sm font-semibold text-slate-600 transition hover:text-[#0f233a] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#c85a17]"
+              href={`tel:${business.phone_tel}`}
+              className="inline-flex items-center gap-1.5 hover:text-white"
             >
-              {link.label}
+              <Phone className="h-3.5 w-3.5 text-amber-400" />
+              {business.phone_display}
             </a>
-          ))}
-        </nav>
-
-        <div className="hidden items-center md:flex">
-          <a
-            href="#quote"
-            className="inline-flex items-center rounded-xl bg-[#c85a17] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#ad4b10] active:scale-[0.98]"
-          >
-            Request Quote
-          </a>
+            <a
+              href={`mailto:${business.email}`}
+              className="inline-flex items-center gap-1.5 hover:text-white"
+            >
+              <Mail className="h-3.5 w-3.5 text-amber-400" />
+              {business.email}
+            </a>
+          </div>
         </div>
-
-        <button
-          type="button"
-          aria-label="Toggle navigation menu"
-          aria-expanded={mobileOpen}
-          onClick={() => setMobileOpen((prev) => !prev)}
-          className="inline-flex items-center justify-center rounded-lg border border-slate-200 p-2 text-[#0f233a] md:hidden"
-        >
-          {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-        </button>
       </div>
 
-      {mobileOpen && (
-        <div className="border-t border-slate-200 bg-white px-4 py-4 md:hidden">
-          <div className="flex flex-col gap-3">
+      <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-md">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
+          <a href="#" className="flex items-center gap-3">
+            <Image
+              src="/images/logo.webp"
+              alt={`${business.name} logo`}
+              width={44}
+              height={44}
+              className="h-11 w-11 rounded-full border border-slate-200 object-cover"
+            />
+            <div className="leading-tight">
+              <span className="block text-base font-extrabold tracking-tight text-[#0b2a4a]">
+                {business.name}
+              </span>
+              <span className="block text-[11px] font-medium text-slate-500">
+                Import · Export · Logistics
+              </span>
+            </div>
+          </a>
+
+          <nav className="hidden items-center gap-7 md:flex" aria-label="Primary">
             {navLinks.map((link) => (
               <a
-                key={link.href}
+                key={link.label}
                 href={link.href}
-                onClick={() => setMobileOpen(false)}
-                className="rounded-lg px-2 py-1.5 text-sm font-semibold text-slate-700 hover:bg-slate-100"
+                className="text-sm font-semibold text-slate-600 transition hover:text-[#0b2a4a]"
               >
                 {link.label}
               </a>
             ))}
+          </nav>
+
+          <div className="hidden items-center md:flex">
+            <a
+              href={waHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-lg bg-[#15803d] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#166534]"
+            >
+              <MessageCircle className="h-4 w-4" />
+              <span>WhatsApp Us</span>
+            </a>
           </div>
+
+          <button
+            type="button"
+            aria-label="Toggle navigation menu"
+            aria-expanded={mobileOpen}
+            onClick={() => setMobileOpen((prev) => !prev)}
+            className="inline-flex items-center justify-center rounded-lg border border-slate-200 p-2 text-[#0b2a4a] md:hidden"
+          >
+            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
         </div>
-      )}
-    </header>
+
+        {mobileOpen && (
+          <div className="border-t border-slate-200 bg-white px-4 py-4 md:hidden">
+            <div className="flex flex-col gap-3">
+              {navLinks.map((link) => (
+                <a
+                  key={link.label}
+                  href={link.href}
+                  onClick={() => setMobileOpen(false)}
+                  className="rounded-lg px-2 py-1.5 text-sm font-semibold text-slate-700 hover:bg-slate-100"
+                >
+                  {link.label}
+                </a>
+              ))}
+              <a
+                href={waHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#15803d] px-4 py-2.5 text-sm font-semibold text-white"
+              >
+                <MessageCircle className="h-4 w-4" />
+                <span>WhatsApp Us</span>
+              </a>
+            </div>
+          </div>
+        )}
+      </header>
+    </>
   );
 }

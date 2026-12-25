@@ -1,182 +1,349 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
-import { Award, PackageCheck, ShieldCheck, Sprout, Truck } from "lucide-react";
+import {
+  CheckCircle2,
+  Compass,
+  FileCheck2,
+  MapPin,
+  MessageCircle,
+  PackageOpen,
+  ShieldCheck,
+  Truck,
+  UserCheck,
+} from "lucide-react";
 import type { TradeOverviewPayload } from "@/types/trade";
-import { TradeLoader } from "@/components/TradeLoader";
 import { Navbar } from "@/components/Navbar";
 import { HeroCarousel } from "@/components/HeroCarousel";
 import { CommodityCarousel } from "@/components/CommodityCarousel";
-import { GlobalCorridorSection } from "@/components/GlobalCorridorSection";
 import { QuoteSection } from "@/components/QuoteSection";
 
 interface TradePortalClientProps {
   data: TradeOverviewPayload;
 }
 
-const PILLAR_IMAGES = [
-  "/images/farm-harvest.webp",
-  "/images/spices.webp",
-  "/images/dubai-hub.webp",
-];
+const SERVICE_ICONS = [Compass, FileCheck2, PackageOpen, Truck, CheckCircle2];
 
 export function TradePortalClient({ data }: TradePortalClientProps) {
-  const [selectedCommodity, setSelectedCommodity] = useState<string>(
-    data.products[0]?.name ?? "Basmati & Non-Basmati Rice"
-  );
-
-  const handleSelectForQuote = (productName: string) => {
-    setSelectedCommodity(productName);
-    const quoteEl = document.getElementById("quote");
-    quoteEl?.scrollIntoView({ behavior: "smooth" });
-  };
+  const { business, products, services, faqs } = data;
 
   return (
     <>
-      <TradeLoader />
-      <Navbar />
+      <Navbar business={business} />
 
       <main className="flex-1">
-        <HeroCarousel productCount={data.products.length} />
+        <HeroCarousel business={business} />
 
-        <CommodityCarousel
-          initialProducts={data.products}
-          onSelectForQuote={handleSelectForQuote}
-        />
-
-        {/* Visual Export Workflow */}
-        <section
-          id="supply-chain"
-          className="border-t border-slate-200 bg-[#faf9f6] py-16 sm:py-20"
-        >
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-              <div>
-                <span className="font-mono text-xs font-semibold uppercase tracking-wider text-[#14532d]">
-                  Export Workflow
-                </span>
-                <h2 className="mt-1.5 text-3xl font-extrabold tracking-tight text-[#0f233a] sm:text-4xl">
-                  From Sourcing to Port Dispatch
-                </h2>
-              </div>
-              <span className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-1.5 font-mono text-xs font-semibold text-[#0f233a] shadow-xs">
-                Mundra &amp; JNPT Corridors
+        {/* Trust Strip */}
+        <section className="border-y border-slate-200 bg-slate-50 py-6">
+          <div className="mx-auto grid max-w-7xl grid-cols-1 gap-4 px-4 sm:grid-cols-3 sm:px-6 lg:px-8">
+            <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-4">
+              <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#0b2a4a]/10 text-[#0b2a4a]">
+                <ShieldCheck className="h-5 w-5" />
               </span>
+              <div>
+                <p className="text-sm font-bold text-[#0b2a4a]">
+                  GST Registered Business
+                </p>
+                <p className="text-xs text-slate-600">
+                  GSTIN: {business.gst_number}
+                </p>
+              </div>
             </div>
 
-            <div className="mt-8 grid grid-cols-1 gap-5 lg:grid-cols-12">
-              {data.pillars.map((pillar, idx) => {
-                const Icon = idx === 0 ? Sprout : idx === 1 ? ShieldCheck : Truck;
-                const span =
-                  idx === 0 ? "lg:col-span-5" : idx === 1 ? "lg:col-span-3" : "lg:col-span-4";
+            <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-4">
+              <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#0b2a4a]/10 text-[#0b2a4a]">
+                <UserCheck className="h-5 w-5" />
+              </span>
+              <div>
+                <p className="text-sm font-bold text-[#0b2a4a]">
+                  Single Point of Contact
+                </p>
+                <p className="text-xs text-slate-600">
+                  Direct updates via phone &amp; WhatsApp
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-4">
+              <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#0b2a4a]/10 text-[#0b2a4a]">
+                <MapPin className="h-5 w-5" />
+              </span>
+              <div>
+                <p className="text-sm font-bold text-[#0b2a4a]">
+                  Central India Base
+                </p>
+                <p className="text-xs text-slate-600">
+                  New Khasala, {business.address_city}, {business.address_state}
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* WebP Products Carousel */}
+        <CommodityCarousel products={products} phoneRaw={business.phone_raw} />
+
+        {/* Core Trade & Logistics Services */}
+        <section id="services" className="border-t border-slate-200 bg-white py-14 sm:py-16">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-wider text-amber-600">
+                What We Do
+              </p>
+              <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-[#0b2a4a] sm:text-3xl">
+                Import-Export &amp; Logistics Services
+              </h2>
+            </div>
+
+            <div className="mt-8 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+              {services.map((service, idx) => {
+                const Icon = SERVICE_ICONS[idx % SERVICE_ICONS.length];
                 return (
-                  <div
-                    key={pillar.id}
-                    className={`group relative min-h-[290px] overflow-hidden rounded-3xl border border-slate-200 bg-slate-900 shadow-sm ${span}`}
+                  <article
+                    key={service.slug}
+                    className="flex flex-col rounded-2xl border border-slate-200 bg-white p-6 shadow-xs"
                   >
-                    <Image
-                      src={PILLAR_IMAGES[idx] ?? "/images/hero-port.webp"}
-                      alt={pillar.title}
-                      fill
-                      sizes="(max-width: 1024px) 100vw, 40vw"
-                      className="object-cover transition duration-500 group-hover:scale-105"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/35 to-transparent" />
-                    <div className="relative flex h-full flex-col justify-between p-6 text-white">
-                      <div className="flex items-center justify-between">
-                        <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-white text-[#0f233a] shadow-sm">
-                          <Icon className="h-5 w-5" />
-                        </span>
-                        <span className="rounded-lg bg-white/90 px-2.5 py-1 font-mono text-xs font-bold text-[#c85a17]">
-                          {pillar.step_number}
-                        </span>
-                      </div>
-                      <div>
-                        <h3 className="text-xl font-bold">{pillar.title}</h3>
-                        <p className="mt-1.5 text-sm text-slate-200">
-                          {pillar.summary}
-                        </p>
-                      </div>
+                    <div className="flex items-start justify-between gap-3">
+                      <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-[#0b2a4a]/10 text-[#0b2a4a]">
+                        <Icon className="h-5 w-5" />
+                      </span>
+                      <span className="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-0.5 text-[11px] font-semibold text-slate-700">
+                        {service.badge}
+                      </span>
                     </div>
-                  </div>
+
+                    <h3 className="mt-4 text-lg font-bold text-[#0b2a4a]">
+                      {service.title}
+                    </h3>
+                    <p className="mt-2 text-sm leading-relaxed text-slate-600">
+                      {service.short_desc}
+                    </p>
+
+                    <ul className="mt-4 flex-1 space-y-1.5 text-xs text-slate-600">
+                      {service.included.slice(0, 3).map((item) => (
+                        <li key={item} className="flex items-start gap-2">
+                          <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#15803d]" />
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+
+                    <div className="mt-5 border-t border-slate-100 pt-3">
+                      <a
+                        href={`https://wa.me/${business.phone_raw}?text=${encodeURIComponent(
+                          service.wa_text
+                        )}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 text-xs font-bold text-[#15803d] hover:underline"
+                      >
+                        <MessageCircle className="h-4 w-4" />
+                        <span>Enquire on WhatsApp</span>
+                      </a>
+                    </div>
+                  </article>
                 );
               })}
             </div>
           </div>
         </section>
 
-        <GlobalCorridorSection company={data.company} markets={data.markets} />
-
-        {/* Operational Capabilities */}
+        {/* About & Verified Business Signboard */}
         <section
-          id="initiatives"
-          className="border-t border-slate-200 bg-[#f1f4f2] py-14"
+          id="about"
+          className="border-t border-slate-200 bg-slate-50 py-14 sm:py-16"
         >
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div>
-              <p className="font-mono text-xs font-semibold uppercase tracking-wider text-[#14532d]">
-                Export Specifications
+          <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-4 sm:px-6 lg:grid-cols-12 lg:items-center lg:px-8">
+            <div className="lg:col-span-6">
+              <p className="text-xs font-bold uppercase tracking-wider text-amber-600">
+                About {business.name}
               </p>
-              <h2 className="mt-1 text-2xl font-extrabold text-[#0f233a]">
-                Container Logistics, Packaging &amp; Documentation
+              <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-[#0b2a4a] sm:text-3xl">
+                Making Global Trade Clear &amp; Practical
               </h2>
+              <p className="mt-3 text-sm leading-relaxed text-slate-600 sm:text-base">
+                Based in {business.address_city}, {business.address_state},{" "}
+                <strong className="text-[#0b2a4a]">{business.name}</strong> works
+                with Indian manufacturers, traders, and overseas buyers on
+                documentation checklists, product sourcing, and freight
+                coordination.
+              </p>
+
+              <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-5 text-sm">
+                <p className="font-bold text-[#0b2a4a]">
+                  Business &amp; GST Registration
+                </p>
+                <dl className="mt-3 space-y-2 text-xs text-slate-600">
+                  <div className="flex flex-wrap gap-1">
+                    <dt className="font-semibold text-[#0b2a4a]">Trade Name:</dt>
+                    <dd>{business.name}</dd>
+                  </div>
+                  <div className="flex flex-wrap gap-1">
+                    <dt className="font-semibold text-[#0b2a4a]">Proprietor:</dt>
+                    <dd>{business.founder}</dd>
+                  </div>
+                  <div className="flex flex-wrap gap-1">
+                    <dt className="font-semibold text-[#0b2a4a]">GSTIN:</dt>
+                    <dd className="font-mono font-semibold text-[#0b2a4a]">
+                      {business.gst_number}
+                    </dd>
+                  </div>
+                  <div className="flex flex-wrap gap-1">
+                    <dt className="font-semibold text-[#0b2a4a]">Office:</dt>
+                    <dd>{business.address_full}</dd>
+                  </div>
+                </dl>
+              </div>
             </div>
 
-            <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-3">
-              {data.initiatives.map((item, idx) => {
-                const Icon =
-                  idx === 0 ? Truck : idx === 1 ? PackageCheck : Award;
-                return (
-                  <div
-                    key={item.id}
-                    className="flex items-start gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-xs"
-                  >
-                    <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#0f233a]/8 text-[#0f233a]">
-                      <Icon className="h-5 w-5" />
-                    </span>
-                    <div>
-                      <p className="font-mono text-[11px] font-semibold text-[#c85a17]">
-                        {item.mode}
-                      </p>
-                      <h3 className="mt-0.5 text-base font-bold text-[#0f233a]">
-                        {item.title}
-                      </h3>
-                      <p className="mt-1 text-xs text-slate-600">
-                        {item.impact_metric}
-                      </p>
-                    </div>
-                  </div>
-                );
-              })}
+            <div className="lg:col-span-6">
+              <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+                <div className="relative aspect-[16/10] w-full">
+                  <Image
+                    src="/images/office-signboard.webp"
+                    alt={`${business.name} office signboard at ${business.address_city}`}
+                    fill
+                    sizes="(max-width: 1024px) 100vw, 50vw"
+                    className="object-cover"
+                  />
+                </div>
+                <div className="p-4">
+                  <p className="text-sm font-bold text-[#0b2a4a]">
+                    {business.name} — {business.address_city} Office
+                  </p>
+                  <p className="mt-0.5 text-xs text-slate-600">
+                    {business.address_full}
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Simple FAQs */}
+        <section className="border-t border-slate-200 bg-white py-14">
+          <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+            <h2 className="text-center text-2xl font-extrabold text-[#0b2a4a]">
+              Frequently Asked Questions
+            </h2>
+            <div className="mt-8 divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white">
+              {faqs.map((faq) => (
+                <div key={faq.id} className="p-5">
+                  <h3 className="text-sm font-bold text-[#0b2a4a]">
+                    {faq.question}
+                  </h3>
+                  <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
+                    {faq.answer}
+                  </p>
+                </div>
+              ))}
             </div>
           </div>
         </section>
 
         <QuoteSection
-          company={data.company}
-          products={data.products}
-          selectedCommodity={selectedCommodity}
-          onCommodityChange={setSelectedCommodity}
+          business={business}
+          products={products}
+          services={services}
         />
       </main>
 
-      <footer className="border-t border-slate-200 bg-[#0f233a] py-8 text-xs text-slate-300">
-        <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-4 px-4 sm:flex-row sm:items-center sm:px-6 lg:px-8">
+      <footer className="bg-[#0b2a4a] py-10 text-xs text-slate-300">
+        <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-4 sm:px-6 md:grid-cols-3 lg:px-8">
           <div>
-            <span className="font-bold text-white">{data.company.name}</span>{" "}
-            · Indian Agricultural Export Catalog
+            <div className="flex items-center gap-3">
+              <Image
+                src="/images/logo.webp"
+                alt={`${business.name} logo`}
+                width={40}
+                height={40}
+                className="h-10 w-10 rounded-full border border-amber-400 object-cover"
+              />
+              <div>
+                <p className="text-sm font-bold text-white">{business.name}</p>
+                <p className="text-[11px] text-amber-300">
+                  {business.address_city}, {business.address_state}, India
+                </p>
+              </div>
+            </div>
+            <p className="mt-3 leading-relaxed">{business.tagline}</p>
+            <p className="mt-2 font-semibold text-white">
+              GSTIN: {business.gst_number}
+            </p>
           </div>
-          <div className="flex items-center gap-6">
-            <a href="#commodities" className="hover:text-white">
-              Products
-            </a>
-            <a href="#markets" className="hover:text-white">
-              Destinations
-            </a>
-            <a href="#quote" className="hover:text-white">
-              Request Quote
-            </a>
+
+          <div>
+            <p className="text-sm font-bold text-white">Quick Links</p>
+            <ul className="mt-3 space-y-2">
+              <li>
+                <a href="#" className="hover:text-white">
+                  Home
+                </a>
+              </li>
+              <li>
+                <a href="#products" className="hover:text-white">
+                  Products
+                </a>
+              </li>
+              <li>
+                <a href="#services" className="hover:text-white">
+                  Services
+                </a>
+              </li>
+              <li>
+                <a href="#about" className="hover:text-white">
+                  About Us
+                </a>
+              </li>
+              <li>
+                <a href="#contact" className="hover:text-white">
+                  Contact
+                </a>
+              </li>
+            </ul>
+          </div>
+
+          <div>
+            <p className="text-sm font-bold text-white">Contact &amp; Profiles</p>
+            <ul className="mt-3 space-y-2">
+              <li>{business.address_full}</li>
+              <li>
+                <a href={`tel:${business.phone_tel}`} className="hover:text-white">
+                  {business.phone_display}
+                </a>{" "}
+                ·{" "}
+                <a href={`mailto:${business.email}`} className="hover:text-white">
+                  {business.email}
+                </a>
+              </li>
+              <li className="flex flex-wrap gap-4 pt-1">
+                <a
+                  href={business.instagram_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-amber-300 hover:text-white"
+                >
+                  Instagram
+                </a>
+                <a
+                  href={business.linkedin_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-amber-300 hover:text-white"
+                >
+                  LinkedIn
+                </a>
+                <a
+                  href={business.indiamart_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-amber-300 hover:text-white"
+                >
+                  IndiaMART
+                </a>
+              </li>
+            </ul>
           </div>
         </div>
       </footer>

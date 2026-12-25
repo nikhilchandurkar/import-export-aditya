@@ -1,21 +1,21 @@
 import { NextResponse } from "next/server";
-import { getCompanyProfile, getExportMarkets, getProducts } from "@/lib/db";
+import { getBusinessProfile, getProducts, getServices } from "@/lib/db";
 
 export async function GET() {
   try {
-    const [company, products, markets] = await Promise.all([
-      getCompanyProfile(),
+    const [business, products, services] = await Promise.all([
+      getBusinessProfile(),
       getProducts(),
-      getExportMarkets(),
+      getServices(),
     ]);
     return NextResponse.json(
       {
         status: "ok",
         database: "sqlite (read-only)",
-        company: company.name,
-        dubaiHub: company.dubai_entity,
+        company: business.name,
+        gst: business.gst_number,
         productCount: products.length,
-        marketCount: markets.length,
+        serviceCount: services.length,
       },
       { status: 200 }
     );

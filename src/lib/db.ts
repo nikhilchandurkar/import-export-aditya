@@ -2,11 +2,10 @@ import fs from "node:fs";
 import path from "node:path";
 import initSqlJs, { type Database, type SqlJsStatic } from "sql.js";
 import type {
-  CompanyProfile,
-  ExportMarket,
-  Initiative,
+  BusinessProfile,
+  FaqItem,
   Product,
-  SupplyChainPillar,
+  ServiceItem,
   TradeOverviewPayload,
 } from "@/types/trade";
 
@@ -61,110 +60,99 @@ interface RawProductRow {
   slug: string;
   name: string;
   category: string;
-  hs_code: string;
   short_description: string;
-  full_description: string;
-  origin_regions: string;
-  varieties_json: string;
-  packaging_options: string;
-  moq_metric_tons: string;
-  shelf_life: string;
+  highlights_json: string;
   image_webp: string;
-  is_featured: number;
+  wa_text: string;
   sort_order: number;
 }
 
-function mapProduct(row: RawProductRow): Product {
-  let varieties: string[] = [];
-  try {
-    varieties = JSON.parse(row.varieties_json) as string[];
-  } catch {
-    varieties = [];
-  }
-  return {
-    id: row.id,
-    slug: row.slug,
-    name: row.name,
-    category: row.category,
-    hs_code: row.hs_code,
-    short_description: row.short_description,
-    full_description: row.full_description,
-    origin_regions: row.origin_regions,
-    varieties,
-    packaging_options: row.packaging_options,
-    moq_metric_tons: row.moq_metric_tons,
-    shelf_life: row.shelf_life,
-    image_webp: row.image_webp,
-    is_featured: Boolean(row.is_featured),
-    sort_order: row.sort_order,
-  };
+interface RawServiceRow {
+  id: number;
+  slug: string;
+  title: string;
+  badge: string;
+  short_desc: string;
+  included_json: string;
+  wa_text: string;
+  sort_order: number;
 }
 
-export async function getCompanyProfile(): Promise<CompanyProfile> {
+function safeParseList(jsonText: string): string[] {
+  try {
+    return JSON.parse(jsonText) as string[];
+  } catch {
+    return [];
+  }
+}
+
+export async function getBusinessProfile(): Promise<BusinessProfile> {
   const db = await getDatabase();
-  const rows = queryAll<CompanyProfile>(
+  const rows = queryAll<BusinessProfile>(
     db,
-    "SELECT * FROM company_profile WHERE id = 1 LIMIT 1"
+    "SELECT * FROM business_profile WHERE id = 1 LIMIT 1"
   );
   if (!rows[0]) {
-    throw new Error("Company profile missing in SQLite database.");
+    throw new Error("Business profile missing in SQLite database.");
   }
   return rows[0];
 }
 
 export async function getProducts(category?: string): Promise<Product[]> {
   const db = await getDatabase();
-  const rows = category && category !== "All"
-    ? queryAll<RawProductRow>(
-        db,
-        "SELECT * FROM products WHERE category = ? ORDER BY sort_order ASC",
-        [category]
-      )
-    : queryAll<RawProductRow>(
-        db,
-        "SELECT * FROM products ORDER BY sort_order ASC"
-      );
-  return rows.map(mapProduct);
+  const rows =
+    category && category !== "All"
+      ? queryAll<RawProductRow>(
+          db,
+          "SELECT * FROM products WHERE category = ? ORDER BY sort_order ASC",
+          [category]
+        )
+      : queryAll<RawProductRow>(
+          db,
+          "SELECT * FROM products ORDER BY sort_order ASC"
+        );
+  return rows.map((row) => ({
+    id: row.id,
+    slug: row.slug,
+    name: row.name,
+    category: row.category,
+    short_description: row.short_description,
+    highlights: safeParseList(row.highlights_json),
+    image_webp: row.image_webp,
+    wa_text: row.wa_text,
+    sort_order: row.sort_order,
+  }));
 }
 
-export async function getProductBySlug(slug: string): Promise<Product | null> {
+export async function getServices(): Promise<ServiceItem[]> {
   const db = await getDatabase();
-  const rows = queryAll<RawProductRow>(
+  const rows = queryAll<RawServiceRow>(
     db,
-    "SELECT * FROM products WHERE slug = ? LIMIT 1",
-    [slug]
+    "SELECT * FROM services ORDER BY sort_order ASC"
   );
-  return rows[0] ? mapProduct(rows[0]) : null;
+  return rows.map((row) => ({
+    id: row.id,
+    slug: row.slug,
+    title: row.title,
+    badge: row.badge,
+    short_desc: row.short_desc,
+    included: safeParseList(row.included_json),
+    wa_text: row.wa_text,
+    sort_order: row.sort_order,
+  }));
 }
 
-export async function getExportMarkets(): Promise<ExportMarket[]> {
+export async function getFaqs(): Promise<FaqItem[]> {
   const db = await getDatabase();
-  return queryAll<ExportMarket>(
-    db,
-    "SELECT * FROM export_markets ORDER BY id ASC"
-  );
-}
-
-export async function getSupplyChainPillars(): Promise<SupplyChainPillar[]> {
-  const db = await getDatabase();
-  return queryAll<SupplyChainPillar>(
-    db,
-    "SELECT * FROM supply_chain_pillars ORDER BY id ASC"
-  );
-}
-
-export async function getInitiatives(): Promise<Initiative[]> {
-  const db = await getDatabase();
-  return queryAll<Initiative>(db, "SELECT * FROM initiatives ORDER BY id ASC");
+  return queryAll<FaqItem>(db, "SELECT * FROM faqs ORDER BY id ASC");
 }
 
 export async function getTradeOverview(): Promise<TradeOverviewPayload> {
-  const [company, products, markets, pillars, initiatives] = await Promise.all([
-    getCompanyProfile(),
+  const [business, products, services, faqs] = await Promise.all([
+    getBusinessProfile(),
     getProducts(),
-    getExportMarkets(),
-    getSupplyChainPillars(),
-    getInitiatives(),
+    getServices(),
+    getFaqs(),
   ]);
-  return { company, products, markets, pillars, initiatives };
+  return { business, products, services, faqs };
 }

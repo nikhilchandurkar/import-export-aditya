@@ -12,9 +12,8 @@ export async function GET(request: NextRequest) {
         (item) =>
           item.name.toLowerCase().includes(query) ||
           item.category.toLowerCase().includes(query) ||
-          item.hs_code.toLowerCase().includes(query) ||
-          item.origin_regions.toLowerCase().includes(query) ||
-          item.varieties.some((v) => v.toLowerCase().includes(query))
+          item.short_description.toLowerCase().includes(query) ||
+          item.highlights.some((h) => h.toLowerCase().includes(query))
       );
     }
 

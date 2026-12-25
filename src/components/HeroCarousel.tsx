@@ -2,213 +2,156 @@
 
 import Image from "next/image";
 import { useEffect, useState } from "react";
-import {
-  ArrowRight,
-  ChevronLeft,
-  ChevronRight,
-  Globe2,
-  PackageCheck,
-  Pause,
-  Play,
-  Sprout,
-} from "lucide-react";
+import { ChevronLeft, ChevronRight, Globe2, MessageCircle } from "lucide-react";
+import type { BusinessProfile } from "@/types/trade";
 
 interface HeroCarouselProps {
-  productCount: number;
+  business: BusinessProfile;
 }
 
 const SLIDES = [
   {
     id: "port",
     image: "/images/hero-port.webp",
-    eyebrow: "Indian Agricultural Exports",
-    title: "Global Trade, Delivered Fresh",
-    subtitle: "Rice, spices, pulses, cereals, coconuts & fresh produce packed for export.",
-    badge: "Sea & Air Dispatch",
+    alt: "Cargo container ship at deep-water export port terminal",
+    caption: "Sea (FCL / LCL), Air & Road Freight Coordination",
   },
   {
     id: "farm",
     image: "/images/farm-harvest.webp",
-    eyebrow: "Harvest-Grade Produce",
-    title: "7 Core Export Product Lines",
-    subtitle: "Graded grains, botanical spices, lentils, vegetables & seasonal fruits.",
-    badge: "Export Graded",
+    alt: "Fresh Indian agricultural produce and citrus harvest baskets",
+    caption: "Coconut, Fresh Produce, Rice, Pulses & Spices",
   },
   {
-    id: "dubai",
+    id: "hub",
     image: "/images/dubai-hub.webp",
-    eyebrow: "International Shipping Lanes",
-    title: "GCC, Europe & Global Ports",
-    subtitle: "Dry FCL, reefer sea containers, and air freight packaging options.",
-    badge: "FOB / CIF Terms",
+    alt: "International container port terminal and trade hub",
+    caption: "Export Documentation & Global Buyer Support",
   },
 ];
 
-export function HeroCarousel({ productCount }: HeroCarouselProps) {
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [paused, setPaused] = useState(false);
+export function HeroCarousel({ business }: HeroCarouselProps) {
+  const [index, setIndex] = useState(0);
 
   useEffect(() => {
-    if (paused) return;
     const prefersReduced =
       typeof window !== "undefined" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (prefersReduced) return;
 
-    const timer = window.setInterval(() => {
-      setActiveIndex((prev) => (prev + 1) % SLIDES.length);
+    const id = window.setInterval(() => {
+      setIndex((prev) => (prev + 1) % SLIDES.length);
     }, 4500);
-    return () => window.clearInterval(timer);
-  }, [paused]);
+    return () => window.clearInterval(id);
+  }, []);
 
-  const current = SLIDES[activeIndex];
+  const waHref = `https://wa.me/${business.phone_raw}?text=${encodeURIComponent(
+    "Hello Asha Infinity Global, I would like to know more about your import-export services."
+  )}`;
 
   return (
     <section
-      className="bg-[#faf9f6] py-10 sm:py-14 lg:py-16"
+      className="bg-gradient-to-b from-slate-50 to-white py-10 sm:py-14"
       aria-roledescription="carousel"
-      aria-label="Aditya Import-Export Visual Highlights"
+      aria-label="Trade and export visual highlights"
     >
-      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:items-center lg:px-8">
-        {/* Left Clean Editorial Copy */}
-        <div className="lg:col-span-5">
-          <div className="inline-flex items-center gap-2 rounded-full border border-[#14532d]/20 bg-[#14532d]/10 px-3.5 py-1.5 text-xs font-semibold uppercase tracking-wider text-[#14532d]">
-            <span className="h-2 w-2 rounded-full bg-[#c85a17]" />
-            <span>{current.eyebrow}</span>
+      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-4 sm:px-6 lg:grid-cols-12 lg:items-center lg:px-8">
+        <div className="lg:col-span-6">
+          <div className="inline-flex items-center gap-2 rounded-full border border-amber-200 bg-amber-50 px-3.5 py-1.5 text-xs font-semibold text-[#0b2a4a]">
+            <Globe2 className="h-3.5 w-3.5 text-amber-600" />
+            <span>
+              {business.address_city}, {business.address_state} · GST:{" "}
+              {business.gst_number}
+            </span>
           </div>
 
-          <h1 className="mt-5 text-4xl font-extrabold tracking-tight text-[#0f233a] sm:text-5xl leading-[1.08]">
-            {current.title}
+          <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-[#0b2a4a] sm:text-5xl leading-[1.1]">
+            Import-Export &amp; Logistics Services from Nagpur
           </h1>
 
           <p className="mt-4 text-base leading-relaxed text-slate-600 sm:text-lg">
-            {current.subtitle}
+            {business.tagline} Supporting Indian manufacturers, traders, and
+            buyers with product sourcing, export documentation, and sea, air, and
+            road freight coordination.
           </p>
 
-          <div className="mt-6 flex flex-wrap gap-2.5">
-            <div className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-[#0f233a] shadow-xs">
-              <PackageCheck className="h-4 w-4 text-[#c85a17]" />
-              <span className="font-mono">{productCount}</span>
-              <span className="text-slate-600">Product Lines</span>
-            </div>
-            <div className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-[#0f233a] shadow-xs">
-              <Sprout className="h-4 w-4 text-[#14532d]" />
-              <span>Indian Origin</span>
-            </div>
-            <div className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-[#0f233a] shadow-xs">
-              <Globe2 className="h-4 w-4 text-[#0f233a]" />
-              <span>FOB / CIF</span>
-            </div>
-          </div>
-
-          <div className="mt-8 flex flex-wrap items-center gap-3.5">
+          <div className="mt-7 flex flex-wrap items-center gap-3">
             <a
-              href="#commodities"
-              className="inline-flex items-center gap-2 rounded-xl bg-[#0f233a] px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#19375a] active:scale-[0.98]"
+              href={waHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-xl bg-[#15803d] px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#166534]"
             >
-              <span>View Product Catalog</span>
-              <ArrowRight className="h-4 w-4" />
+              <MessageCircle className="h-4 w-4" />
+              <span>Chat on WhatsApp</span>
             </a>
             <a
-              href="#quote"
-              className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-6 py-3 text-sm font-semibold text-[#0f233a] transition hover:border-[#0f233a] active:scale-[0.98]"
+              href="#contact"
+              className="inline-flex items-center rounded-xl bg-[#0b2a4a] px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#133b66]"
             >
-              <span>Request Quote</span>
+              Request a Quote
             </a>
           </div>
         </div>
 
-        {/* Right Bright Interactive Visual Carousel */}
-        <div className="lg:col-span-7">
-          <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white p-2.5 shadow-xl">
-            <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl bg-slate-100">
+        <div className="lg:col-span-6">
+          <div className="relative overflow-hidden rounded-2xl border border-slate-200 bg-slate-100 shadow-lg">
+            <div className="relative aspect-[16/10] w-full">
               {SLIDES.map((slide, idx) => (
                 <div
                   key={slide.id}
                   className={`absolute inset-0 transition-opacity duration-700 ${
-                    idx === activeIndex ? "opacity-100" : "opacity-0 pointer-events-none"
+                    idx === index ? "opacity-100" : "opacity-0 pointer-events-none"
                   }`}
                 >
                   <Image
                     src={slide.image}
-                    alt={slide.title}
+                    alt={slide.alt}
                     fill
                     priority={idx === 0}
-                    sizes="(max-width: 1024px) 100vw, 58vw"
+                    sizes="(max-width: 1024px) 100vw, 50vw"
                     className="object-cover"
                   />
                 </div>
               ))}
-
-              <div className="absolute left-4 top-4 rounded-lg bg-white/90 px-3 py-1.5 font-mono text-xs font-semibold text-[#0f233a] shadow-sm backdrop-blur-sm">
-                {current.badge}
-              </div>
-
-              <div className="absolute bottom-4 right-4 flex items-center gap-2">
-                <button
-                  type="button"
-                  aria-label={paused ? "Play hero slideshow" : "Pause hero slideshow"}
-                  onClick={() => setPaused((p) => !p)}
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-[#0f233a] shadow-sm backdrop-blur-sm transition hover:bg-white"
-                >
-                  {paused ? <Play className="h-4 w-4" /> : <Pause className="h-4 w-4" />}
-                </button>
-                <button
-                  type="button"
-                  aria-label="Previous slide"
-                  onClick={() =>
-                    setActiveIndex((prev) => (prev - 1 + SLIDES.length) % SLIDES.length)
-                  }
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-[#0f233a] shadow-sm backdrop-blur-sm transition hover:bg-white"
-                >
-                  <ChevronLeft className="h-4 w-4" />
-                </button>
-                <button
-                  type="button"
-                  aria-label="Next slide"
-                  onClick={() => setActiveIndex((prev) => (prev + 1) % SLIDES.length)}
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-[#0f233a] shadow-sm backdrop-blur-sm transition hover:bg-white"
-                >
-                  <ChevronRight className="h-4 w-4" />
-                </button>
+              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-slate-950/75 via-slate-950/25 to-transparent p-4">
+                <p className="text-xs font-semibold text-white sm:text-sm">
+                  {SLIDES[index].caption}
+                </p>
               </div>
             </div>
 
-            {/* Thumbnail Switcher Strip */}
-            <div className="mt-2.5 grid grid-cols-3 gap-2">
-              {SLIDES.map((slide, idx) => {
-                const active = idx === activeIndex;
-                return (
-                  <button
-                    key={slide.id}
-                    type="button"
-                    onClick={() => setActiveIndex(idx)}
-                    className={`flex items-center gap-2.5 rounded-xl border p-1.5 text-left transition ${
-                      active
-                        ? "border-[#c85a17] bg-[#c85a17]/5"
-                        : "border-slate-200 bg-slate-50/70 hover:bg-slate-100"
-                    }`}
-                  >
-                    <div className="relative h-11 w-14 shrink-0 overflow-hidden rounded-lg">
-                      <Image
-                        src={slide.image}
-                        alt={slide.title}
-                        fill
-                        sizes="70px"
-                        className="object-cover"
-                      />
-                    </div>
-                    <div className="hidden min-w-0 sm:block">
-                      <p className="truncate text-xs font-bold text-[#0f233a]">
-                        {slide.title}
-                      </p>
-                      <p className="truncate font-mono text-[10px] text-slate-500">
-                        {slide.badge}
-                      </p>
-                    </div>
-                  </button>
-                );
-              })}
+            <button
+              type="button"
+              aria-label="Previous image"
+              onClick={() =>
+                setIndex((prev) => (prev - 1 + SLIDES.length) % SLIDES.length)
+              }
+              className="absolute left-3 top-1/2 -translate-y-1/2 inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-[#0b2a4a] shadow hover:bg-white"
+            >
+              <ChevronLeft className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              aria-label="Next image"
+              onClick={() => setIndex((prev) => (prev + 1) % SLIDES.length)}
+              className="absolute right-3 top-1/2 -translate-y-1/2 inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-[#0b2a4a] shadow hover:bg-white"
+            >
+              <ChevronRight className="h-4 w-4" />
+            </button>
+
+            <div className="flex items-center justify-center gap-2 bg-white py-2.5">
+              {SLIDES.map((slide, idx) => (
+                <button
+                  key={slide.id}
+                  type="button"
+                  aria-label={`Show slide ${idx + 1}`}
+                  onClick={() => setIndex(idx)}
+                  className={`h-2 rounded-full transition-all ${
+                    idx === index ? "w-6 bg-[#0b2a4a]" : "w-2 bg-slate-300"
+                  }`}
+                />
+              ))}
             </div>
           </div>
         </div>
