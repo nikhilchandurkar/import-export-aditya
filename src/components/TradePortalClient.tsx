@@ -45,7 +45,6 @@ export function TradePortalClient({ data }: TradePortalClientProps) {
       <main className="flex-1">
         {/* 3-Slide Visual Hero Carousel */}
         <HeroCarousel
-          company={data.company}
           productCount={data.products.length}
           activeMarketCount={activeMarketCount}
         />
@@ -68,11 +67,11 @@ export function TradePortalClient({ data }: TradePortalClientProps) {
                   Farm-to-Port Execution
                 </span>
                 <h2 className="mt-1.5 text-3xl font-bold tracking-tight text-[#11171f] sm:text-4xl">
-                  10,000+ Farmer Supply Chain
+                  End-to-End Export Supply Chain
                 </h2>
               </div>
               <span className="inline-flex items-center gap-2 rounded-full border border-black/10 bg-white px-4 py-1.5 font-mono text-xs font-semibold text-[#11171f]">
-                Nagpur HQ · Est. {data.company.founded_year}
+                Mundra &amp; JNPT Dispatch
               </span>
             </div>
 
@@ -129,10 +128,10 @@ export function TradePortalClient({ data }: TradePortalClientProps) {
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
                 <p className="font-mono text-xs uppercase tracking-wider text-[#f5883b]">
-                  Since 2022 · Maharashtra &amp; Dubai
+                  Export Operations · India to Global Ports
                 </p>
                 <h2 className="mt-1 text-2xl font-bold text-white">
-                  Exporter Training &amp; Port Immersion
+                  Container Logistics, Packaging &amp; Compliance
                 </h2>
               </div>
             </div>
@@ -167,7 +166,7 @@ export function TradePortalClient({ data }: TradePortalClientProps) {
           </div>
         </section>
 
-        {/* Export RFQ Form & Nagpur HQ Contact */}
+        {/* Export RFQ Form & Trade Office Contact */}
         <QuoteSection
           company={data.company}
           products={data.products}

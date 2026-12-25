@@ -33,7 +33,7 @@ async function getSqlJs(): Promise<SqlJsStatic> {
 async function getDatabase(): Promise<Database> {
   if (!dbInstance) {
     const SQL = await getSqlJs();
-    const dbBuffer = fs.readFileSync(resolveDataPath("adoverseas.db"));
+    const dbBuffer = fs.readFileSync(resolveDataPath("catalog.db"));
     dbInstance = new SQL.Database(new Uint8Array(dbBuffer));
   }
   return dbInstance;

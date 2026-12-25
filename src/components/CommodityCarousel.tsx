@@ -170,7 +170,7 @@ export function CommodityCarousel({
                   >
                     <Image
                       src={prod.image_webp}
-                      alt={`${prod.name} — AD Overseas export grade`}
+                      alt={`${prod.name} — Aditya Import-Export grade`}
                       fill
                       sizes="(max-width: 1024px) 100vw, 60vw"
                       className="object-cover"

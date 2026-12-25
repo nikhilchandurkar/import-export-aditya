@@ -30,10 +30,10 @@ export function Navbar({ onReplayLoader }: NavbarProps) {
           </span>
           <div className="leading-tight">
             <span className="block text-base font-bold tracking-tight text-white">
-              AD OVERSEAS
+              ADITYA TRADE
             </span>
             <span className="block font-mono text-[10px] uppercase tracking-widest text-slate-400">
-              Nagpur · Dubai
+              Import · Export
             </span>
           </div>
         </a>

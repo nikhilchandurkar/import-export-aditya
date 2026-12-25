@@ -81,7 +81,7 @@ export function GlobalCorridorSection({
                 viewBox="0 0 680 210"
                 className="mt-4 w-full h-auto"
                 role="img"
-                aria-label="Maritime trade corridor from Nagpur and Mundra in India to Jebel Ali Dubai and onwards to Europe"
+                aria-label="Maritime trade corridor from Indian inland hubs and Mundra port to Jebel Ali and Europe"
               >
                 <defs>
                   <linearGradient id="routeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
@@ -119,10 +119,10 @@ export function GlobalCorridorSection({
                   <circle cx="70" cy="130" r="8" fill="#e86a17" />
                   <circle cx="70" cy="130" r="14" fill="#e86a17" fillOpacity="0.18" />
                   <text x="70" y="162" textAnchor="middle" fill="#f4f1ea" fontSize="11" fontWeight="600">
-                    Nagpur HQ
+                    India ICD Hub
                   </text>
                   <text x="70" y="177" textAnchor="middle" fill="#94a3b8" fontSize="9.5">
-                    10,000+ Farms
+                    Farm Sourcing
                   </text>
                 </g>
 
@@ -140,10 +140,10 @@ export function GlobalCorridorSection({
                   <circle cx="360" cy="95" r="9" fill="#f59e0b" />
                   <circle cx="360" cy="95" r="16" fill="#f59e0b" fillOpacity="0.18" />
                   <text x="360" y="64" textAnchor="middle" fill="#ffffff" fontSize="11.5" fontWeight="700">
-                    Jebel Ali · Dubai
+                    Jebel Ali · GCC
                   </text>
                   <text x="360" y="78" textAnchor="middle" fill="#f5883b" fontSize="9.5">
-                    Valor Associates LLC
+                    Middle East Hub
                   </text>
                 </g>
 

@@ -51,14 +51,14 @@ export function TradeLoader() {
     progress < 38
       ? "PACKING & SEALING EXPORT CARGO"
       : progress < 72
-        ? "NAGPUR ICD → MUNDRA / JNPT TRUCKING"
-        : "JEBEL ALI · VALOR ASSOCIATES LLC HUB";
+        ? "INLAND ICD → MUNDRA / JNPT TRUCKING"
+        : "GLOBAL MARITIME EXPORT DISPATCH";
 
   return (
     <div
       role="status"
       aria-live="polite"
-      aria-label="Loading AD Overseas Trade Portal"
+      aria-label="Loading Aditya Import-Export Portal"
       className={`fixed inset-0 z-50 flex items-center justify-center bg-[#090d12]/65 backdrop-blur-sm transition-opacity duration-300 ${
         fading ? "opacity-0 pointer-events-none" : "opacity-100"
       }`}
@@ -71,7 +71,7 @@ export function TradeLoader() {
             </span>
             <div>
               <p className="text-sm font-semibold tracking-tight text-white">
-                AD OVERSEAS
+                ADITYA IMPORT-EXPORT
               </p>
               <p className="font-mono text-[11px] uppercase tracking-wider text-slate-300">
                 {stageLabel}
@@ -111,15 +111,15 @@ export function TradeLoader() {
               <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-wider text-slate-300">
                 <span className="flex items-center gap-1 text-white">
                   <span className="h-1.5 w-1.5 rounded-full bg-[#e86a17]" />
-                  Nagpur
+                  Inland ICD
                 </span>
                 <span className="flex items-center gap-1">
                   <ArrowRight className="h-3 w-3 text-slate-400" />
-                  Mundra
+                  Mundra / JNPT
                 </span>
                 <span className="flex items-center gap-1 text-[#f5883b]">
                   <ArrowRight className="h-3 w-3 text-slate-400" />
-                  Dubai
+                  Global Ports
                 </span>
               </div>
 

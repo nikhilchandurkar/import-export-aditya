@@ -84,25 +84,25 @@ export function QuoteSection({
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
-          {/* Contact Details from AD OVERSEAS PDF */}
+          {/* Trade Desk Contact Details */}
           <div className="lg:col-span-5">
             <p className="font-mono text-xs uppercase tracking-wider text-[#f5883b]">
               Trade Desk · Direct Export RFQ
             </p>
             <h2 className="mt-3 text-3xl font-bold tracking-tight text-white sm:text-4xl">
-              Partner With AD Overseas
+              Partner With {company.name}
             </h2>
             <p className="mt-3 text-base leading-relaxed text-slate-400">
               Request FOB Mundra/JNPT or CIF destination pricing, private-label
-              bag specs, or reefer container schedules. Coordinated from Nagpur
-              and our Dubai hub, {company.dubai_entity}.
+              bag specs, or reefer container schedules coordinated with{" "}
+              {company.dubai_entity}.
             </p>
 
             <div className="mt-8 space-y-5 border-t border-white/10 pt-6 text-sm">
               <div className="flex items-start gap-3">
                 <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#e86a17]" />
                 <div>
-                  <p className="font-semibold text-white">Nagpur Headquarters</p>
+                  <p className="font-semibold text-white">Export Trade Office</p>
                   <p className="mt-0.5 text-slate-400">{company.hq_address}</p>
                 </div>
               </div>
@@ -346,7 +346,7 @@ export function QuoteSection({
 
                   <div className="flex items-center justify-between gap-4 pt-1">
                     <span className="text-xs text-slate-400">
-                      Responds within 1 business day from Nagpur / Dubai desk
+                      Responds within 1 business day from Export Trade Desk
                     </span>
                     <button
                       type="submit"

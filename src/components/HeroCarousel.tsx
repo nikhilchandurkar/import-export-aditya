@@ -12,10 +12,8 @@ import {
   Ship,
   Sprout,
 } from "lucide-react";
-import type { CompanyProfile } from "@/types/trade";
 
 interface HeroCarouselProps {
-  company: CompanyProfile;
   productCount: number;
   activeMarketCount: number;
 }
@@ -25,30 +23,29 @@ const SLIDES = [
     id: "port",
     image: "/images/hero-port.webp",
     eyebrow: "MUNDRA & JNPT · DEEP-SEA DISPATCH",
-    title: "Seamless Trade, Endless Growth",
-    subtitle: "Direct Indian agricultural exports engineered for global buyers.",
-    badge: "4–6 Days to Jebel Ali",
+    title: "Global Agricultural Trade, Delivered Fresh",
+    subtitle: "Direct Indian agricultural exports engineered for international buyers.",
+    badge: "4–6 Days to GCC Ports",
   },
   {
     id: "farm",
     image: "/images/farm-harvest.webp",
-    eyebrow: "NAGPUR HQ · PAN-INDIA NETWORK",
-    title: "10,000+ Partner Farmers",
+    eyebrow: "INDIA SOURCING · FARM-TO-PORT",
+    title: "Farm-Direct Export Quality",
     subtitle: "Traceable citrus, spices, basmati rice, pulses & fresh produce.",
-    badge: "100% Farm-Direct Sourcing",
+    badge: "Sortex & MRL Checked",
   },
   {
     id: "dubai",
     image: "/images/dubai-hub.webp",
-    eyebrow: "DUBAI HUB · VALOR ASSOCIATES LLC",
-    title: "Middle East & IMEC Gateway",
-    subtitle: "Active GCC distribution expanding into Europe & North America.",
+    eyebrow: "GCC & IMEC SEA CORRIDORS",
+    title: "Middle East & Global Port Reach",
+    subtitle: "Active GCC distribution lanes expanding into Europe & North America.",
     badge: "5 GCC Markets Active",
   },
 ];
 
 export function HeroCarousel({
-  company,
   productCount,
   activeMarketCount,
 }: HeroCarouselProps) {
@@ -74,7 +71,7 @@ export function HeroCarousel({
     <section
       className="relative overflow-hidden bg-[#0b0f14] min-h-[86svh] flex flex-col justify-between"
       aria-roledescription="carousel"
-      aria-label="AD Overseas Visual Highlights"
+      aria-label="Aditya Import-Export Visual Highlights"
     >
       {/* Full-bleed WebP Slides */}
       <div className="absolute inset-0">
@@ -120,10 +117,8 @@ export function HeroCarousel({
           <div className="mt-7 flex flex-wrap gap-3">
             <div className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-[#10161e]/80 px-3.5 py-2 text-xs font-semibold text-white backdrop-blur-md">
               <Sprout className="h-4 w-4 text-[#e86a17]" />
-              <span className="font-mono">
-                {company.farmer_network_count.toLocaleString()}+
-              </span>
-              <span className="text-slate-300">Farmers</span>
+              <span className="font-mono">Direct</span>
+              <span className="text-slate-300">Farm Sourcing</span>
             </div>
             <div className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-[#10161e]/80 px-3.5 py-2 text-xs font-semibold text-white backdrop-blur-md">
               <ShieldCheck className="h-4 w-4 text-[#e86a17]" />

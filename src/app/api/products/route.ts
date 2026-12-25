@@ -20,7 +20,7 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json(
       {
-        source: "sqlite:data/adoverseas.db",
+        source: "sqlite:data/catalog.db",
         count: products.length,
         products,
       },

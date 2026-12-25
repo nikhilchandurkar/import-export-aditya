@@ -31,7 +31,7 @@ const nextConfig: NextConfig = {
     formats: ["image/webp"],
   },
   outputFileTracingIncludes: {
-    "/**": ["./data/adoverseas.db", "./data/sql-wasm.wasm"],
+    "/**": ["./data/catalog.db", "./data/sql-wasm.wasm"],
   },
   async headers() {
     return [

@@ -15,16 +15,16 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "AD Overseas | Seamless Trade, Endless Growth",
+  title: "Aditya Import-Export | Global Agricultural Trade",
   description:
-    "Nagpur-headquartered Indian agricultural export-import house backed by 10,000+ PAN India farmers and our Dubai hub Valor Associates LLC. Exporting Basmati rice, spices, pulses, cereals, semi-husked coconuts, fresh vegetables, and fruits.",
+    "Indian agricultural export-import trade portal for Basmati & Non-Basmati rice, spices, pulses, cereals, semi-husked coconuts, fresh vegetables, and fruits.",
   keywords: [
-    "AD Overseas",
+    "Aditya Import-Export",
     "Indian agricultural exports",
     "1121 Basmati rice exporter",
-    "Nagpur oranges export",
     "Indian spices exporter",
-    "Valor Associates LLC Dubai",
+    "semi-husked coconuts export",
+    "pulses and cereals export",
   ],
 };
 
