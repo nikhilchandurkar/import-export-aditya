@@ -68,6 +68,21 @@ export function QuoteSection({
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [receipt, setReceipt] = useState<InquiryReceipt | null>(null);
   const [copiedField, setCopiedField] = useState<"gst" | "address" | null>(null);
+  const [touched, setTouched] = useState<{
+    name?: boolean;
+    email?: boolean;
+    phone?: boolean;
+  }>({});
+
+  const nameInvalid = Boolean(touched.name && !contactName.trim());
+  const emailInvalid = Boolean(
+    touched.email && (!email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()))
+  );
+  const phoneInvalid = Boolean(
+    touched.phone &&
+      phone.trim().length > 0 &&
+      phone.replace(/[^0-9]/g, "").length < 7
+  );
 
   const handleCopy = async (text: string, field: "gst" | "address") => {
     try {
@@ -407,10 +422,23 @@ export function QuoteSection({
                         type="text"
                         required
                         value={contactName}
+                        onBlur={() =>
+                          setTouched((prev) => ({ ...prev, name: true }))
+                        }
                         onChange={(e) => setContactName(e.target.value)}
                         placeholder="Your full name"
-                        className="rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-[#0b2a4a] focus:border-[#0b2a4a] focus:outline-none"
+                        aria-invalid={nameInvalid}
+                        className={`rounded-lg border px-3.5 py-2.5 text-sm text-[#0b2a4a] focus:outline-none ${
+                          nameInvalid
+                            ? "border-rose-400 bg-rose-50/40 focus:border-rose-600"
+                            : "border-slate-300 focus:border-[#0b2a4a]"
+                        }`}
                       />
+                      {nameInvalid && (
+                        <span className="text-[11px] font-medium text-rose-600">
+                          Please enter your full name.
+                        </span>
+                      )}
                     </div>
 
                     <div className="flex flex-col gap-1.5">
@@ -444,10 +472,23 @@ export function QuoteSection({
                         type="email"
                         required
                         value={email}
+                        onBlur={() =>
+                          setTouched((prev) => ({ ...prev, email: true }))
+                        }
                         onChange={(e) => setEmail(e.target.value)}
                         placeholder="name@company.com"
-                        className="rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-[#0b2a4a] focus:border-[#0b2a4a] focus:outline-none"
+                        aria-invalid={emailInvalid}
+                        className={`rounded-lg border px-3.5 py-2.5 text-sm text-[#0b2a4a] focus:outline-none ${
+                          emailInvalid
+                            ? "border-rose-400 bg-rose-50/40 focus:border-rose-600"
+                            : "border-slate-300 focus:border-[#0b2a4a]"
+                        }`}
                       />
+                      {emailInvalid && (
+                        <span className="text-[11px] font-medium text-rose-600">
+                          Enter a valid business email address.
+                        </span>
+                      )}
                     </div>
 
                     <div className="flex flex-col gap-1.5">
@@ -461,10 +502,23 @@ export function QuoteSection({
                         id="rfq-phone"
                         type="tel"
                         value={phone}
+                        onBlur={() =>
+                          setTouched((prev) => ({ ...prev, phone: true }))
+                        }
                         onChange={(e) => setPhone(e.target.value)}
                         placeholder="+91 or country code"
-                        className="rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-[#0b2a4a] focus:border-[#0b2a4a] focus:outline-none"
+                        aria-invalid={phoneInvalid}
+                        className={`rounded-lg border px-3.5 py-2.5 text-sm text-[#0b2a4a] focus:outline-none ${
+                          phoneInvalid
+                            ? "border-rose-400 bg-rose-50/40 focus:border-rose-600"
+                            : "border-slate-300 focus:border-[#0b2a4a]"
+                        }`}
                       />
+                      {phoneInvalid && (
+                        <span className="text-[11px] font-medium text-rose-600">
+                          Include country code and at least 7 digits.
+                        </span>
+                      )}
                     </div>
                   </div>
 
@@ -505,11 +559,23 @@ export function QuoteSection({
                       <input
                         id="rfq-port"
                         type="text"
+                        list="port-suggestions"
                         value={destinationPort}
                         onChange={(e) => onDestinationPortChange(e.target.value)}
-                        placeholder="e.g. Jebel Ali UAE, UK, USA"
+                        placeholder="e.g. Jebel Ali Dubai, Sohar, Rotterdam"
                         className="rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-[#0b2a4a] focus:border-[#0b2a4a] focus:outline-none"
                       />
+                      <datalist id="port-suggestions">
+                        <option value="Jebel Ali, Dubai (UAE)" />
+                        <option value="Sohar / Muscat (Oman)" />
+                        <option value="Dammam / Jeddah (KSA)" />
+                        <option value="Hamad Port (Qatar)" />
+                        <option value="Rotterdam (Netherlands)" />
+                        <option value="Felixstowe / London Gateway (UK)" />
+                        <option value="Port Klang (Malaysia)" />
+                        <option value="Singapore" />
+                        <option value="Newark / Savannah (USA)" />
+                      </datalist>
                     </div>
                   </div>
 

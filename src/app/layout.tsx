@@ -52,9 +52,9 @@ export const metadata: Metadata = {
       "Agricultural export & import plus electronics & infrastructure supplies from Nagpur, India. Sea (FCL/LCL), air & road freight with export documentation.",
     images: [
       {
-        url: "/images/hero-port.webp",
+        url: "/images/og-cover.jpg",
         width: 1200,
-        height: 675,
+        height: 630,
         alt: "Asha Infinity Global containerized export operations",
       },
     ],
@@ -64,7 +64,7 @@ export const metadata: Metadata = {
     title: "Asha Infinity Global | Global Trading · Export & Import",
     description:
       "Registered Indian exporter from Nagpur supplying agri produce, FMCG, electrical equipment & utility infrastructure worldwide.",
-    images: ["/images/hero-port.webp"],
+    images: ["/images/og-cover.jpg"],
   },
   robots: {
     index: true,

@@ -3,8 +3,8 @@
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import {
-  ArrowRight,
   ArrowUp,
+  Check,
   CheckCircle2,
   ChevronDown,
   Compass,
@@ -15,6 +15,7 @@ import {
   Leaf,
   MessageCircle,
   PackageOpen,
+  Plus,
   Truck,
 } from "lucide-react";
 import type { TradeOverviewPayload } from "@/types/trade";
@@ -170,9 +171,16 @@ export function TradePortalClient({ data }: TradePortalClientProps) {
             <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
               {services.map((service, idx) => {
                 const Icon = SERVICE_ICONS[idx % SERVICE_ICONS.length];
+                const inBasket = selectedBasket.includes(service.title);
                 return (
                   <Reveal key={service.slug} delayMs={(idx % 3) * 80}>
-                    <article className="flex h-full flex-col rounded-2xl border border-slate-200 bg-white p-6 shadow-xs transition duration-300 hover:-translate-y-0.5 hover:border-[#0b2a4a]/30 hover:shadow-md">
+                    <article
+                      className={`flex h-full flex-col rounded-2xl border bg-white p-6 shadow-xs transition duration-300 hover:-translate-y-0.5 hover:shadow-md ${
+                        inBasket
+                          ? "border-[#0b2a4a] ring-1 ring-[#0b2a4a]/20"
+                          : "border-slate-200 hover:border-[#0b2a4a]/30"
+                      }`}
+                    >
                     <div className="flex items-start justify-between gap-3">
                       <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#0b2a4a]/10 text-[#0b2a4a]">
                         <Icon className="h-5 w-5" />
@@ -198,27 +206,40 @@ export function TradePortalClient({ data }: TradePortalClientProps) {
                       ))}
                     </ul>
 
-                    <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-4">
+                    <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-4">
+                      <button
+                        type="button"
+                        onClick={() => toggleBasketItem(service.title)}
+                        className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition active:scale-[0.98] ${
+                          inBasket
+                            ? "bg-[#0b2a4a] text-white"
+                            : "border border-[#0b2a4a]/25 bg-slate-50 text-[#0b2a4a] hover:bg-[#0b2a4a] hover:text-white"
+                        }`}
+                      >
+                        {inBasket ? (
+                          <>
+                            <Check className="h-3.5 w-3.5 text-amber-300" />
+                            <span>In Quote Basket</span>
+                          </>
+                        ) : (
+                          <>
+                            <Plus className="h-3.5 w-3.5" />
+                            <span>Add to Quote</span>
+                          </>
+                        )}
+                      </button>
+
                       <a
                         href={`https://wa.me/${business.phone_raw}?text=${encodeURIComponent(
                           service.wa_text
                         )}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 text-xs font-bold text-[#15803d] hover:underline"
+                        className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-emerald-600/30 bg-emerald-50 px-3 py-2 text-xs font-semibold text-[#15803d] transition hover:bg-emerald-100"
                       >
-                        <MessageCircle className="h-4 w-4" />
+                        <MessageCircle className="h-3.5 w-3.5" />
                         <span>WhatsApp</span>
                       </a>
-
-                      <button
-                        type="button"
-                        onClick={() => handleRequestQuote(service.title)}
-                        className="inline-flex items-center gap-1 text-xs font-bold text-[#0b2a4a] hover:underline"
-                      >
-                        <span>Enquire</span>
-                        <ArrowRight className="h-3.5 w-3.5" />
-                      </button>
                     </div>
                     </article>
                   </Reveal>
