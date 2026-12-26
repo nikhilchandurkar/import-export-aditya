@@ -54,22 +54,6 @@ export interface FaqItem {
   answer: string;
 }
 
-export interface EnquiryItem {
-  id: number;
-  referenceId: string;
-  contactName: string;
-  companyName: string;
-  email: string;
-  phone: string;
-  destinationPort: string;
-  commodity: string;
-  quantityMt: string;
-  incoterm: string;
-  notes: string;
-  status: string;
-  createdAt: string;
-}
-
 export interface TradeOverviewPayload {
   business: BusinessProfile;
   products: Product[];
