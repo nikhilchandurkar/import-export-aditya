@@ -161,6 +161,18 @@ export function Navbar({ business, basketCount = 0 }: NavbarProps) {
     }, 120);
   };
 
+  const handleHomeClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    setMobileOpen(false);
+    setProductsMenuOpen(false);
+    if (isHome) {
+      e.preventDefault();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      if (window.location.hash) {
+        window.history.replaceState(null, "", "/");
+      }
+    }
+  };
+
   const waHref = `https://wa.me/${business.phone_raw}?text=${encodeURIComponent(
     "Hello Asha Infinity Global, I would like to discuss product sourcing and export supply."
   )}`;
@@ -178,6 +190,7 @@ export function Navbar({ business, basketCount = 0 }: NavbarProps) {
           <Link
             href="/"
             prefetch={false}
+            onClick={handleHomeClick}
             className="group flex items-center gap-3 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#081E32]/40"
           >
             <Image
@@ -312,6 +325,7 @@ export function Navbar({ business, basketCount = 0 }: NavbarProps) {
                   key={item.id}
                   href={item.href}
                   prefetch={false}
+                  onClick={item.id === "home" ? handleHomeClick : undefined}
                   aria-current={active ? "page" : undefined}
                   className={`group relative py-2 text-sm font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#081E32]/30 rounded ${
                     active
@@ -469,7 +483,10 @@ export function Navbar({ business, basketCount = 0 }: NavbarProps) {
                     key={item.id}
                     href={item.href}
                     prefetch={false}
-                    onClick={() => setMobileOpen(false)}
+                    onClick={(e) => {
+                      if (item.id === "home") handleHomeClick(e);
+                      else setMobileOpen(false);
+                    }}
                     className="block border-b border-[#E1E6EA] py-3.5 text-base font-medium text-[#17232D] hover:text-[#081E32]"
                   >
                     {item.label}
