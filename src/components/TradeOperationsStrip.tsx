@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { LottieAnimation } from "@/components/LottieAnimation";
 import {
+  Anchor,
   ArrowRight,
   BadgeDollarSign,
   CheckCircle2,
@@ -17,6 +17,7 @@ import {
   Ship,
   Truck,
 } from "lucide-react";
+import { LottieAnimation } from "@/components/LottieAnimation";
 
 interface TradeOperationsStripProps {
   onSelectCorridor: (commodity: string, destinationPort: string) => void;
@@ -99,54 +100,54 @@ const DIVISIONS = [
     steps: [
       {
         num: "01",
-        title: "Product Requirement",
+        title: "Technical Enquiry",
         summary:
-          "Share technical BOQ, ratings, dimensions, quantities, and delivery country.",
+          "Submit technical specifications, voltage ratings, pole heights, or BOM lists.",
         detail:
-          "Structured review of commercial, electrical, or structural utility requirements.",
+          "Requirement review by Asha Infinity Global's technical sourcing desk in Nagpur.",
         icon: ClipboardCheck,
       },
       {
         num: "02",
-        title: "Sourcing & Specification",
+        title: "OEM & Mill Sourcing",
         summary:
-          "Vendor matching for switchgear, cables, hardware, or galvanized utility poles.",
+          "Direct alignment with Indian electrical and galvanized steel manufacturers.",
         detail:
-          "Dimensional checks, coating review, and sea-worthy protective wooden crating specs.",
+          "Material finish, coating standards, and component traceability confirmation.",
         icon: SearchCheck,
       },
       {
         num: "03",
         title: "Commercial Quotation",
         summary:
-          "Formal EXW, FOB, or CIF export quotation aligned to your schedule.",
+          "Proforma quotation detailing batch pricing, Incoterms, and crating format.",
         detail:
-          "Covers unit pricing, palletization/bundling, and heavy container transport options.",
+          "Options for 20ft/40ft container consolidation or break-bulk project cargo.",
         icon: BadgeDollarSign,
       },
       {
         num: "04",
-        title: "Confirmation & Docs",
+        title: "Compliance & Docs",
         summary:
-          "HSN-classified invoices, technical spec checklists, and packing lists.",
+          "HSN-classified commercial invoices, packing lists, and inspection readiness.",
         detail:
-          "Organized export clearance paperwork prior to factory dispatch.",
+          "Complete export file reviewed before factory dispatch.",
         icon: FileCheck2,
       },
       {
         num: "05",
-        title: "Shipment Coordination",
+        title: "Dispatch & Freight",
         summary:
-          "Container stuffing, open-top/flat-rack loading, or air freight dispatch.",
+          "Sea-worthy palletized or container loading via road and port gateways.",
         detail:
-          "Coordinated bracing and pre-dispatch verification photos from our desk.",
+          "Coordinated Sea FCL/LCL and urgent air spares routing.",
         icon: Ship,
       },
       {
         num: "06",
-        title: "Delivery & Follow-Up",
+        title: "Handover & Support",
         summary:
-          "Complete document handover and responsive post-dispatch communication.",
+          "Final transport documents shared promptly upon port sailing.",
         detail:
           "Direct updates from Aditya Jumde's trade desk until final clearance.",
         icon: Handshake,
@@ -206,26 +207,30 @@ export function TradeOperationsStrip({
   const activeFreight =
     FREIGHT_MODES.find((f) => f.id === freightModeId) ?? FREIGHT_MODES[0];
 
+  const progressPercent = ((activeStepIdx + 1) / division.steps.length) * 100;
+
   return (
     <section
       id="trade-routes"
-      className="border-t border-slate-200 bg-white py-16 sm:py-20"
+      className="border-t border-slate-200 bg-white py-20 lg:py-24"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-5 border-b border-slate-200 pb-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-2xl">
-            <h2 className="text-2xl font-extrabold tracking-tight text-[#0b2a4a] sm:text-3xl">
+            <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#c83226]">
+              Trade Workflow &amp; Dispatch
+            </p>
+            <h2 className="mt-1.5 text-3xl font-extrabold tracking-tight text-[#081F35] sm:text-4xl">
               6-Step Export &amp; Logistics Process
             </h2>
-            <p className="mt-2 text-sm leading-relaxed text-slate-600">
-              Clear end-to-end execution from requirement review to dispatch —
-              switch divisions or click any stage below to inspect how orders
-              are coordinated.
+            <p className="mt-2.5 text-sm leading-relaxed text-slate-600 sm:text-base">
+              Verified Central India dispatch from Nagpur across container ports
+              and air cargo hubs — switch divisions or select any stage below.
             </p>
           </div>
 
           <div
-            className="inline-flex rounded-xl border border-slate-200 bg-slate-100 p-1"
+            className="inline-flex rounded-xl border border-slate-200 bg-[#f5f7fa] p-1"
             role="tablist"
             aria-label="Select business division"
           >
@@ -242,10 +247,10 @@ export function TradeOperationsStrip({
                     setDivisionId(div.id);
                     setActiveStepIdx(0);
                   }}
-                  className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-bold transition ${
+                  className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-bold transition-all duration-200 ${
                     active
-                      ? "bg-[#0b2a4a] text-white shadow-xs"
-                      : "text-slate-600 hover:text-[#0b2a4a]"
+                      ? "bg-[#081F35] text-white shadow-xs"
+                      : "text-slate-600 hover:text-[#081F35]"
                   }`}
                 >
                   <Icon className="h-3.5 w-3.5" />
@@ -256,57 +261,289 @@ export function TradeOperationsStrip({
           </div>
         </div>
 
-        {/* Horizontal 6-Step Timeline (Responsive 2/3/6 columns) */}
-        <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-          {division.steps.map((step, idx) => {
-            const Icon = step.icon;
-            const active = idx === activeStepIdx;
-            return (
-              <button
-                key={step.num}
-                type="button"
-                onClick={() => setActiveStepIdx(idx)}
-                className={`group flex flex-col items-start rounded-xl border p-3.5 text-left transition active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0b2a4a]/40 ${
-                  active
-                    ? "border-[#0b2a4a] bg-[#0b2a4a] text-white shadow-sm"
-                    : "border-slate-200 bg-slate-50/70 text-[#0b2a4a] hover:border-[#0b2a4a]/40 hover:bg-white"
-                }`}
-              >
-                <div className="flex w-full items-center justify-between">
-                  <span
-                    className={`font-mono text-xs font-bold ${
-                      active ? "text-amber-300" : "text-[#c83226]"
-                    }`}
-                  >
-                    {step.num}
-                  </span>
-                  <Icon
-                    className={`h-4 w-4 ${
-                      active ? "text-white" : "text-slate-400 group-hover:text-[#0b2a4a]"
-                    }`}
-                  />
-                </div>
-                <span className="mt-2.5 text-xs font-bold leading-snug">
-                  {step.title}
+        {/* SVG Animated India Sourcing -> Maritime/Air Gateway Map (Verified Geography Only) */}
+        <div className="mt-8 overflow-hidden rounded-2xl border border-slate-200 bg-[#081F35] p-5 text-white sm:p-7">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-center">
+            <div className="lg:col-span-5">
+              <div className="inline-flex items-center gap-2 rounded-full border border-[#C6A15B]/40 bg-white/5 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#C6A15B]">
+                <Anchor className="h-3.5 w-3.5" />
+                <span>Verified Central India Dispatch Hub</span>
+              </div>
+              <h3 className="mt-3 text-xl font-extrabold text-white sm:text-2xl">
+                Nagpur Sourcing Desk → Indian Port &amp; Air Gateways
+              </h3>
+              <p className="mt-2 text-xs leading-relaxed text-slate-300 sm:text-sm">
+                Strategically coordinated from Nagpur, Maharashtra across licensed
+                inland haulage, Western Indian seaport FCL/LCL/Reefer terminals,
+                and priority air cargo lanes worldwide under EXW, FOB, and CIF
+                terms.
+              </p>
+
+              <div className="mt-4 flex flex-wrap gap-2 text-[11px] font-semibold">
+                <span className="rounded-lg border border-white/15 bg-white/10 px-3 py-1.5 text-amber-200">
+                  Origin: Nagpur (441001)
                 </span>
-              </button>
-            );
-          })}
+                <span className="rounded-lg border border-white/15 bg-white/10 px-3 py-1.5 text-sky-200">
+                  Sea FCL · LCL · Reefer
+                </span>
+                <span className="rounded-lg border border-white/15 bg-white/10 px-3 py-1.5 text-emerald-200">
+                  Air &amp; Road Dispatch
+                </span>
+              </div>
+            </div>
+
+            <div className="lg:col-span-7">
+              <div className="rounded-xl border border-white/10 bg-[#0b2a4a]/90 p-3 sm:p-4">
+                <svg
+                  viewBox="0 0 640 220"
+                  role="img"
+                  aria-label="Animated logistics flow from Nagpur sourcing hub to Indian seaport and air gateways for international export"
+                  className="h-auto w-full"
+                >
+                  {/* Subtle lat/lon grid */}
+                  <g stroke="rgba(255,255,255,0.06)" strokeWidth="1">
+                    <line x1="0" y1="55" x2="640" y2="55" />
+                    <line x1="0" y1="110" x2="640" y2="110" />
+                    <line x1="0" y1="165" x2="640" y2="165" />
+                    <line x1="160" y1="0" x2="160" y2="220" />
+                    <line x1="320" y1="0" x2="320" y2="220" />
+                    <line x1="480" y1="0" x2="480" y2="220" />
+                  </g>
+
+                  {/* Base curves */}
+                  <path
+                    d="M 140 120 Q 250 75 340 135"
+                    fill="none"
+                    stroke="rgba(255,255,255,0.18)"
+                    strokeWidth="2"
+                  />
+                  <path
+                    d="M 340 135 Q 460 70 595 65"
+                    fill="none"
+                    stroke="rgba(198,161,91,0.22)"
+                    strokeWidth="2"
+                  />
+                  <path
+                    d="M 140 120 Q 370 30 590 42"
+                    fill="none"
+                    stroke="rgba(56,189,248,0.22)"
+                    strokeWidth="1.5"
+                  />
+                  <path
+                    d="M 340 135 Q 470 165 595 155"
+                    fill="none"
+                    stroke="rgba(52,211,153,0.22)"
+                    strokeWidth="2"
+                  />
+
+                  {/* Animated freight lines */}
+                  <path
+                    d="M 140 120 Q 250 75 340 135"
+                    fill="none"
+                    stroke="#f87171"
+                    strokeWidth="2.5"
+                    strokeDasharray="6 6"
+                    className="animate-route-dash"
+                  />
+                  <path
+                    d="M 340 135 Q 460 70 595 65"
+                    fill="none"
+                    stroke="#C6A15B"
+                    strokeWidth="2.5"
+                    strokeDasharray="7 7"
+                    className="animate-route-dash"
+                  />
+                  <path
+                    d="M 140 120 Q 370 30 590 42"
+                    fill="none"
+                    stroke="#38bdf8"
+                    strokeWidth="2"
+                    strokeDasharray="5 7"
+                    className="animate-route-dash"
+                  />
+                  <path
+                    d="M 340 135 Q 470 165 595 155"
+                    fill="none"
+                    stroke="#34d399"
+                    strokeWidth="2.2"
+                    strokeDasharray="6 7"
+                    className="animate-route-dash"
+                  />
+
+                  {/* Nagpur Node */}
+                  <g transform="translate(140, 120)">
+                    <circle
+                      r="14"
+                      fill="#c83226"
+                      opacity="0.3"
+                      className="animate-radar-pulse"
+                    />
+                    <circle r="7" fill="#c83226" stroke="#ffffff" strokeWidth="2" />
+                    <text
+                      x="0"
+                      y="26"
+                      textAnchor="middle"
+                      fill="#ffffff"
+                      fontSize="11"
+                      fontWeight="700"
+                    >
+                      Nagpur Hub
+                    </text>
+                    <text
+                      x="0"
+                      y="40"
+                      textAnchor="middle"
+                      fill="#cbd5e1"
+                      fontSize="9.5"
+                    >
+                      Sourcing &amp; QC Desk
+                    </text>
+                  </g>
+
+                  {/* Indian Sea Gateway Node */}
+                  <g transform="translate(340, 135)">
+                    <circle r="6.5" fill="#C6A15B" stroke="#ffffff" strokeWidth="2" />
+                    <text
+                      x="0"
+                      y="25"
+                      textAnchor="middle"
+                      fill="#fde68a"
+                      fontSize="10.5"
+                      fontWeight="700"
+                    >
+                      Indian Port Gateways
+                    </text>
+                    <text
+                      x="0"
+                      y="38"
+                      textAnchor="middle"
+                      fill="#cbd5e1"
+                      fontSize="9"
+                    >
+                      Customs · FCL / Reefer
+                    </text>
+                  </g>
+
+                  {/* Destination Indicators (General International Corridors Only) */}
+                  <g transform="translate(565, 42)">
+                    <circle cx="25" cy="0" r="4.5" fill="#38bdf8" />
+                    <text
+                      x="14"
+                      y="-10"
+                      textAnchor="end"
+                      fill="#bae6fd"
+                      fontSize="10"
+                      fontWeight="700"
+                    >
+                      Air Freight Lanes
+                    </text>
+                  </g>
+
+                  <g transform="translate(565, 70)">
+                    <circle cx="30" cy="-5" r="5" fill="#C6A15B" />
+                    <text
+                      x="16"
+                      y="-1"
+                      textAnchor="end"
+                      fill="#fef3c7"
+                      fontSize="10"
+                      fontWeight="700"
+                    >
+                      Sea Export Corridors
+                    </text>
+                  </g>
+
+                  <g transform="translate(565, 155)">
+                    <circle cx="30" cy="0" r="5" fill="#34d399" />
+                    <text
+                      x="16"
+                      y="4"
+                      textAnchor="end"
+                      fill="#a7f3d0"
+                      fontSize="10"
+                      fontWeight="700"
+                    >
+                      Import Clearance Support
+                    </text>
+                  </g>
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Animated Progressive 6-Step Timeline */}
+        <div className="mt-10">
+          <div className="hidden lg:block">
+            <div className="relative mb-3 h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
+              <div
+                style={{ width: `${progressPercent}%` }}
+                className="h-full rounded-full bg-gradient-to-r from-[#081F35] via-[#17466B] to-[#c83226] transition-[width] duration-400 ease-out"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+            {division.steps.map((step, idx) => {
+              const Icon = step.icon;
+              const active = idx === activeStepIdx;
+              const passed = idx < activeStepIdx;
+              return (
+                <button
+                  key={step.num}
+                  type="button"
+                  onClick={() => setActiveStepIdx(idx)}
+                  className={`group flex flex-col items-start rounded-xl border p-3.5 text-left transition-all duration-200 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#081F35]/40 ${
+                    active
+                      ? "border-[#081F35] bg-[#081F35] text-white shadow-md -translate-y-0.5"
+                      : passed
+                      ? "border-[#17466B]/30 bg-white text-[#081F35] hover:border-[#081F35]"
+                      : "border-slate-200 bg-[#f5f7fa] text-[#081F35] hover:border-[#17466B]/40 hover:bg-white"
+                  }`}
+                >
+                  <div className="flex w-full items-center justify-between">
+                    <span
+                      className={`font-mono text-xs font-bold ${
+                        active ? "text-[#C6A15B]" : "text-[#c83226]"
+                      }`}
+                    >
+                      {step.num}
+                    </span>
+                    <Icon
+                      className={`h-4 w-4 transition-transform duration-200 group-hover:scale-110 ${
+                        active
+                          ? "text-white"
+                          : passed
+                          ? "text-[#15803d]"
+                          : "text-slate-400 group-hover:text-[#081F35]"
+                      }`}
+                    />
+                  </div>
+                  <span className="mt-2.5 text-xs font-bold leading-snug">
+                    {step.title}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
           {/* Left: Selected Stage Details & ISO Container Presets */}
-          <div className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-slate-50/70 p-6 lg:col-span-7 sm:p-8">
-            <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs">
+          <div className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-[#f5f7fa] p-6 lg:col-span-7 sm:p-8">
+            <div
+              key={`${divisionId}-${currentStep.num}`}
+              className="animate-hero-rise rounded-xl border border-slate-200 bg-white p-6 shadow-2xs"
+            >
               <div className="flex items-start gap-4">
-                <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#0b2a4a] text-white">
-                  <CurrentStepIcon className="h-5 w-5 text-amber-300" />
+                <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#081F35] text-white">
+                  <CurrentStepIcon className="h-5 w-5 text-[#C6A15B]" />
                 </span>
                 <div>
                   <span className="font-mono text-xs font-bold text-[#c83226]">
                     Stage {currentStep.num} · {division.label}
                   </span>
-                  <h3 className="mt-0.5 text-lg font-extrabold text-[#0b2a4a]">
+                  <h3 className="mt-0.5 text-lg font-extrabold text-[#081F35]">
                     {currentStep.title}
                   </h3>
                   <p className="mt-2 text-sm font-medium leading-relaxed text-slate-700">
@@ -321,7 +558,7 @@ export function TradeOperationsStrip({
 
             <div className="mt-6 border-t border-slate-200 pt-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="text-xs font-bold text-[#0b2a4a]">
+                <p className="text-xs font-bold text-[#081F35]">
                   Container Load Reference &amp; Freight Options (EXW · FOB · CIF)
                 </p>
                 <span className="text-[11px] font-medium text-slate-500">
@@ -337,15 +574,15 @@ export function TradeOperationsStrip({
                       key={mode.id}
                       type="button"
                       onClick={() => setFreightModeId(mode.id)}
-                      className={`flex items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-left text-xs font-semibold transition ${
+                      className={`flex items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-left text-xs font-bold transition-all duration-200 ${
                         active
-                          ? "border-[#0b2a4a] bg-white text-[#0b2a4a] shadow-2xs ring-1 ring-[#0b2a4a]/20"
-                          : "border-slate-200 bg-white/60 text-slate-600 hover:bg-white hover:text-[#0b2a4a]"
+                          ? "border-[#081F35] bg-[#081F35] text-white shadow-xs"
+                          : "border-slate-200 bg-white text-slate-700 hover:border-[#17466B]/40 hover:text-[#081F35]"
                       }`}
                     >
                       <ModeIcon
                         className={`h-4 w-4 shrink-0 ${
-                          active ? "text-[#c83226]" : "text-slate-400"
+                          active ? "text-[#C6A15B]" : "text-slate-400"
                         }`}
                       />
                       <span>{mode.label}</span>
@@ -353,24 +590,26 @@ export function TradeOperationsStrip({
                   );
                 })}
               </div>
-              <div className="mt-3 rounded-xl border border-slate-200 bg-white p-3.5 text-xs">
-                <p className="font-mono font-bold text-[#0b2a4a]">
+              <div className="mt-3 rounded-xl border border-slate-200 bg-white p-4 text-xs">
+                <p className="font-mono font-bold text-[#081F35]">
                   {activeFreight.loadSpec}
                 </p>
-                <p className="mt-1 text-slate-600">{activeFreight.note}</p>
+                <p className="mt-1 leading-relaxed text-slate-600">
+                  {activeFreight.note}
+                </p>
               </div>
             </div>
           </div>
 
-          {/* Right: Export Paperwork & Direct CTA */}
+          {/* Right: Export Paperwork & Direct CTA with Lottie Visual */}
           <div className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-xs lg:col-span-5 sm:p-8">
             <div>
               <div className="flex items-center gap-3">
-                <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#0b2a4a] text-white">
-                  <ClipboardCheck className="h-5 w-5 text-amber-300" />
+                <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#081F35] text-white">
+                  <ClipboardCheck className="h-5 w-5 text-[#C6A15B]" />
                 </span>
                 <div>
-                  <h3 className="text-base font-extrabold text-[#0b2a4a]">
+                  <h3 className="text-base font-extrabold text-[#081F35]">
                     Export Paperwork &amp; Checks Included
                   </h3>
                   <p className="text-xs text-slate-500">
@@ -383,7 +622,7 @@ export function TradeOperationsStrip({
                 {division.documents.map((doc) => (
                   <li
                     key={doc}
-                    className="flex items-start gap-2.5 rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 text-xs font-semibold text-[#0b2a4a]"
+                    className="flex items-start gap-2.5 rounded-xl border border-slate-200 bg-[#f5f7fa] p-3.5 text-xs font-semibold text-[#081F35]"
                   >
                     <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#15803d]" />
                     <span>{doc}</span>
@@ -392,7 +631,7 @@ export function TradeOperationsStrip({
               </ul>
             </div>
 
-            <div className="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-4">
+            <div className="mt-6 rounded-xl border border-slate-200 bg-[#f5f7fa] p-4">
               <div className="flex items-center gap-3.5">
                 <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-white p-1 shadow-2xs">
                   <LottieAnimation
@@ -402,22 +641,22 @@ export function TradeOperationsStrip({
                   />
                 </div>
                 <div>
-                  <p className="text-xs font-bold text-[#0b2a4a]">
-                    Looking for a reliable sourcing partner in India?
+                  <p className="text-xs font-bold text-[#081F35]">
+                    Ready to discuss specs &amp; freight?
                   </p>
                   <p className="mt-1 text-xs leading-relaxed text-slate-600">
-                    Share your product quantity and destination port to receive a
-                    formal quotation from Nagpur.
+                    Share quantity and destination port for a quotation from our
+                    Nagpur desk.
                   </p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => onSelectCorridor(division.defaultCommodity, "")}
-                className="mt-3.5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#0b2a4a] px-4 py-2.5 text-xs font-bold text-white transition hover:bg-[#133b66] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0b2a4a]/40"
+                className="group mt-3.5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#081F35] px-4 py-3 text-xs font-bold text-white transition hover:bg-[#17466B] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#081F35]/40"
               >
                 <span>Start Shipment Enquiry</span>
-                <ArrowRight className="h-3.5 w-3.5" />
+                <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
               </button>
             </div>
           </div>

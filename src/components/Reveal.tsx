@@ -10,7 +10,7 @@ interface RevealProps {
 
 export function Reveal({ children, className = "", delayMs = 0 }: RevealProps) {
   const ref = useRef<HTMLDivElement | null>(null);
-  const [visible, setVisible] = useState(false);
+  const [visible, setVisible] = useState(true);
 
   useEffect(() => {
     const el = ref.current;
@@ -19,10 +19,17 @@ export function Reveal({ children, className = "", delayMs = 0 }: RevealProps) {
     const prefersReduced = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     ).matches;
-    if (prefersReduced) {
-      const id = window.requestAnimationFrame(() => setVisible(true));
-      return () => window.cancelAnimationFrame(id);
+    if (prefersReduced || typeof IntersectionObserver === "undefined") {
+      return;
     }
+
+    const rect = el.getBoundingClientRect();
+    // Never hide content that is already within or near initial viewport
+    if (rect.top <= window.innerHeight * 0.95) {
+      return;
+    }
+
+    const hideFrame = window.requestAnimationFrame(() => setVisible(false));
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -33,21 +40,22 @@ export function Reveal({ children, className = "", delayMs = 0 }: RevealProps) {
           }
         }
       },
-      { threshold: 0.08, rootMargin: "0px 0px -32px 0px" }
+      { threshold: 0.06, rootMargin: "0px 0px -24px 0px" }
     );
 
     observer.observe(el);
-    return () => observer.disconnect();
+    return () => {
+      window.cancelAnimationFrame(hideFrame);
+      observer.disconnect();
+    };
   }, []);
 
   return (
     <div
       ref={ref}
       style={{ transitionDelay: `${delayMs}ms` }}
-      className={`transition-all duration-700 ease-out will-change-transform ${
-        visible
-          ? "translate-y-0 opacity-100"
-          : "translate-y-5 opacity-0"
+      className={`transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        visible ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0"
       } ${className}`}
     >
       {children}

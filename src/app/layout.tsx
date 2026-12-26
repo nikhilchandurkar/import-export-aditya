@@ -1,8 +1,14 @@
 import type { Metadata } from "next";
-import { JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
+import { Inter, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import { AnalyticsScripts } from "@/components/AnalyticsScripts";
 import { siteConfig } from "@/config/site.config";
 import "./globals.css";
+
+const inter = Inter({
+  variable: "--font-inter",
+  subsets: ["latin"],
+  display: "swap",
+});
 
 const plusJakarta = Plus_Jakarta_Sans({
   variable: "--font-plus-jakarta",
@@ -100,9 +106,9 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${plusJakarta.variable} ${jetbrainsMono.variable} h-full antialiased`}
+      className={`${inter.variable} ${plusJakarta.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-white text-[#0b2a4a] selection:bg-amber-100 selection:text-[#0b2a4a]">
+      <body className="min-h-full flex flex-col bg-[#f5f7fa] text-[#081f35] selection:bg-amber-100 selection:text-[#081f35]">
         {children}
         <AnalyticsScripts />
       </body>

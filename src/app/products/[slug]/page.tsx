@@ -148,7 +148,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
 
       <Navbar business={business} />
 
-      <main className="flex-1 bg-slate-50">
+      <main className="flex-1 bg-[#f5f7fa]">
         {/* Breadcrumb Header */}
         <div className="border-b border-slate-200 bg-white py-4">
           <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 text-xs sm:px-6 lg:px-8">
@@ -189,7 +189,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
                     fill
                     priority
                     sizes="(max-width: 1024px) 100vw, 50vw"
-                    className="object-cover"
+                    className="object-cover transition duration-700 ease-out hover:scale-[1.03]"
                   />
                   <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/60 via-transparent to-transparent" />
                   <span className="absolute left-5 top-5 rounded-md bg-white/95 px-3 py-1 text-xs font-extrabold uppercase tracking-wider text-[#0b2a4a] shadow-xs">
@@ -317,7 +317,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
                   <div className="mt-8 flex flex-wrap items-center gap-3 border-t border-slate-100 pt-6">
                     <Link
                       href={`/?product=${encodeURIComponent(product.name)}#contact`}
-                      className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#0b2a4a] px-5 py-3 text-sm font-semibold text-white shadow-xs transition hover:bg-[#133b66] active:scale-[0.98]"
+                      className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#081F35] px-5 py-3 text-sm font-bold text-white shadow-xs transition hover:bg-[#17466B] active:scale-[0.98]"
                     >
                       <span>Request Quote</span>
                       <ArrowRight className="h-4 w-4" />
@@ -327,7 +327,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
                       href={waHref}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#15803d] px-5 py-3 text-sm font-semibold text-white shadow-xs transition hover:bg-[#166534] active:scale-[0.98]"
+                      className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#15803d] px-5 py-3 text-sm font-bold text-white shadow-xs transition hover:bg-[#166534] active:scale-[0.98]"
                     >
                       <MessageCircle className="h-4 w-4" />
                       <span>WhatsApp Enquiry</span>
@@ -411,7 +411,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
         )}
       </main>
 
-      <footer className="border-t border-slate-800 bg-[#0b2a4a] py-8 text-xs text-slate-300">
+      <footer className="border-t border-slate-800 bg-[#081F35] py-8 text-xs text-slate-300">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-3 px-4 sm:flex-row sm:px-6 lg:px-8">
           <div className="flex items-center gap-2">
             <MapPin className="h-3.5 w-3.5 text-amber-400" />

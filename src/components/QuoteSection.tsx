@@ -7,6 +7,7 @@ import {
   CheckCircle2,
   Copy,
   ExternalLink,
+  Loader2,
   Mail,
   MapPin,
   MessageCircle,
@@ -198,18 +199,21 @@ export function QuoteSection({
   return (
     <section
       id="contact"
-      className="border-t border-slate-200 bg-slate-50 py-16 sm:py-20"
+      className="border-t border-slate-200 bg-[#f5f7fa] py-20 lg:py-24"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
           {/* Left: Verified Nagpur Office Details & Exact Google Map */}
           <div className="lg:col-span-5">
-            <h2 className="text-2xl font-extrabold tracking-tight text-[#0b2a4a] sm:text-3xl">
+            <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#c83226]">
+              Direct Trade Desk
+            </p>
+            <h2 className="mt-1.5 text-3xl font-extrabold tracking-tight text-[#081F35] sm:text-4xl">
               Nagpur Office &amp; Direct Channels
             </h2>
-            <p className="mt-2 text-sm text-slate-600">
+            <p className="mt-2.5 text-sm leading-relaxed text-slate-600">
               Reach our trade desk directly for export quotes, product specs,
-              or factory inspection visits in Nagpur.
+              or office visits in Nagpur.
             </p>
 
             {/* Verified Office Credentials Card */}
@@ -432,7 +436,7 @@ export function QuoteSection({
               )}
 
               {receipt ? (
-                <div className="mt-6 space-y-4 rounded-xl border border-emerald-200 bg-emerald-50 p-5">
+                <div className="animate-modal-in mt-6 space-y-4 rounded-xl border border-emerald-200 bg-emerald-50 p-5">
                   <div className="flex items-center gap-2 text-sm font-bold text-emerald-800">
                     <CheckCircle2 className="h-5 w-5" />
                     <span>Enquiry Brief Ready · Ref {receipt.referenceId}</span>
@@ -737,9 +741,13 @@ export function QuoteSection({
                     <button
                       type="submit"
                       disabled={submitting}
-                      className="inline-flex items-center gap-2 rounded-xl bg-[#0b2a4a] px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-[#133b66] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0b2a4a]/40 disabled:opacity-60"
+                      className="inline-flex items-center gap-2 rounded-xl bg-[#081F35] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#17466B] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#081F35]/40 disabled:opacity-60"
                     >
-                      <Send className="h-4 w-4" />
+                      {submitting ? (
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                      ) : (
+                        <Send className="h-4 w-4" />
+                      )}
                       <span>{submitting ? "Submitting..." : "Submit Enquiry"}</span>
                     </button>
                   </div>

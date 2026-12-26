@@ -18,8 +18,8 @@ export function InitialLoader() {
     }
 
     window.sessionStorage.setItem("aig_intro_seen", "1");
-    const fadeTimer = window.setTimeout(() => setPhase("exiting"), 560);
-    const doneTimer = window.setTimeout(() => setPhase("done"), 860);
+    const fadeTimer = window.setTimeout(() => setPhase("exiting"), 420);
+    const doneTimer = window.setTimeout(() => setPhase("done"), 680);
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") setPhase("exiting");
@@ -39,57 +39,56 @@ export function InitialLoader() {
     <div
       aria-hidden="true"
       onClick={() => setPhase("exiting")}
-      className={`fixed inset-0 z-[100] flex cursor-pointer items-center justify-center bg-[#0b2a4a]/95 backdrop-blur-sm transition-opacity duration-300 ${
+      className={`fixed inset-0 z-[100] flex cursor-pointer items-center justify-center bg-[#081F35]/95 backdrop-blur-sm transition-opacity duration-250 ${
         phase === "exiting" ? "pointer-events-none opacity-0" : "opacity-100"
       }`}
     >
-      <div className="mx-4 w-full max-w-sm rounded-2xl border border-white/15 bg-[#0e345b] p-6 text-center shadow-2xl">
-        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border-2 border-amber-400 bg-white p-0.5 shadow-md">
+      <div className="mx-4 w-full max-w-xs rounded-2xl border border-white/15 bg-[#0d2d4b] p-6 text-center shadow-2xl">
+        <div className="relative mx-auto flex h-16 w-16 items-center justify-center rounded-full border-2 border-[#C6A15B] bg-white p-0.5 shadow-md">
           <Image
             src="/images/logo.webp"
             alt=""
-            width={52}
-            height={52}
+            width={56}
+            height={56}
             priority
-            className="h-12 w-12 rounded-full object-cover"
+            className="h-14 w-14 rounded-full object-cover"
           />
+          <span className="animate-radar-pulse pointer-events-none absolute inset-0 rounded-full border-2 border-[#C6A15B]/70" />
         </div>
 
         <p className="mt-4 text-sm font-extrabold tracking-wide text-white">
-          <span className="text-red-400">ASHA</span> INFINITY GLOBAL
+          <span className="text-[#f87171]">ASHA</span> INFINITY GLOBAL
         </p>
-        <p className="mt-0.5 text-[11px] font-medium uppercase tracking-widest text-slate-300">
-          Nagpur · Global Trading Desk
+        <p className="mt-0.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#C6A15B]">
+          Global Trading · Nagpur
         </p>
 
-        <div className="relative mx-auto mt-5 h-10 w-56 overflow-hidden rounded-lg border border-white/10 bg-[#08203a] px-3">
+        {/* Brand infinity loop trade motif */}
+        <div className="mx-auto mt-4 flex h-10 w-36 items-center justify-center">
           <svg
-            viewBox="0 0 220 38"
-            className="h-full w-full"
+            viewBox="0 0 120 40"
+            className="h-9 w-32"
             fill="none"
             xmlns="http://www.w3.org/2000/svg"
           >
-            <line
-              x1="12"
-              y1="27"
-              x2="208"
-              y2="27"
-              stroke="#334155"
-              strokeWidth="1.5"
-              strokeDasharray="5 4"
-              className="animate-route-dash"
+            <path
+              d="M35 20C35 12 20 12 20 20C20 28 35 28 45 20C55 12 65 12 75 20C85 28 100 28 100 20C100 12 85 12 75 20C65 28 55 28 45 20C35 12 35 20 35 20Z"
+              stroke="rgba(255,255,255,0.16)"
+              strokeWidth="2.5"
+              strokeLinecap="round"
             />
-            <g className="animate-ship-rock">
-              <path d="M72 22H142L135 31H79L72 22Z" fill="#c83226" />
-              <rect x="82" y="15" width="16" height="7" rx="1" fill="#f59e0b" />
-              <rect x="100" y="15" width="16" height="7" rx="1" fill="#38bdf8" />
-              <rect x="118" y="12" width="13" height="10" rx="1" fill="#f8fafc" />
-            </g>
+            <path
+              d="M20 20C20 12 35 12 45 20C55 28 65 28 75 20C85 12 100 12 100 20C100 28 85 28 75 20C65 12 55 12 45 20C35 28 20 28 20 20Z"
+              stroke="#C6A15B"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              className="animate-infinity-draw"
+            />
           </svg>
         </div>
 
-        <div className="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-white/15">
-          <div className="animate-loader-bar h-full w-full rounded-full bg-gradient-to-r from-[#c83226] via-amber-400 to-emerald-400" />
+        <div className="mt-3 h-1 w-full overflow-hidden rounded-full bg-white/15">
+          <div className="animate-loader-bar h-full w-full rounded-full bg-gradient-to-r from-[#c83226] via-[#C6A15B] to-emerald-400" />
         </div>
       </div>
     </div>
