@@ -4,23 +4,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import {
+  ArrowRight,
   ArrowUp,
-  Check,
-  CheckCircle2,
   ChevronDown,
-  Compass,
-  Cpu,
-  ExternalLink,
-  FileCheck2,
   FileText,
-  Handshake,
-  Leaf,
   MessageCircle,
-  PackageOpen,
-  Phone,
-  Plus,
-  ShieldCheck,
-  Truck,
   X,
 } from "lucide-react";
 import { siteConfig } from "@/config/site.config";
@@ -30,15 +18,15 @@ import { Navbar } from "@/components/Navbar";
 import { HeroCarousel } from "@/components/HeroCarousel";
 import { CommodityCarousel } from "@/components/CommodityCarousel";
 import { TradeOperationsStrip } from "@/components/TradeOperationsStrip";
+import { ServicesShowcase } from "@/components/ServicesShowcase";
 import { QuoteSection } from "@/components/QuoteSection";
-import { InitialLoader } from "@/components/InitialLoader";
 import { Reveal } from "@/components/Reveal";
 
 interface TradePortalClientProps {
   data: TradeOverviewPayload;
 }
 
-const SERVICE_ICONS = [Compass, FileCheck2, PackageOpen, Truck, CheckCircle2];
+const BASKET_STORAGE_KEY = "aig_quote_basket";
 
 export function TradePortalClient({ data }: TradePortalClientProps) {
   const { business, products, services, faqs } = data;
@@ -50,30 +38,39 @@ export function TradePortalClient({ data }: TradePortalClientProps) {
   const [selectedPort, setSelectedPort] = useState<string>("");
   const [showScrollTop, setShowScrollTop] = useState<boolean>(false);
   const [openFaqIdx, setOpenFaqIdx] = useState<number>(0);
-  const [waWidgetOpen, setWaWidgetOpen] = useState<boolean>(false);
   const [profileModalOpen, setProfileModalOpen] = useState<boolean>(false);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const paramProduct = params.get("product");
-    const rafId = window.requestAnimationFrame(() => {
-      if (paramProduct) {
-        setSelectedCommodity(paramProduct);
-        setSelectedBasket((prev) =>
-          prev.includes(paramProduct) ? prev : [...prev, paramProduct]
-        );
+    let initialBasket: string[] = [];
+
+    try {
+      const saved = window.sessionStorage.getItem(BASKET_STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed)) {
+          initialBasket = parsed.filter((x): x is string => typeof x === "string");
+        }
       }
+    } catch {
+      // sessionStorage unavailable
+    }
+
+    if (paramProduct && !initialBasket.includes(paramProduct)) {
+      initialBasket.push(paramProduct);
+    }
+
+    const rafId = window.requestAnimationFrame(() => {
+      if (paramProduct) setSelectedCommodity(paramProduct);
+      if (initialBasket.length > 0) setSelectedBasket(initialBasket);
     });
 
-    const onScroll = () => {
-      setShowScrollTop(window.scrollY > 480);
-    };
+    const onScroll = () => setShowScrollTop(window.scrollY > 520);
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setProfileModalOpen(false);
-        setWaWidgetOpen(false);
-      }
+      if (e.key === "Escape") setProfileModalOpen(false);
     };
+
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("keydown", onKeyDown);
     return () => {
@@ -83,10 +80,20 @@ export function TradePortalClient({ data }: TradePortalClientProps) {
     };
   }, []);
 
+  const persistBasket = (next: string[]) => {
+    setSelectedBasket(next);
+    try {
+      window.sessionStorage.setItem(BASKET_STORAGE_KEY, JSON.stringify(next));
+    } catch {
+      // sessionStorage unavailable
+    }
+  };
+
   const toggleBasketItem = (name: string) => {
-    setSelectedBasket((prev) =>
-      prev.includes(name) ? prev.filter((item) => item !== name) : [...prev, name]
-    );
+    const next = selectedBasket.includes(name)
+      ? selectedBasket.filter((item) => item !== name)
+      : [...selectedBasket, name];
+    persistBasket(next);
     setSelectedCommodity(name);
   };
 
@@ -94,72 +101,126 @@ export function TradePortalClient({ data }: TradePortalClientProps) {
     setSelectedCommodity(itemName);
     if (portName) setSelectedPort(portName);
     const target = document.getElementById("contact");
-    if (target) {
-      target.scrollIntoView({ behavior: "smooth" });
-    }
+    if (target) target.scrollIntoView({ behavior: "smooth" });
   };
 
   const waGeneralHref = `https://wa.me/${business.phone_raw}?text=${encodeURIComponent(
-    "Hello Asha Infinity Global, I would like to discuss an import/export enquiry."
+    "Hello Asha Infinity Global, I would like to discuss product sourcing or export requirements."
   )}`;
 
   return (
     <>
-      {features.enableInitialLoader && <InitialLoader />}
       <Navbar
         business={business}
         basketCount={features.enableQuoteBasket ? selectedBasket.length : 0}
       />
 
       <main className="flex-1">
-        <HeroCarousel business={business} />
+        {/* 1. Photographic Corporate Hero */}
+        <HeroCarousel />
 
-        {/* Core Trade Divisions & Verified Capabilities */}
-        <section className="border-b border-slate-200 bg-white py-10">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-              <div className="group flex items-start gap-4 rounded-xl border border-slate-200 border-l-4 border-l-[#c83226] bg-[#f5f7fa] p-6 transition duration-300 hover:-translate-y-0.5 hover:bg-white hover:shadow-md">
-                <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#081F35] text-white transition group-hover:scale-105">
-                  <Leaf className="h-5 w-5 text-emerald-300" />
-                </span>
-                <div>
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#c83226]">
-                    Division 01
-                  </span>
-                  <h2 className="mt-0.5 text-lg font-extrabold text-[#081F35]">
-                    Agricultural Export &amp; Import
-                  </h2>
-                  <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
-                    Coconut, fresh fruits, vegetables, rice, pulses, grains,
-                    spices &amp; packaged FMCG produce sourced directly from Indian
-                    farming belts.
-                  </p>
-                </div>
+        {/* 2. Two Editorial Business Divisions */}
+        <section id="divisions" className="bg-white py-20 lg:py-28">
+          <div className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-8">
+            <Reveal>
+              <div className="max-w-2xl">
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#B8924A]">
+                  Business Divisions
+                </p>
+                <h2 className="heading-section mt-2 text-[#081E32]">
+                  Two Focused Trade Verticals
+                </h2>
+                <p className="mt-3 text-base leading-relaxed text-[#586675]">
+                  Structured sourcing and export coordination from India across
+                  essential agricultural commodities and commercial electrical
+                  infrastructure lines.
+                </p>
               </div>
+            </Reveal>
 
-              <div className="group flex items-start gap-4 rounded-xl border border-slate-200 border-l-4 border-l-[#17466B] bg-[#f5f7fa] p-6 transition duration-300 hover:-translate-y-0.5 hover:bg-white hover:shadow-md">
-                <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#081F35] text-white transition group-hover:scale-105">
-                  <Cpu className="h-5 w-5 text-[#C6A15B]" />
-                </span>
-                <div>
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-[#17466B]">
-                    Division 02
-                  </span>
-                  <h2 className="mt-0.5 text-lg font-extrabold text-[#081F35]">
-                    Electronics &amp; Infrastructure Supplies
-                  </h2>
-                  <p className="mt-1.5 text-sm leading-relaxed text-slate-600">
-                    Electronic products, electrical equipment, galvanized utility
-                    poles &amp; commercial industrial hardware with HS-classified
-                    dispatch.
-                  </p>
-                </div>
-              </div>
+            <div className="mt-12 grid grid-cols-1 gap-8 lg:grid-cols-2">
+              <Reveal delayMs={60}>
+                <article className="group flex h-full flex-col overflow-hidden rounded-lg border border-[#E1E6EA] bg-white transition-shadow duration-300 hover:shadow-[0_10px_28px_rgba(8,30,50,0.08)]">
+                  <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#081E32]/5">
+                    <Image
+                      src="/images/farm-harvest.webp"
+                      alt="Indian agricultural produce including coconuts, grains, spices, fresh fruits and vegetables"
+                      fill
+                      loading="lazy"
+                      sizes="(max-width: 1024px) 100vw, 50vw"
+                      className="object-cover transition-transform duration-700 ease-out motion-safe:group-hover:scale-[1.04]"
+                    />
+                  </div>
+                  <div className="flex flex-1 flex-col justify-between p-7 sm:p-9">
+                    <div>
+                      <div className="h-[2px] w-10 bg-[#B8924A]" />
+                      <h3 className="heading-sub mt-4 text-[#081E32]">
+                        Agriculture, Food &amp; FMCG
+                      </h3>
+                      <p className="mt-3 text-sm leading-relaxed text-[#586675] sm:text-base">
+                        Sourcing and export coordination for semi-husked and tender
+                        coconuts, fresh vegetables, seasonal fruits, whole and
+                        ground spices, Basmati and non-Basmati rice, pulses,
+                        grains, and packaged FMCG goods.
+                      </p>
+                    </div>
+                    <div className="mt-6 border-t border-[#E1E6EA] pt-5">
+                      <Link
+                        href="/products?division=agri"
+                        prefetch={false}
+                        className="group/link inline-flex items-center gap-2 text-sm font-semibold text-[#081E32] hover:text-[#163B56]"
+                      >
+                        <span>Explore Agriculture &amp; Food</span>
+                        <ArrowRight className="h-4 w-4 text-[#B8924A] transition-transform duration-200 group-hover/link:translate-x-1" />
+                      </Link>
+                    </div>
+                  </div>
+                </article>
+              </Reveal>
+
+              <Reveal delayMs={130}>
+                <article className="group flex h-full flex-col overflow-hidden rounded-lg border border-[#E1E6EA] bg-white transition-shadow duration-300 hover:shadow-[0_10px_28px_rgba(8,30,50,0.08)]">
+                  <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#081E32]/5">
+                    <Image
+                      src="/images/electronics.webp"
+                      alt="Electrical equipment, switchgear, cables and commercial hardware for infrastructure supply"
+                      fill
+                      loading="lazy"
+                      sizes="(max-width: 1024px) 100vw, 50vw"
+                      className="object-cover transition-transform duration-700 ease-out motion-safe:group-hover:scale-[1.04]"
+                    />
+                  </div>
+                  <div className="flex flex-1 flex-col justify-between p-7 sm:p-9">
+                    <div>
+                      <div className="h-[2px] w-10 bg-[#B8924A]" />
+                      <h3 className="heading-sub mt-4 text-[#081E32]">
+                        Electrical &amp; Infrastructure Supplies
+                      </h3>
+                      <p className="mt-3 text-sm leading-relaxed text-[#586675] sm:text-base">
+                        Requirement-based supply of commercial electrical
+                        components, switchgear, cables, steel utility poles, and
+                        associated structural hardware prepared for container or
+                        project dispatch.
+                      </p>
+                    </div>
+                    <div className="mt-6 border-t border-[#E1E6EA] pt-5">
+                      <Link
+                        href="/products?division=infra"
+                        prefetch={false}
+                        className="group/link inline-flex items-center gap-2 text-sm font-semibold text-[#081E32] hover:text-[#163B56]"
+                      >
+                        <span>Explore Electrical &amp; Infrastructure</span>
+                        <ArrowRight className="h-4 w-4 text-[#B8924A] transition-transform duration-200 group-hover/link:translate-x-1" />
+                      </Link>
+                    </div>
+                  </div>
+                </article>
+              </Reveal>
             </div>
           </div>
         </section>
 
-        {/* Product Discovery Grid with Quick View & Multi-Product Quote Basket */}
+        {/* 3. Featured Product Catalogue */}
         <CommodityCarousel
           products={products}
           phoneRaw={business.phone_raw}
@@ -168,9 +229,116 @@ export function TradePortalClient({ data }: TradePortalClientProps) {
           onRequestQuote={(name) => handleRequestQuote(name)}
           enableSearch={features.enableProductSearch}
           enableQuoteBasket={features.enableQuoteBasket}
+          featuredMode
         />
 
-        {/* SVG Animated India Network + 6-Step Export Process + Container Selector */}
+        {/* 4. Concise Editorial Company Introduction */}
+        <section id="about" className="border-t border-[#E1E6EA] bg-white py-20 lg:py-28">
+          <div className="mx-auto grid max-w-[1360px] grid-cols-1 gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:items-center lg:px-8">
+            <Reveal className="lg:col-span-6">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#B8924A]">
+                  Company Profile
+                </p>
+                <h2 className="heading-section mt-2 text-[#081E32]">
+                  {business.name}
+                </h2>
+                <p className="mt-4 text-base leading-relaxed text-[#586675]">
+                  Based in Nagpur, Maharashtra, {business.name} operates as an
+                  Indian import-export enterprise focused on direct supplier
+                  coordination, clear export documentation, and dependable
+                  communication across international trade requirements.
+                </p>
+
+                <dl className="mt-8 grid grid-cols-1 gap-y-5 gap-x-8 border-y border-[#E1E6EA] py-6 text-sm sm:grid-cols-2">
+                  <div>
+                    <dt className="text-xs font-semibold uppercase tracking-wider text-[#586675]">
+                      Proprietor
+                    </dt>
+                    <dd className="mt-1 font-medium text-[#081E32]">
+                      {business.founder}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs font-semibold uppercase tracking-wider text-[#586675]">
+                      GSTIN
+                    </dt>
+                    <dd className="mt-1 font-mono text-sm font-semibold text-[#081E32]">
+                      {business.gst_number}
+                    </dd>
+                  </div>
+                  <div className="sm:col-span-2">
+                    <dt className="text-xs font-semibold uppercase tracking-wider text-[#586675]">
+                      Registered Office Address
+                    </dt>
+                    <dd className="mt-1 text-sm text-[#17232D]">
+                      {business.address_full}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs font-semibold uppercase tracking-wider text-[#586675]">
+                      Direct Telephone
+                    </dt>
+                    <dd className="mt-1 text-sm font-medium text-[#081E32]">
+                      {business.phone_display} · {business.secondary_phone_display}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs font-semibold uppercase tracking-wider text-[#586675]">
+                      Corporate Email
+                    </dt>
+                    <dd className="mt-1 text-sm text-[#081E32]">
+                      {business.email}
+                    </dd>
+                  </div>
+                </dl>
+
+                <div className="mt-7 flex flex-wrap items-center gap-4">
+                  <button
+                    type="button"
+                    onClick={() => setProfileModalOpen(true)}
+                    className="inline-flex items-center gap-2 rounded bg-[#081E32] px-5 py-3 text-xs font-semibold text-white transition hover:bg-[#163B56]"
+                  >
+                    <FileText className="h-4 w-4 text-[#B8924A]" />
+                    <span>Company Profile Sheet</span>
+                  </button>
+                  <a
+                    href="#contact"
+                    className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#081E32] hover:text-[#163B56]"
+                  >
+                    <span>Speak With Our Office</span>
+                    <ArrowRight className="h-4 w-4 text-[#B8924A]" />
+                  </a>
+                </div>
+              </div>
+            </Reveal>
+
+            <Reveal delayMs={90} className="lg:col-span-6">
+              <div className="overflow-hidden rounded-lg border border-[#E1E6EA] bg-[#F7F8F8]">
+                <div className="relative aspect-[16/10] w-full">
+                  <Image
+                    src="/images/office-signboard.webp"
+                    alt={`${business.name} signboard at ${business.address_city}`}
+                    fill
+                    loading="lazy"
+                    sizes="(max-width: 1024px) 100vw, 50vw"
+                    className="object-cover"
+                  />
+                </div>
+                <div className="border-t border-[#E1E6EA] bg-white px-6 py-4">
+                  <p className="font-heading text-sm font-semibold text-[#081E32]">
+                    {business.name} — {business.address_city}
+                  </p>
+                  <p className="mt-0.5 text-xs text-[#586675]">
+                    {business.address_full}
+                  </p>
+                </div>
+              </div>
+            </Reveal>
+          </div>
+        </section>
+
+        {/* 5. Interactive Export Process */}
         {features.enableExportProcess && (
           <Reveal>
             <TradeOperationsStrip
@@ -181,362 +349,49 @@ export function TradePortalClient({ data }: TradePortalClientProps) {
           </Reveal>
         )}
 
-        {/* Why Importers Work With Asha Infinity Global */}
-        {features.enableWhyChooseUs && (
-          <section className="border-t border-slate-200 bg-[#f5f7fa] py-20 lg:py-24">
-            <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-              <Reveal>
-                <div className="max-w-2xl">
-                  <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#c83226]">
-                    Operational Standards
-                  </p>
-                  <h2 className="mt-1.5 text-3xl font-extrabold tracking-tight text-[#081F35] sm:text-4xl">
-                    Why Buyers Source With Us
-                  </h2>
-                  <p className="mt-2.5 text-sm leading-relaxed text-slate-600 sm:text-base">
-                    Transparent execution from Central India — direct supplier
-                    coordination, verified paperwork, and responsive desk support.
-                  </p>
-                </div>
-              </Reveal>
+        {/* 6. Split-Screen Interactive Services Showcase */}
+        <Reveal>
+          <ServicesShowcase
+            services={services}
+            phoneRaw={business.phone_raw}
+            selectedBasket={selectedBasket}
+            enableQuoteBasket={features.enableQuoteBasket}
+            onToggleBasket={toggleBasketItem}
+            onRequestQuote={(name) => handleRequestQuote(name)}
+          />
+        </Reveal>
 
-              <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-                {[
-                  {
-                    title: "Indian Sourcing Network",
-                    desc: "Procurement across Nagpur and regional agricultural, food, electrical, and steel hubs.",
-                    icon: Compass,
-                  },
-                  {
-                    title: "Pre-Dispatch Quality Checks",
-                    desc: "Physical sorting verification and packing photos shared prior to container loading.",
-                    icon: ShieldCheck,
-                  },
-                  {
-                    title: "Structured Export Paperwork",
-                    desc: "Commercial invoices, packing lists, certificates of origin, and phytosanitary coordination.",
-                    icon: FileCheck2,
-                  },
-                  {
-                    title: "Direct Trade Desk",
-                    desc: "Consistent communication directly with Aditya Jumde via WhatsApp, phone, and email.",
-                    icon: Handshake,
-                  },
-                ].map((reason, idx) => {
-                  const Icon = reason.icon;
-                  return (
-                    <Reveal key={reason.title} delayMs={idx * 70}>
-                      <div className="group flex h-full flex-col rounded-xl border border-slate-200 bg-white p-6 shadow-2xs transition duration-300 hover:-translate-y-1 hover:border-[#17466B]/40 hover:shadow-md">
-                        <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#081F35] text-[#C6A15B] transition duration-300 group-hover:bg-[#17466B]">
-                          <Icon className="h-5 w-5" />
-                        </span>
-                        <h3 className="mt-4 text-base font-extrabold text-[#081F35]">
-                          {reason.title}
-                        </h3>
-                        <p className="mt-2 text-sm leading-relaxed text-slate-600">
-                          {reason.desc}
-                        </p>
-                      </div>
-                    </Reveal>
-                  );
-                })}
-              </div>
-            </div>
-          </section>
-        )}
-
-        {/* Core Import-Export & Logistics Services */}
-        <section
-          id="services"
-          className="border-t border-slate-200 bg-white py-20 lg:py-24"
-        >
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <Reveal>
-              <div className="max-w-2xl">
-                <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#c83226]">
-                  Trade Support
-                </p>
-                <h2 className="mt-1.5 text-3xl font-extrabold tracking-tight text-[#081F35] sm:text-4xl">
-                  Import-Export &amp; Logistics Services
-                </h2>
-                <p className="mt-2.5 text-sm leading-relaxed text-slate-600 sm:text-base">
-                  Practical trade coordination covering Indian supplier
-                  verification, export paperwork, cargo packing, and
-                  international freight.
-                </p>
-              </div>
-            </Reveal>
-
-            <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-              {services.map((service, idx) => {
-                const Icon = SERVICE_ICONS[idx % SERVICE_ICONS.length];
-                const inBasket = selectedBasket.includes(service.title);
-                return (
-                  <Reveal key={service.slug} delayMs={(idx % 3) * 75}>
-                    <article
-                      className={`group flex h-full flex-col rounded-xl border bg-[#f5f7fa] p-6 shadow-2xs transition-all duration-300 hover:-translate-y-1 hover:bg-white hover:shadow-lg ${
-                        inBasket
-                          ? "border-[#081F35] bg-white ring-2 ring-[#C6A15B]/50"
-                          : "border-slate-200 hover:border-[#17466B]/40"
-                      }`}
-                    >
-                      <div className="flex items-start justify-between gap-3">
-                        <span className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-[#081F35] text-[#C6A15B] transition duration-300 group-hover:scale-105 group-hover:bg-[#17466B]">
-                          <Icon className="h-5 w-5" />
-                        </span>
-                        <span className="rounded-md border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-bold text-[#081F35]">
-                          {service.badge}
-                        </span>
-                      </div>
-
-                      <h3 className="mt-5 text-lg font-extrabold text-[#081F35]">
-                        {service.title}
-                      </h3>
-                      <p className="mt-2 text-sm leading-relaxed text-slate-600">
-                        {service.short_desc}
-                      </p>
-
-                      <ul className="mt-4 flex-1 space-y-2 border-t border-slate-200/80 pt-4 text-xs text-slate-700">
-                        {service.included.slice(0, 3).map((item) => (
-                          <li key={item} className="flex items-start gap-2">
-                            <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#15803d]" />
-                            <span>{item}</span>
-                          </li>
-                        ))}
-                      </ul>
-
-                      <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-slate-200/80 pt-4">
-                        <button
-                          type="button"
-                          onClick={() =>
-                            features.enableQuoteBasket
-                              ? toggleBasketItem(service.title)
-                              : handleRequestQuote(service.title)
-                          }
-                          className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3.5 py-2.5 text-xs font-bold transition active:scale-[0.98] ${
-                            inBasket && features.enableQuoteBasket
-                              ? "bg-[#081F35] text-white"
-                              : "border border-slate-300 bg-white text-[#081F35] hover:border-[#081F35] hover:bg-[#081F35] hover:text-white"
-                          }`}
-                        >
-                          {inBasket && features.enableQuoteBasket ? (
-                            <>
-                              <Check className="h-3.5 w-3.5 text-[#C6A15B]" />
-                              <span>In Quote Basket</span>
-                            </>
-                          ) : (
-                            <>
-                              <Plus className="h-3.5 w-3.5" />
-                              <span>
-                                {features.enableQuoteBasket
-                                  ? "Add to Quote"
-                                  : "Request Quote"}
-                              </span>
-                            </>
-                          )}
-                        </button>
-
-                        <a
-                          href={`https://wa.me/${business.phone_raw}?text=${encodeURIComponent(
-                            service.wa_text
-                          )}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-emerald-600/30 bg-emerald-50 px-3 py-2.5 text-xs font-bold text-[#15803d] transition hover:bg-[#15803d] hover:text-white"
-                        >
-                          <MessageCircle className="h-3.5 w-3.5" />
-                          <span>WhatsApp</span>
-                        </a>
-                      </div>
-                    </article>
-                  </Reveal>
-                );
-              })}
-            </div>
-          </div>
-        </section>
-
-        {/* Editorial About & Verified Business Credentials */}
-        <section
-          id="about"
-          className="border-t border-slate-200 bg-[#f5f7fa] py-20 lg:py-24"
-        >
-          <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:items-center lg:px-8">
-            <div className="lg:col-span-6">
-              <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#c83226]">
-                Corporate Profile
-              </p>
-              <h2 className="mt-1.5 text-3xl font-extrabold tracking-tight text-[#081F35] sm:text-4xl">
-                Built for Transparent Cross-Border Trade
-              </h2>
-              <p className="mt-3 text-sm leading-relaxed text-slate-600 sm:text-base">
-                Headquartered in {business.address_city}, {business.address_state},{" "}
-                <strong className="text-[#081F35]">{business.name}</strong> works
-                with Indian growers, mills, manufacturers, and global importers
-                on product sourcing, export compliance, and freight movement.
-              </p>
-
-              <div className="mt-6 rounded-xl border border-slate-200 bg-white p-6 text-sm shadow-2xs">
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3.5">
-                  <p className="font-extrabold text-[#081F35]">
-                    Registered Business Credentials
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => setProfileModalOpen(true)}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-[#f5f7fa] px-3 py-1.5 text-xs font-bold text-[#081F35] transition hover:bg-[#081F35] hover:text-white"
-                  >
-                    <FileText className="h-3.5 w-3.5 text-[#c83226]" />
-                    <span>Company Profile Sheet</span>
-                  </button>
-                </div>
-
-                <dl className="mt-4 grid grid-cols-1 gap-3 text-xs text-slate-600 sm:grid-cols-2">
-                  <div>
-                    <dt className="font-bold text-[#081F35]">Trade Name</dt>
-                    <dd className="mt-0.5">{business.name}</dd>
-                  </div>
-                  <div>
-                    <dt className="font-bold text-[#081F35]">Proprietor</dt>
-                    <dd className="mt-0.5">{business.founder}</dd>
-                  </div>
-                  <div>
-                    <dt className="font-bold text-[#081F35]">GSTIN Printed</dt>
-                    <dd className="mt-0.5 font-mono font-bold text-[#081F35]">
-                      {business.gst_number}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="font-bold text-[#081F35]">Direct Phone</dt>
-                    <dd className="mt-0.5 font-bold text-[#081F35]">
-                      {business.secondary_phone_display || business.phone_display}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="font-bold text-[#081F35]">Instagram</dt>
-                    <dd className="mt-0.5">
-                      <a
-                        href={business.instagram_url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 font-semibold text-[#c83226] hover:underline"
-                      >
-                        <svg
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="2"
-                          className="h-3.5 w-3.5"
-                          aria-hidden="true"
-                        >
-                          <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
-                          <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
-                          <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
-                        </svg>
-                        <span>@{business.instagram_handle}</span>
-                      </a>
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="font-bold text-[#081F35]">Location Pin</dt>
-                    <dd className="mt-0.5">
-                      <a
-                        href={siteConfig.business.google_maps_link}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 font-semibold text-[#17466B] hover:text-[#c83226] hover:underline"
-                      >
-                        <span>Open Google Maps</span>
-                        <ExternalLink className="h-3 w-3" />
-                      </a>
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="font-bold text-[#081F35]">Verified Domain</dt>
-                    <dd className="mt-0.5 font-mono text-[11px] font-semibold text-[#081F35]">
-                      ashainfinityglobal.com · DNSSEC Signed
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="font-bold text-[#081F35]">Direct Email</dt>
-                    <dd className="mt-0.5">
-                      <a
-                        href={`mailto:${siteConfig.business.direct_email}`}
-                        className="font-medium text-slate-700 hover:text-[#c83226] hover:underline"
-                      >
-                        {siteConfig.business.direct_email}
-                      </a>
-                    </dd>
-                  </div>
-                  <div className="sm:col-span-2">
-                    <dt className="font-bold text-[#081F35]">
-                      Registered Address
-                    </dt>
-                    <dd className="mt-0.5">
-                      {business.address_full} (Naka No. 2, Kamptee Road corridor)
-                    </dd>
-                  </div>
-                </dl>
-              </div>
-            </div>
-
-            <div className="lg:col-span-6">
-              <div className="group overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm ring-1 ring-slate-900/5 transition duration-300 hover:-translate-y-1 hover:border-[#17466B]/40 hover:shadow-xl">
-                <div className="relative aspect-[16/10] w-full overflow-hidden bg-slate-900">
-                  <Image
-                    src="/images/office-signboard.webp"
-                    alt={`${business.name} office signboard at ${business.address_city}`}
-                    fill
-                    loading="lazy"
-                    sizes="(max-width: 1024px) 100vw, 50vw"
-                    className="object-cover transition duration-500 ease-out motion-safe:group-hover:scale-[1.05]"
-                  />
-                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#081F35]/55 via-transparent to-transparent transition duration-300 group-hover:from-[#081F35]/35" />
-                </div>
-                <div className="border-t border-slate-100 p-5">
-                  <p className="text-sm font-extrabold text-[#081F35] transition group-hover:text-[#c83226]">
-                    {business.name} — {business.address_city} Trade Office
-                  </p>
-                  <p className="mt-1 text-xs text-slate-600">
-                    {business.address_full}
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Smooth Animated FAQ Accordion */}
+        {/* 7. Relevant Buyer Questions */}
         {faqs.length > 0 && (
-          <section className="border-t border-slate-200 bg-white py-20 lg:py-24">
+          <section className="border-t border-[#E1E6EA] bg-white py-20 lg:py-24">
             <Reveal>
               <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
                 <div className="text-center">
-                  <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#c83226]">
-                    Buyer Questions
+                  <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#B8924A]">
+                    Information
                   </p>
-                  <h2 className="mt-1.5 text-3xl font-extrabold text-[#081F35] sm:text-4xl">
+                  <h2 className="heading-section mt-2 text-[#081E32]">
                     Frequently Asked Questions
                   </h2>
                 </div>
 
-                <div className="mt-10 divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white shadow-2xs">
+                <div className="mt-10 divide-y divide-[#E1E6EA] border-y border-[#E1E6EA]">
                   {faqs.map((faq, idx) => {
                     const isOpen = openFaqIdx === idx;
                     return (
-                      <div key={faq.id} className="p-5 sm:px-6">
+                      <div key={faq.id} className="py-5">
                         <button
                           type="button"
                           aria-expanded={isOpen}
                           onClick={() =>
                             setOpenFaqIdx((curr) => (curr === idx ? -1 : idx))
                           }
-                          className="flex w-full items-center justify-between gap-4 text-left text-sm font-extrabold text-[#081F35] sm:text-base"
+                          className="flex w-full items-center justify-between gap-4 text-left font-heading text-base font-semibold text-[#081E32]"
                         >
                           <span>{faq.question}</span>
                           <ChevronDown
-                            className={`h-4 w-4 shrink-0 text-[#17466B] transition-transform duration-300 ${
-                              isOpen ? "rotate-180 text-[#c83226]" : ""
+                            className={`h-4 w-4 shrink-0 text-[#586675] transition-transform duration-250 ${
+                              isOpen ? "rotate-180 text-[#081E32]" : ""
                             }`}
                           />
                         </button>
@@ -548,7 +403,7 @@ export function TradePortalClient({ data }: TradePortalClientProps) {
                           }`}
                         >
                           <div className="overflow-hidden">
-                            <p className="pt-3 text-sm leading-relaxed text-slate-600">
+                            <p className="pt-3 text-sm leading-relaxed text-[#586675]">
                               {faq.answer}
                             </p>
                           </div>
@@ -562,6 +417,7 @@ export function TradePortalClient({ data }: TradePortalClientProps) {
           </section>
         )}
 
+        {/* 8. Two-Column Contact & Request a Quote */}
         {features.enableInquiryForm && (
           <QuoteSection
             business={business}
@@ -573,47 +429,63 @@ export function TradePortalClient({ data }: TradePortalClientProps) {
             onDestinationPortChange={setSelectedPort}
             basket={selectedBasket}
             onRemoveBasketItem={(item) =>
-              setSelectedBasket((prev) => prev.filter((x) => x !== item))
+              persistBasket(selectedBasket.filter((x) => x !== item))
             }
-            onClearBasket={() => setSelectedBasket([])}
+            onClearBasket={() => persistBasket([])}
           />
         )}
       </main>
 
-      <footer className="bg-[#081F35] pb-20 pt-14 text-xs text-slate-300 md:pb-12">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-4">
+      {/* 9. Clean Corporate Footer */}
+      <footer className="bg-[#081E32] py-14 text-xs text-slate-300">
+        <div className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-4">
             <div>
-              <div className="group flex items-center gap-3">
+              <div className="flex items-center gap-3">
                 <Image
                   src="/images/logo.webp"
                   alt={`${business.name} logo`}
-                  width={40}
-                  height={40}
-                  className="h-10 w-10 rounded-full border border-[#C6A15B] object-cover transition duration-300 ease-out group-hover:scale-105"
+                  width={36}
+                  height={36}
+                  className="h-9 w-9 rounded-full border border-[#B8924A]/60 object-cover"
                 />
                 <div>
-                  <p className="text-sm font-bold text-white">{business.name}</p>
-                  <p className="text-[11px] text-[#C6A15B]">
+                  <p className="font-heading text-sm font-semibold text-white">
+                    {business.name}
+                  </p>
+                  <p className="text-[11px] text-[#B8924A]">
                     {business.address_city}, {business.address_state}, India
                   </p>
                 </div>
               </div>
-              <p className="mt-3 leading-relaxed">{business.tagline}</p>
-              <p className="mt-2 font-mono font-semibold text-white">
+              <p className="mt-4 leading-relaxed text-slate-300">
+                {business.tagline}
+              </p>
+              <p className="mt-3 font-mono text-xs font-semibold text-white">
                 GSTIN: {business.gst_number}
               </p>
             </div>
 
             <div>
-              <p className="text-sm font-bold text-white">Export Products</p>
+              <p className="font-heading text-sm font-semibold text-white">
+                Product Lines
+              </p>
               <ul className="mt-3 space-y-2">
-                {products.slice(0, 6).map((p) => (
+                <li>
+                  <Link
+                    href="/products"
+                    prefetch={false}
+                    className="font-semibold text-[#B8924A] hover:underline"
+                  >
+                    Full Catalogue
+                  </Link>
+                </li>
+                {products.slice(0, 5).map((p) => (
                   <li key={p.slug}>
                     <Link
                       href={`/products/${p.slug}`}
                       prefetch={false}
-                      className="transition hover:text-white"
+                      className="transition-colors hover:text-white"
                     >
                       {p.name}
                     </Link>
@@ -623,34 +495,44 @@ export function TradePortalClient({ data }: TradePortalClientProps) {
             </div>
 
             <div>
-              <p className="text-sm font-bold text-white">Company &amp; Legal</p>
+              <p className="font-heading text-sm font-semibold text-white">
+                Company &amp; Trade
+              </p>
               <ul className="mt-3 space-y-2">
                 <li>
-                  <a href="#trade-routes" className="transition hover:text-white">
-                    Export Process
+                  <Link
+                    href="/logistics"
+                    prefetch={false}
+                    className="transition-colors hover:text-white"
+                  >
+                    Logistics &amp; Freight Guide
+                  </Link>
+                </li>
+                <li>
+                  <a href="#services" className="transition-colors hover:text-white">
+                    Import-Export Services
                   </a>
                 </li>
                 <li>
-                  <a href="#services" className="transition hover:text-white">
-                    Trade Services
-                  </a>
-                </li>
-                <li>
-                  <a href="#about" className="transition hover:text-white">
-                    About Us
+                  <a href="#about" className="transition-colors hover:text-white">
+                    Company Profile
                   </a>
                 </li>
                 <li>
                   <Link
                     href="/privacy-policy"
                     prefetch={false}
-                    className="transition hover:text-white"
+                    className="transition-colors hover:text-white"
                   >
                     Privacy Policy
                   </Link>
                 </li>
                 <li>
-                  <Link href="/terms" prefetch={false} className="transition hover:text-white">
+                  <Link
+                    href="/terms"
+                    prefetch={false}
+                    className="transition-colors hover:text-white"
+                  >
                     Terms &amp; Conditions
                   </Link>
                 </li>
@@ -658,17 +540,18 @@ export function TradePortalClient({ data }: TradePortalClientProps) {
             </div>
 
             <div>
-              <p className="text-sm font-bold text-white">Contact &amp; Profiles</p>
+              <p className="font-heading text-sm font-semibold text-white">
+                Nagpur Office
+              </p>
               <ul className="mt-3 space-y-2">
-                <li>{business.address_full}</li>
+                <li className="leading-relaxed">{business.address_full}</li>
                 <li>
                   <a href={`tel:${business.phone_tel}`} className="hover:text-white">
                     {business.phone_display}
                   </a>
                   {business.secondary_phone_display && (
                     <>
-                      {" "}
-                      |{" "}
+                      {" · "}
                       <a
                         href={`tel:${business.secondary_phone_display.replace(/\s+/g, "")}`}
                         className="hover:text-white"
@@ -683,12 +566,12 @@ export function TradePortalClient({ data }: TradePortalClientProps) {
                     {business.email}
                   </a>
                 </li>
-                <li className="flex flex-wrap gap-4 pt-1">
+                <li className="flex flex-wrap gap-4 pt-2">
                   <a
                     href={business.instagram_url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-[#C6A15B] hover:text-white"
+                    className="text-[#B8924A] hover:text-white"
                   >
                     Instagram
                   </a>
@@ -696,7 +579,7 @@ export function TradePortalClient({ data }: TradePortalClientProps) {
                     href={business.linkedin_url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-[#C6A15B] hover:text-white"
+                    className="text-[#B8924A] hover:text-white"
                   >
                     LinkedIn
                   </a>
@@ -704,7 +587,7 @@ export function TradePortalClient({ data }: TradePortalClientProps) {
                     href={business.indiamart_url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-[#C6A15B] hover:text-white"
+                    className="text-[#B8924A] hover:text-white"
                   >
                     IndiaMART
                   </a>
@@ -713,85 +596,88 @@ export function TradePortalClient({ data }: TradePortalClientProps) {
             </div>
           </div>
 
-          <div className="mt-10 flex flex-col items-center justify-between gap-2 border-t border-white/10 pt-6 text-[11px] text-slate-400 sm:flex-row">
+          <div className="mt-12 flex flex-col items-center justify-between gap-2 border-t border-white/10 pt-6 text-[11px] text-slate-400 sm:flex-row">
             <p>
               © {new Date().getFullYear()} {business.name}. All rights reserved.
             </p>
-            <p>Proprietor: {business.founder} · Registered Indian Exporter</p>
+            <p>Proprietor: {business.founder}</p>
           </div>
         </div>
       </footer>
 
-      {/* Company Profile Printable Sheet Modal */}
+      {/* Printable Company Profile Modal */}
       {profileModalOpen && (
         <div
           role="dialog"
           aria-modal="true"
-          aria-labelledby="profile-modal-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#081F35]/70 p-4 backdrop-blur-xs"
+          aria-labelledby="profile-sheet-heading"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#081E32]/70 p-4 backdrop-blur-xs"
           onClick={() => setProfileModalOpen(false)}
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="animate-modal-in relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl sm:p-8"
+            className="animate-modal-reveal relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-lg border border-[#E1E6EA] bg-white p-6 shadow-2xl sm:p-8"
           >
             <button
               type="button"
-              aria-label="Close company profile"
+              aria-label="Close company profile sheet"
               onClick={() => setProfileModalOpen(false)}
-              className="absolute right-4 top-4 inline-flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 text-[#081F35] hover:bg-slate-100"
+              className="absolute right-4 top-4 inline-flex h-8 w-8 items-center justify-center rounded border border-[#E1E6EA] text-[#081E32] hover:bg-[#F7F8F8]"
             >
               <X className="h-4 w-4" />
             </button>
 
-            <div className="border-b border-slate-200 pb-4">
-              <p className="text-[11px] font-bold uppercase tracking-widest text-[#c83226]">
-                Official Trade Dossier
+            <div className="border-b border-[#E1E6EA] pb-4">
+              <p className="text-[11px] font-semibold uppercase tracking-widest text-[#B8924A]">
+                Corporate Profile
               </p>
               <h3
-                id="profile-modal-title"
-                className="mt-1 text-2xl font-extrabold text-[#081F35]"
+                id="profile-sheet-heading"
+                className="mt-1 font-heading text-2xl font-semibold text-[#081E32]"
               >
                 {business.name}
               </h3>
-              <p className="mt-1 text-xs text-slate-600">{business.tagline}</p>
+              <p className="mt-1.5 text-sm text-[#586675]">{business.tagline}</p>
             </div>
 
-            <div className="mt-4 grid grid-cols-1 gap-3 rounded-xl border border-slate-200 bg-[#f5f7fa] p-4 text-xs sm:grid-cols-2">
+            <dl className="mt-5 grid grid-cols-1 gap-3 rounded-md border border-[#E1E6EA] bg-[#F7F8F8] p-4 text-xs sm:grid-cols-2">
               <div>
-                <span className="font-bold text-[#081F35]">Proprietor: </span>
-                <span>{business.founder}</span>
+                <dt className="font-semibold text-[#586675]">Proprietor</dt>
+                <dd className="mt-0.5 font-medium text-[#081E32]">
+                  {business.founder}
+                </dd>
               </div>
               <div>
-                <span className="font-bold text-[#081F35]">GSTIN: </span>
-                <span className="font-mono">{business.gst_number}</span>
+                <dt className="font-semibold text-[#586675]">GSTIN</dt>
+                <dd className="mt-0.5 font-mono font-semibold text-[#081E32]">
+                  {business.gst_number}
+                </dd>
               </div>
               <div>
-                <span className="font-bold text-[#081F35]">Phone: </span>
-                <span>
-                  {business.phone_display} /{" "}
-                  {business.secondary_phone_display}
-                </span>
+                <dt className="font-semibold text-[#586675]">Telephone</dt>
+                <dd className="mt-0.5 text-[#081E32]">
+                  {business.phone_display} / {business.secondary_phone_display}
+                </dd>
               </div>
               <div>
-                <span className="font-bold text-[#081F35]">Email: </span>
-                <span>{business.email}</span>
+                <dt className="font-semibold text-[#586675]">Email</dt>
+                <dd className="mt-0.5 text-[#081E32]">{business.email}</dd>
               </div>
               <div className="sm:col-span-2">
-                <span className="font-bold text-[#081F35]">Office: </span>
-                <span>{business.address_full}</span>
+                <dt className="font-semibold text-[#586675]">Office Address</dt>
+                <dd className="mt-0.5 text-[#081E32]">{business.address_full}</dd>
               </div>
-            </div>
+            </dl>
 
-            <div className="mt-4">
-              <p className="text-xs font-extrabold uppercase tracking-wider text-[#081F35]">
-                Export Lines ({products.length})
+            <div className="mt-5">
+              <p className="text-xs font-semibold uppercase tracking-wider text-[#081E32]">
+                Supplied Categories ({products.length})
               </p>
-              <div className="mt-2 flex flex-wrap gap-1.5">
+              <div className="mt-2.5 flex flex-wrap gap-2">
                 {products.map((p) => (
                   <span
                     key={p.slug}
-                    className="rounded-md border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-[#081F35]"
+                    className="rounded border border-[#E1E6EA] bg-white px-2.5 py-1 text-xs font-medium text-[#17232D]"
                   >
                     {p.name}
                   </span>
@@ -799,18 +685,18 @@ export function TradePortalClient({ data }: TradePortalClientProps) {
               </div>
             </div>
 
-            <div className="mt-6 flex flex-wrap justify-end gap-2.5 border-t border-slate-200 pt-4">
+            <div className="mt-6 flex flex-wrap justify-end gap-3 border-t border-[#E1E6EA] pt-4">
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="rounded-xl bg-[#081F35] px-5 py-2.5 text-xs font-bold text-white transition hover:bg-[#17466B]"
+                className="rounded bg-[#081E32] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#163B56]"
               >
                 Print / Save as PDF
               </button>
               <button
                 type="button"
                 onClick={() => setProfileModalOpen(false)}
-                className="rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50"
+                className="rounded border border-[#E1E6EA] bg-white px-4 py-2.5 text-xs font-semibold text-[#17232D] hover:border-[#081E32]"
               >
                 Close
               </button>
@@ -819,98 +705,32 @@ export function TradePortalClient({ data }: TradePortalClientProps) {
         </div>
       )}
 
-      {/* Desktop Expandable Calm WhatsApp Desk + Back-to-Top */}
+      {/* Single Unobtrusive Floating Action Group */}
       {features.enableWhatsAppFab && (
-        <div className="fixed bottom-6 right-6 z-40 hidden flex-col items-end gap-2.5 md:flex">
-          {waWidgetOpen && (
-            <div className="animate-modal-in w-72 rounded-2xl border border-slate-200 bg-white p-4 shadow-xl ring-1 ring-slate-900/5">
-              <div className="flex items-start justify-between border-b border-slate-100 pb-2.5">
-                <div>
-                  <p className="text-xs font-extrabold text-[#081F35]">
-                    {business.name}
-                  </p>
-                  <p className="text-[11px] text-[#15803d]">
-                    Nagpur Trade Desk
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  aria-label="Close WhatsApp widget"
-                  onClick={() => setWaWidgetOpen(false)}
-                  className="rounded p-0.5 text-slate-400 hover:text-[#081F35]"
-                >
-                  <X className="h-3.5 w-3.5" />
-                </button>
-              </div>
-              <p className="mt-2.5 text-xs leading-relaxed text-slate-600">
-                Discuss commodity specs, export packing, or request a quotation
-                directly with {business.founder}.
-              </p>
-              <div className="mt-3 flex flex-col gap-2">
-                <a
-                  href={waGeneralHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={() =>
-                    trackEvent("whatsapp_click", { source: "floating_widget" })
-                  }
-                  className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#15803d] px-3.5 py-2 text-xs font-bold text-white transition hover:bg-[#166534]"
-                >
-                  <MessageCircle className="h-3.5 w-3.5" />
-                  <span>Open WhatsApp Chat</span>
-                </a>
-                <a
-                  href={`tel:${business.phone_tel}`}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-[#f5f7fa] px-3.5 py-2 text-xs font-bold text-[#081F35] transition hover:bg-slate-100"
-                >
-                  <Phone className="h-3.5 w-3.5 text-[#c83226]" />
-                  <span>{business.phone_display}</span>
-                </a>
-              </div>
-            </div>
-          )}
-
-          <div className="flex items-center gap-2.5">
-            {showScrollTop && (
-              <a
-                href="#"
-                aria-label="Back to top"
-                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white/95 text-[#081F35] shadow-md backdrop-blur-xs transition hover:-translate-y-0.5 hover:bg-slate-50 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#081F35]/40"
-              >
-                <ArrowUp className="h-4 w-4" />
-              </a>
-            )}
-            <button
-              type="button"
-              onClick={() => setWaWidgetOpen((p) => !p)}
-              aria-expanded={waWidgetOpen}
-              aria-label="Toggle WhatsApp trade desk"
-              className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#15803d] text-white shadow-lg ring-4 ring-white/90 transition hover:scale-105 hover:bg-[#166534] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700"
+        <div className="fixed bottom-5 right-5 z-30 flex flex-col items-center gap-2">
+          {showScrollTop && (
+            <a
+              href="#"
+              aria-label="Back to top"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#E1E6EA] bg-white text-[#081E32] shadow-md transition hover:bg-[#F7F8F8]"
             >
-              <MessageCircle className="h-5 w-5" />
-            </button>
-          </div>
+              <ArrowUp className="h-4 w-4" />
+            </a>
+          )}
+          <a
+            href={waGeneralHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() =>
+              trackEvent("whatsapp_click", { source: "floating_button" })
+            }
+            aria-label="Contact Asha Infinity Global on WhatsApp"
+            className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#15803d] text-white shadow-lg transition hover:bg-[#166534] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/50"
+          >
+            <MessageCircle className="h-5 w-5" />
+          </a>
         </div>
       )}
-
-      {/* Mobile Sticky Quick-Access Action Bar */}
-      <div className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-2 gap-2.5 border-t border-slate-200 bg-white/95 px-4 py-2.5 shadow-[0_-4px_16px_rgba(8,31,53,0.08)] backdrop-blur-md md:hidden">
-        <a
-          href="#contact"
-          className="inline-flex items-center justify-center rounded-xl bg-[#081F35] px-4 py-2.5 text-xs font-bold text-white"
-        >
-          Request Quote{selectedBasket.length > 0 ? ` (${selectedBasket.length})` : ""}
-        </a>
-        <a
-          href={waGeneralHref}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#15803d] px-4 py-2.5 text-xs font-bold text-white"
-        >
-          <MessageCircle className="h-4 w-4" />
-          <span>WhatsApp</span>
-        </a>
-      </div>
     </>
   );
 }

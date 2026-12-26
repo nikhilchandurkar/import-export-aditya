@@ -4,16 +4,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import {
-  ArrowUpRight,
+  ArrowRight,
   Check,
   Eye,
-  MapPin,
   MessageCircle,
-  Package,
-  PackageCheck,
   Plus,
   Search,
-  Ship,
   ShoppingBag,
   X,
 } from "lucide-react";
@@ -30,17 +26,24 @@ interface CommodityCarouselProps {
   onRequestQuote?: (productName: string) => void;
   enableSearch?: boolean;
   enableQuoteBasket?: boolean;
+  featuredMode?: boolean;
+  initialDivision?: DivisionFilter;
 }
 
-type DivisionGroup = "all" | "agri" | "infra";
+type DivisionFilter = "all" | "agri" | "infra";
+
+const FEATURED_SLUGS = [
+  "coconut",
+  "fresh-fruits",
+  "herbs-spices",
+  "rice-varieties",
+  "fmcg-products",
+  "utility-poles-infrastructure",
+];
 
 function isInfraCategory(category: string): boolean {
   const lower = category.toLowerCase();
-  return (
-    lower.includes("electronic") ||
-    lower.includes("infra") ||
-    lower.includes("electrical")
-  );
+  return lower.includes("electrical") || lower.includes("infra");
 }
 
 export function CommodityCarousel({
@@ -51,9 +54,11 @@ export function CommodityCarousel({
   onRequestQuote,
   enableSearch = true,
   enableQuoteBasket = true,
+  featuredMode = false,
+  initialDivision = "all",
 }: CommodityCarouselProps) {
   const [loadedSlugs, setLoadedSlugs] = useState<Record<string, boolean>>({});
-  const [group, setGroup] = useState<DivisionGroup>("all");
+  const [division, setDivision] = useState<DivisionFilter>(initialDivision);
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [quickViewSlug, setQuickViewSlug] = useState<string | null>(null);
   const [justAddedSlug, setJustAddedSlug] = useState<string | null>(null);
@@ -71,13 +76,19 @@ export function CommodityCarousel({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [quickViewSlug]);
 
-  const filteredProducts = useMemo(() => {
+  const displayedProducts = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
+    const isFiltering = division !== "all" || q.length > 0;
+
     return products.filter((p) => {
+      if (featuredMode && !isFiltering && !FEATURED_SLUGS.includes(p.slug)) {
+        return false;
+      }
+
       const matchesGroup =
-        group === "all" ||
-        (group === "infra" && isInfraCategory(p.category)) ||
-        (group === "agri" && !isInfraCategory(p.category));
+        division === "all" ||
+        (division === "infra" && isInfraCategory(p.category)) ||
+        (division === "agri" && !isInfraCategory(p.category));
 
       if (!matchesGroup) return false;
       if (!q) return true;
@@ -89,10 +100,7 @@ export function CommodityCarousel({
         p.highlights.some((h) => h.toLowerCase().includes(q))
       );
     });
-  }, [products, group, searchQuery]);
-
-  const agriCount = products.filter((p) => !isInfraCategory(p.category)).length;
-  const infraCount = products.filter((p) => isInfraCategory(p.category)).length;
+  }, [products, division, searchQuery, featuredMode]);
 
   const quickViewProduct = useMemo(() => {
     if (!quickViewSlug) return null;
@@ -112,70 +120,67 @@ export function CommodityCarousel({
       setJustAddedSlug(product.slug);
       window.setTimeout(() => {
         setJustAddedSlug((curr) => (curr === product.slug ? null : curr));
-      }, 1200);
+      }, 1100);
     }
   };
 
   return (
     <section
       id="products"
-      className="border-t border-slate-200 bg-[#f5f7fa] py-20 lg:py-24"
+      className="border-t border-[#E1E6EA] bg-[#F7F8F8] py-20 lg:py-28"
     >
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-8">
         <Reveal>
-          <div className="flex flex-col gap-5 border-b border-slate-200 pb-6 lg:flex-row lg:items-end lg:justify-between">
+          <div className="flex flex-col gap-6 border-b border-[#E1E6EA] pb-8 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-2xl">
-              <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#c83226]">
-                Export Catalogue
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#B8924A]">
+                Product Portfolio
               </p>
-              <h2 className="mt-1.5 text-3xl font-extrabold tracking-tight text-[#081F35] sm:text-4xl">
-                Commodities &amp; Products We Supply
+              <h2 className="heading-section mt-2 text-[#081E32]">
+                {featuredMode ? "Selected Export Lines" : "Complete Export Catalogue"}
               </h2>
-              <p className="mt-2.5 text-sm leading-relaxed text-slate-600 sm:text-base">
-                Browse verified Indian agricultural produce, FMCG, electrical
-                equipment, and infrastructure lines. Open Quick View or view full
-                specifications to build your container quote.
+              <p className="mt-3 text-base leading-relaxed text-[#586675]">
+                Explore agricultural commodities, packaged consumer food goods,
+                and commercial electrical or infrastructure supplies.
               </p>
             </div>
 
-            <div className="inline-flex shrink-0 items-center gap-2 self-start rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-[#081F35] shadow-2xs lg:self-auto">
-              <PackageCheck className="h-4 w-4 text-[#C6A15B]" />
-              <span>
-                {products.length} Export Lines
-                {enableQuoteBasket && selectedBasket.length > 0
-                  ? ` · ${selectedBasket.length} in Basket`
-                  : ""}
-              </span>
-            </div>
+            {featuredMode && (
+              <Link
+                href="/products"
+                prefetch={false}
+                className="group inline-flex shrink-0 items-center gap-2 self-start text-sm font-semibold text-[#081E32] transition-colors hover:text-[#163B56] lg:self-auto"
+              >
+                <span>View Full Catalogue ({products.length} Categories)</span>
+                <ArrowRight className="h-4 w-4 text-[#B8924A] transition-transform duration-200 group-hover:translate-x-1" />
+              </Link>
+            )}
           </div>
         </Reveal>
 
-        {/* Category Filter Tabs + Product Search */}
+        {/* Clean Filters & Search */}
         {enableSearch && (
-          <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div
-              className="inline-flex flex-wrap gap-2 rounded-xl border border-slate-200 bg-white p-1.5 shadow-2xs"
+              className="inline-flex flex-wrap gap-1.5 rounded-md border border-[#E1E6EA] bg-white p-1"
               role="group"
               aria-label="Filter products by division"
             >
               {[
-                { id: "all" as const, label: `All (${products.length})` },
-                { id: "agri" as const, label: `Agri & Food (${agriCount})` },
-                {
-                  id: "infra" as const,
-                  label: `Electronics & Infra (${infraCount})`,
-                },
+                { id: "all" as const, label: "All Categories" },
+                { id: "agri" as const, label: "Agriculture, Food & FMCG" },
+                { id: "infra" as const, label: "Electrical & Infrastructure" },
               ].map((tab) => {
-                const active = group === tab.id;
+                const active = division === tab.id;
                 return (
                   <button
                     key={tab.id}
                     type="button"
-                    onClick={() => setGroup(tab.id)}
-                    className={`rounded-lg px-3.5 py-2 text-xs font-bold transition-all duration-200 active:scale-[0.98] ${
+                    onClick={() => setDivision(tab.id)}
+                    className={`rounded px-3.5 py-2 text-xs font-semibold transition-colors duration-200 ${
                       active
-                        ? "bg-[#081F35] text-white shadow-xs"
-                        : "text-slate-600 hover:bg-slate-100 hover:text-[#081F35]"
+                        ? "bg-[#081E32] text-white"
+                        : "text-[#586675] hover:bg-[#F7F8F8] hover:text-[#081E32]"
                     }`}
                   >
                     {tab.label}
@@ -185,60 +190,58 @@ export function CommodityCarousel({
             </div>
 
             <div className="relative w-full sm:w-80">
-              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#586675]" />
               <input
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search coconut, rice, spices, poles..."
+                placeholder="Search products or categories..."
                 aria-label="Search export products"
-                className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-4 text-sm text-[#081F35] shadow-2xs placeholder:text-slate-400 transition focus:border-[#17466B] focus:outline-none focus:ring-2 focus:ring-[#17466B]/15"
+                className="w-full rounded-md border border-[#E1E6EA] bg-white py-2.5 pl-10 pr-4 text-sm text-[#17232D] placeholder:text-[#586675]/75 transition focus:border-[#163B56] focus:outline-none"
               />
             </div>
           </div>
         )}
 
-        {filteredProducts.length === 0 ? (
-          <div className="mt-8 rounded-2xl border border-slate-200 bg-white p-10 text-center shadow-2xs">
-            <p className="text-base font-bold text-[#081F35]">
-              No products matched &ldquo;{searchQuery}&rdquo;.
+        {displayedProducts.length === 0 ? (
+          <div className="mt-10 rounded-lg border border-[#E1E6EA] bg-white p-12 text-center">
+            <p className="font-heading text-lg font-semibold text-[#081E32]">
+              No matching commodities found for &ldquo;{searchQuery}&rdquo;.
             </p>
-            <p className="mt-1.5 text-sm text-slate-600">
-              Reset filters or message our Nagpur trade desk on WhatsApp for
-              custom sourcing requirements.
+            <p className="mt-2 text-sm text-[#586675]">
+              Clear your search filter or submit a custom product enquiry
+              directly to our trade desk.
             </p>
             <button
               type="button"
               onClick={() => {
                 setSearchQuery("");
-                setGroup("all");
+                setDivision("all");
               }}
-              className="mt-5 rounded-xl bg-[#081F35] px-5 py-2.5 text-xs font-bold text-white transition hover:bg-[#17466B]"
+              className="mt-6 rounded bg-[#081E32] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#163B56]"
             >
-              Show All Products
+              Reset Catalogue Filters
             </button>
           </div>
         ) : (
           <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {filteredProducts.map((product, idx) => {
+            {displayedProducts.map((product, idx) => {
               const isLoaded = Boolean(loadedSlugs[product.slug]);
               const inBasket = selectedBasket.includes(product.name);
               const justAdded = justAddedSlug === product.slug;
 
               return (
-                <Reveal key={product.slug} delayMs={(idx % 3) * 65}>
+                <Reveal key={product.slug} delayMs={(idx % 3) * 70}>
                   <article
-                    className={`group flex h-full flex-col overflow-hidden rounded-xl border bg-white shadow-xs transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl ${
+                    className={`group flex h-full flex-col overflow-hidden rounded-lg border bg-white transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_10px_24px_rgba(8,30,50,0.08)] ${
                       inBasket
-                        ? "border-[#081F35] ring-2 ring-[#C6A15B]/50"
-                        : "border-slate-200 hover:border-[#17466B]/40"
+                        ? "border-[#081E32] ring-1 ring-[#B8924A]"
+                        : "border-[#E1E6EA]"
                     }`}
                   >
-                    <div className="relative aspect-[16/10] w-full overflow-hidden bg-slate-900">
+                    <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#081E32]/5">
                       {!isLoaded && (
-                        <div className="pointer-events-none absolute inset-0 overflow-hidden bg-slate-800">
-                          <div className="animate-shimmer h-full w-full bg-gradient-to-r from-transparent via-white/10 to-transparent" />
-                        </div>
+                        <div className="pointer-events-none absolute inset-0 animate-pulse bg-[#E1E6EA]" />
                       )}
                       <Link
                         href={`/products/${product.slug}`}
@@ -252,77 +255,68 @@ export function CommodityCarousel({
                           loading="lazy"
                           onLoad={() => markLoaded(product.slug)}
                           sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                          className={`object-cover transition duration-500 ease-out motion-safe:group-hover:scale-[1.06] ${
+                          className={`object-cover transition-transform duration-500 ease-out motion-safe:group-hover:scale-[1.04] ${
                             isLoaded ? "opacity-100" : "opacity-0"
                           }`}
                         />
-                        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#081F35]/65 via-transparent to-transparent transition duration-300 group-hover:from-[#081F35]/45" />
                       </Link>
-
-                      <span className="pointer-events-none absolute left-3 top-3 rounded-md bg-white/95 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider text-[#081F35] shadow-2xs">
-                        {product.category}
-                      </span>
-
                       <button
                         type="button"
                         onClick={() => setQuickViewSlug(product.slug)}
-                        aria-label={`Quick view ${product.name}`}
-                        className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-md bg-[#081F35]/85 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-xs transition hover:bg-[#c83226]"
+                        aria-label={`Quick view specifications for ${product.name}`}
+                        className="absolute right-3 top-3 inline-flex items-center gap-1.5 rounded bg-white/95 px-2.5 py-1.5 text-[11px] font-semibold text-[#081E32] shadow-xs transition hover:bg-[#081E32] hover:text-white"
                       >
-                        <Eye className="h-3 w-3" />
+                        <Eye className="h-3.5 w-3.5" />
                         <span>Quick View</span>
                       </button>
                     </div>
 
-                    <div className="flex flex-1 flex-col justify-between p-5">
+                    <div className="flex flex-1 flex-col justify-between p-6">
                       <div>
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="font-mono text-[11px] font-bold text-[#C6A15B]">
-                            #{String(idx + 1).padStart(2, "0")}
-                          </span>
-                          <Link
-                            href={`/products/${product.slug}`}
-                            prefetch={false}
-                            className="inline-flex items-center gap-1 text-xs font-bold text-[#17466B] transition hover:text-[#c83226]"
-                          >
-                            <span>View specifications</span>
-                            <ArrowUpRight className="h-3.5 w-3.5" />
-                          </Link>
-                        </div>
-
+                        <p className="text-xs font-semibold uppercase tracking-[0.12em] text-[#586675]">
+                          {product.category}
+                        </p>
                         <Link href={`/products/${product.slug}`} prefetch={false}>
-                          <h3 className="mt-1.5 text-lg font-extrabold tracking-tight text-[#081F35] transition group-hover:text-[#17466B]">
+                          <h3 className="mt-1.5 font-heading text-xl font-semibold text-[#081E32] transition-colors group-hover:text-[#163B56]">
                             {product.name}
                           </h3>
                         </Link>
-
-                        <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-slate-600">
+                        <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-[#586675]">
                           {product.short_description}
                         </p>
                       </div>
 
-                      <div className="mt-5 flex items-center gap-2 border-t border-slate-100 pt-4">
+                      <div className="mt-6 flex items-center justify-between gap-3 border-t border-[#E1E6EA] pt-4">
+                        <Link
+                          href={`/products/${product.slug}`}
+                          prefetch={false}
+                          className="group/link inline-flex items-center gap-1.5 text-xs font-semibold text-[#081E32] transition-colors hover:text-[#B8924A]"
+                        >
+                          <span>View Specifications</span>
+                          <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover/link:translate-x-0.5" />
+                        </Link>
+
                         {enableQuoteBasket ? (
                           <button
                             type="button"
                             onClick={() => handleBasketAction(product)}
-                            className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3.5 py-2.5 text-xs font-bold transition-all duration-200 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#081F35]/40 ${
+                            className={`inline-flex items-center gap-1.5 rounded px-3.5 py-2 text-xs font-semibold transition-colors duration-200 ${
                               justAdded
                                 ? "bg-[#15803d] text-white"
                                 : inBasket
-                                ? "bg-[#081F35] text-white"
-                                : "border border-slate-200 bg-[#f5f7fa] text-[#081F35] hover:border-[#081F35] hover:bg-[#081F35] hover:text-white"
+                                ? "bg-[#081E32] text-white"
+                                : "border border-[#E1E6EA] bg-[#F7F8F8] text-[#081E32] hover:border-[#081E32] hover:bg-[#081E32] hover:text-white"
                             }`}
                           >
                             {justAdded ? (
                               <>
-                                <Check className="h-3.5 w-3.5 text-white" />
-                                <span>Added to Basket</span>
+                                <Check className="h-3.5 w-3.5" />
+                                <span>Added</span>
                               </>
                             ) : inBasket ? (
                               <>
-                                <Check className="h-3.5 w-3.5 text-[#C6A15B]" />
-                                <span>In Quote Basket</span>
+                                <Check className="h-3.5 w-3.5 text-[#B8924A]" />
+                                <span>In Quote</span>
                               </>
                             ) : (
                               <>
@@ -336,30 +330,12 @@ export function CommodityCarousel({
                             <button
                               type="button"
                               onClick={() => onRequestQuote(product.name)}
-                              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-[#081F35] px-3.5 py-2.5 text-xs font-bold text-white transition hover:bg-[#17466B] active:scale-[0.98]"
+                              className="inline-flex items-center rounded bg-[#081E32] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#163B56]"
                             >
-                              <span>Request Quote</span>
+                              Request Quote
                             </button>
                           )
                         )}
-
-                        <a
-                          href={`https://wa.me/${phoneRaw}?text=${encodeURIComponent(
-                            product.wa_text
-                          )}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          aria-label={`WhatsApp enquiry for ${product.name}`}
-                          onClick={() =>
-                            trackEvent("whatsapp_click", {
-                              source: product.slug,
-                            })
-                          }
-                          className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-emerald-600/30 bg-emerald-50 px-3 py-2.5 text-xs font-bold text-[#15803d] transition hover:bg-[#15803d] hover:text-white active:scale-[0.98]"
-                        >
-                          <MessageCircle className="h-4 w-4" />
-                          <span className="sr-only sm:not-sr-only">WhatsApp</span>
-                        </a>
                       </div>
                     </div>
                   </article>
@@ -370,29 +346,29 @@ export function CommodityCarousel({
         )}
       </div>
 
-      {/* Quick-View Product Specifications Modal */}
+      {/* Accessible Quick-View Modal */}
       {quickViewProduct && (
         <div
           role="dialog"
           aria-modal="true"
-          aria-labelledby="quick-view-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#081F35]/70 p-4 backdrop-blur-xs"
+          aria-labelledby="quick-view-heading"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#081E32]/70 p-4 backdrop-blur-xs"
           onClick={() => setQuickViewSlug(null)}
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="animate-modal-in relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-slate-200 bg-white shadow-2xl"
+            className="animate-modal-reveal relative max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-lg border border-[#E1E6EA] bg-white shadow-2xl"
           >
             <button
               type="button"
-              aria-label="Close quick view"
+              aria-label="Close product overview"
               onClick={() => setQuickViewSlug(null)}
-              className="absolute right-4 top-4 z-10 inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/95 text-[#081F35] shadow-md transition hover:bg-[#c83226] hover:text-white"
+              className="absolute right-4 top-4 z-10 inline-flex h-9 w-9 items-center justify-center rounded bg-white/95 text-[#081E32] shadow-xs transition hover:bg-[#081E32] hover:text-white"
             >
               <X className="h-4 w-4" />
             </button>
 
-            <div className="relative aspect-[16/9] w-full bg-slate-900">
+            <div className="relative aspect-[16/9] w-full bg-[#081E32]/10">
               <Image
                 src={quickViewProduct.image_webp}
                 alt={quickViewProduct.name}
@@ -400,83 +376,46 @@ export function CommodityCarousel({
                 sizes="(max-width: 768px) 100vw, 672px"
                 className="object-cover"
               />
-              <span className="absolute left-4 top-4 rounded-md bg-white/95 px-3 py-1 text-xs font-extrabold uppercase tracking-wider text-[#081F35]">
-                {quickViewProduct.category}
-              </span>
             </div>
 
             <div className="p-6 sm:p-8">
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#B8924A]">
+                {quickViewProduct.category}
+              </p>
               <h3
-                id="quick-view-title"
-                className="text-2xl font-extrabold text-[#081F35]"
+                id="quick-view-heading"
+                className="mt-1 font-heading text-2xl font-semibold text-[#081E32]"
               >
                 {quickViewProduct.name}
               </h3>
-              <p className="mt-2 text-sm leading-relaxed text-slate-600">
+              <p className="mt-2.5 text-sm leading-relaxed text-[#586675]">
                 {quickViewProduct.short_description}
               </p>
 
               {quickViewProduct.specs && (
-                <div className="mt-5 grid grid-cols-1 gap-3 rounded-xl border border-slate-200 bg-[#f5f7fa] p-4 text-xs sm:grid-cols-3">
-                  <div className="flex items-start gap-2">
-                    <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#c83226]" />
-                    <div>
-                      <span className="block font-bold text-[#081F35]">
-                        Origin
-                      </span>
-                      <span className="text-slate-600">
-                        {quickViewProduct.specs.origin}
-                      </span>
-                    </div>
-                  </div>
-                  <div className="flex items-start gap-2">
-                    <Package className="mt-0.5 h-4 w-4 shrink-0 text-[#17466B]" />
-                    <div>
-                      <span className="block font-bold text-[#081F35]">
-                        Reference HS
-                      </span>
-                      <span className="font-mono text-slate-600">
-                        {quickViewProduct.specs.hsChapter}
-                      </span>
-                    </div>
-                  </div>
-                  <div className="flex items-start gap-2">
-                    <Ship className="mt-0.5 h-4 w-4 shrink-0 text-[#15803d]" />
-                    <div>
-                      <span className="block font-bold text-[#081F35]">
-                        Incoterms
-                      </span>
-                      <span className="text-slate-600">
-                        {quickViewProduct.specs.incoterms}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {quickViewProduct.specs && (
-                <div className="mt-5 grid grid-cols-1 gap-4 text-xs sm:grid-cols-2">
+                <div className="mt-6 grid grid-cols-1 gap-5 border-t border-[#E1E6EA] pt-5 text-sm sm:grid-cols-2">
                   <div>
-                    <p className="font-bold uppercase tracking-wider text-[#081F35]">
-                      Available Varieties / Grades
+                    <p className="text-xs font-semibold uppercase tracking-wider text-[#081E32]">
+                      Available Varieties / Formats
                     </p>
-                    <ul className="mt-2 space-y-1.5 text-slate-600">
+                    <ul className="mt-2 space-y-1.5 text-xs text-[#586675]">
                       {quickViewProduct.specs.varieties.map((v) => (
                         <li key={v} className="flex items-start gap-2">
-                          <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#15803d]" />
+                          <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#B8924A]" />
                           <span>{v}</span>
                         </li>
                       ))}
                     </ul>
                   </div>
+
                   <div>
-                    <p className="font-bold uppercase tracking-wider text-[#081F35]">
-                      Export Packing Options
+                    <p className="text-xs font-semibold uppercase tracking-wider text-[#081E32]">
+                      Packaging Options
                     </p>
-                    <ul className="mt-2 space-y-1.5 text-slate-600">
+                    <ul className="mt-2 space-y-1.5 text-xs text-[#586675]">
                       {quickViewProduct.specs.packaging.map((pk) => (
                         <li key={pk} className="flex items-start gap-2">
-                          <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#17466B]" />
+                          <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#163B56]" />
                           <span>{pk}</span>
                         </li>
                       ))}
@@ -485,7 +424,7 @@ export function CommodityCarousel({
                 </div>
               )}
 
-              <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-slate-200 pt-5">
+              <div className="mt-7 flex flex-wrap items-center gap-3 border-t border-[#E1E6EA] pt-5">
                 {enableQuoteBasket && (
                   <button
                     type="button"
@@ -493,24 +432,37 @@ export function CommodityCarousel({
                       handleBasketAction(quickViewProduct);
                       setQuickViewSlug(null);
                     }}
-                    className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#081F35] px-5 py-3 text-xs font-bold text-white transition hover:bg-[#17466B]"
+                    className="inline-flex flex-1 items-center justify-center gap-2 rounded bg-[#081E32] px-5 py-3 text-xs font-semibold text-white transition hover:bg-[#163B56]"
                   >
-                    <ShoppingBag className="h-4 w-4 text-[#C6A15B]" />
+                    <ShoppingBag className="h-4 w-4 text-[#B8924A]" />
                     <span>
                       {selectedBasket.includes(quickViewProduct.name)
-                        ? "Remove from Quote Basket"
-                        : "Add to Quote Basket"}
+                        ? "Remove from Quote"
+                        : "Add to Quote"}
                     </span>
                   </button>
                 )}
+
                 <Link
                   href={`/products/${quickViewProduct.slug}`}
                   prefetch={false}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-5 py-3 text-xs font-bold text-[#081F35] transition hover:bg-slate-50"
+                  className="inline-flex items-center justify-center gap-1.5 rounded border border-[#E1E6EA] bg-[#F7F8F8] px-5 py-3 text-xs font-semibold text-[#081E32] transition hover:border-[#081E32]"
                 >
                   <span>Full Commodity Page</span>
-                  <ArrowUpRight className="h-4 w-4" />
+                  <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
+
+                <a
+                  href={`https://wa.me/${phoneRaw}?text=${encodeURIComponent(
+                    quickViewProduct.wa_text
+                  )}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-1.5 rounded bg-[#15803d] px-4 py-3 text-xs font-semibold text-white transition hover:bg-[#166534]"
+                >
+                  <MessageCircle className="h-4 w-4" />
+                  <span>WhatsApp</span>
+                </a>
               </div>
             </div>
           </div>

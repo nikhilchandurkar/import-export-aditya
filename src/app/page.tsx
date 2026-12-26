@@ -14,7 +14,6 @@ export default function HomePage() {
     url: baseUrl,
     logo: `${baseUrl}/images/logo.webp`,
     description: business.tagline,
-    foundingDate: siteConfig.business.founding_month,
     founder: {
       "@type": "Person",
       name: business.founder,
@@ -27,7 +26,6 @@ export default function HomePage() {
       telephone: business.secondary_phone_display || business.phone_tel,
       email: siteConfig.business.direct_email,
       contactType: "sales",
-      areaServed: "Worldwide",
       availableLanguage: ["English", "Hindi"],
     },
     address: {
@@ -96,7 +94,7 @@ export default function HomePage() {
   const servicesLd = {
     "@context": "https://schema.org",
     "@type": "ItemList",
-    name: `${business.name} Export & Logistics Services`,
+    name: `${business.name} Import-Export Services`,
     itemListElement: services.map((service, index) => ({
       "@type": "ListItem",
       position: index + 1,

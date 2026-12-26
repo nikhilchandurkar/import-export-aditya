@@ -2,15 +2,14 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import {
   ChevronDown,
-  Mail,
-  MapPin,
+  ChevronRight,
   Menu,
   MessageCircle,
   Phone,
-  ShieldCheck,
   ShoppingBag,
   X,
 } from "lucide-react";
@@ -22,60 +21,54 @@ interface NavbarProps {
   basketCount?: number;
 }
 
-const navLinks = [
-  { id: "home", href: "/#", label: "Home" },
-  { id: "products", href: "/#products", label: "Products", hasDropdown: true },
-  { id: "trade-routes", href: "/#trade-routes", label: "Export Process" },
+const navItems = [
+  { id: "home", href: "/", label: "Home" },
+  { id: "products", href: "/products", label: "Products", hasDropdown: true },
   { id: "services", href: "/#services", label: "Services" },
+  { id: "process", href: "/#process", label: "Export Process" },
+  { id: "logistics", href: "/logistics", label: "Logistics" },
   { id: "about", href: "/#about", label: "About" },
   { id: "contact", href: "/#contact", label: "Contact" },
 ];
 
+function isElectricalOrInfra(category: string): boolean {
+  const lower = category.toLowerCase();
+  return lower.includes("electrical") || lower.includes("infra");
+}
+
 export function Navbar({ business, basketCount = 0 }: NavbarProps) {
+  const pathname = usePathname() || "/";
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileProductsOpen, setMobileProductsOpen] = useState(false);
   const [productsMenuOpen, setProductsMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [scrollPct, setScrollPct] = useState(0);
-  const [activeId, setActiveId] = useState<string>("home");
+  const [activeSection, setActiveSection] = useState<string>("home");
   const dropdownRef = useRef<HTMLDivElement | null>(null);
+  const closeTimeoutRef = useRef<number | null>(null);
 
   const allProducts = siteConfig.products;
-  const agriProducts = allProducts.filter(
-    (p) =>
-      !p.category.toLowerCase().includes("electronic") &&
-      !p.category.toLowerCase().includes("infra") &&
-      !p.category.toLowerCase().includes("electrical")
-  );
-  const infraProducts = allProducts.filter(
-    (p) =>
-      p.category.toLowerCase().includes("electronic") ||
-      p.category.toLowerCase().includes("infra") ||
-      p.category.toLowerCase().includes("electrical")
-  );
+  const agriProducts = allProducts.filter((p) => !isElectricalOrInfra(p.category));
+  const infraProducts = allProducts.filter((p) => isElectricalOrInfra(p.category));
+
+  const isHome = pathname === "/";
 
   useEffect(() => {
-    const sectionIds = ["products", "trade-routes", "services", "about", "contact"];
-
-    const updateNavState = () => {
+    const onScroll = () => {
       const y = window.scrollY;
-      setScrolled(y > 24);
+      setScrolled(y > 20);
 
-      const docHeight =
-        document.documentElement.scrollHeight - window.innerHeight;
-      const pct =
-        docHeight <= 0 ? 0 : Math.min(100, Math.max(0, (y / docHeight) * 100));
-      setScrollPct(pct);
+      if (!isHome) return;
 
-      const marker = y + 140;
+      const sections = ["divisions", "products", "about", "process", "services", "contact"];
+      const marker = y + 130;
       let current = "home";
-      for (const id of sectionIds) {
+      for (const id of sections) {
         const el = document.getElementById(id);
         if (el && el.offsetTop <= marker) {
-          current = id;
+          current = id === "divisions" ? "home" : id;
         }
       }
-      setActiveId(current);
+      setActiveSection(current);
     };
 
     const onKeyDown = (e: KeyboardEvent) => {
@@ -86,145 +79,144 @@ export function Navbar({ business, basketCount = 0 }: NavbarProps) {
     };
 
     const onClickOutside = (e: MouseEvent) => {
-      if (
-        dropdownRef.current &&
-        !dropdownRef.current.contains(e.target as Node)
-      ) {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
         setProductsMenuOpen(false);
       }
     };
 
-    const rafId = window.requestAnimationFrame(updateNavState);
-    window.addEventListener("scroll", updateNavState, { passive: true });
-    window.addEventListener("resize", updateNavState, { passive: true });
+    const rafId = window.requestAnimationFrame(onScroll);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
     window.addEventListener("keydown", onKeyDown);
     document.addEventListener("mousedown", onClickOutside);
 
     return () => {
       window.cancelAnimationFrame(rafId);
-      window.removeEventListener("scroll", updateNavState);
-      window.removeEventListener("resize", updateNavState);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
       window.removeEventListener("keydown", onKeyDown);
       document.removeEventListener("mousedown", onClickOutside);
     };
-  }, []);
+  }, [isHome]);
+
+  useEffect(() => {
+    if (mobileOpen) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+    }
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [mobileOpen]);
+
+  const checkActive = (itemId: string): boolean => {
+    if (pathname.startsWith("/products")) return itemId === "products";
+    if (pathname.startsWith("/logistics")) return itemId === "logistics";
+    if (pathname !== "/") return false;
+    return activeSection === itemId;
+  };
+
+  const openMenu = () => {
+    if (closeTimeoutRef.current) {
+      window.clearTimeout(closeTimeoutRef.current);
+      closeTimeoutRef.current = null;
+    }
+    setProductsMenuOpen(true);
+  };
+
+  const scheduleCloseMenu = () => {
+    closeTimeoutRef.current = window.setTimeout(() => {
+      setProductsMenuOpen(false);
+    }, 120);
+  };
 
   const waHref = `https://wa.me/${business.phone_raw}?text=${encodeURIComponent(
-    "Hello Asha Infinity Global, I would like to know more about your export products and services."
+    "Hello Asha Infinity Global, I would like to discuss product sourcing and export supply."
   )}`;
 
   return (
     <>
-      <div className="hidden border-b border-slate-800 bg-[#081F35] py-2 text-xs text-slate-200 md:block">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-6">
-            <span className="inline-flex items-center gap-1.5">
-              <MapPin className="h-3.5 w-3.5 text-[#C6A15B]" />
-              {business.address_city}, {business.address_state}, India
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <ShieldCheck className="h-3.5 w-3.5 text-[#C6A15B]" />
-              GSTIN: <span className="font-mono">{business.gst_number}</span>
-            </span>
-          </div>
-          <div className="flex items-center gap-6">
-            <a
-              href={`tel:${business.phone_tel}`}
-              className="inline-flex items-center gap-1.5 transition hover:text-white"
-            >
-              <Phone className="h-3.5 w-3.5 text-[#C6A15B]" />
-              {business.phone_display}
-            </a>
-            {business.secondary_phone_display && (
-              <a
-                href={`tel:${business.secondary_phone_display.replace(/\s+/g, "")}`}
-                className="inline-flex items-center gap-1.5 transition hover:text-white"
-              >
-                <Phone className="h-3.5 w-3.5 text-[#f87171]" />
-                {business.secondary_phone_display}
-              </a>
-            )}
-            <a
-              href={`mailto:${business.email}`}
-              className="inline-flex items-center gap-1.5 transition hover:text-white"
-            >
-              <Mail className="h-3.5 w-3.5 text-[#C6A15B]" />
-              {business.email}
-            </a>
-          </div>
-        </div>
-      </div>
-
       <header
-        className={`sticky top-0 z-40 transition-all duration-300 ${
+        className={`sticky top-0 z-40 border-b transition-all duration-300 ${
           scrolled
-            ? "border-b border-slate-200/90 bg-white/98 shadow-sm backdrop-blur-md"
-            : "border-b border-slate-200/60 bg-white/92 backdrop-blur-sm"
+            ? "border-[#E1E6EA] bg-white/98 shadow-[0_2px_12px_rgba(8,30,50,0.06)] backdrop-blur-md"
+            : "border-[#E1E6EA]/80 bg-white/95 backdrop-blur-xs"
         }`}
       >
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
-          <Link href="/" prefetch={false} className="group flex items-center gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#081F35]/40 rounded-lg">
+        <div className="mx-auto flex max-w-[1360px] items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8">
+          <Link
+            href="/"
+            prefetch={false}
+            className="group flex items-center gap-3 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#081E32]/40"
+          >
             <Image
               src="/images/logo.webp"
               alt={`${business.name} logo`}
-              width={44}
-              height={44}
-              className="h-11 w-11 rounded-full border border-slate-200 object-cover transition duration-300 ease-out group-hover:scale-105 group-hover:border-[#C6A15B] group-hover:shadow-sm"
+              width={40}
+              height={40}
+              priority
+              className="h-10 w-10 rounded-full border border-[#E1E6EA] object-cover transition-transform duration-300 group-hover:scale-105"
             />
             <div className="leading-tight">
-              <span className="block text-base font-extrabold tracking-tight text-[#081F35]">
+              <span className="font-heading block text-[15px] font-bold tracking-tight text-[#081E32] sm:text-base">
                 <span className="text-[#c83226]">ASHA</span> INFINITY GLOBAL
               </span>
-              <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                Global Trading · Export &amp; Import
+              <span className="block text-[10px] font-medium uppercase tracking-[0.14em] text-[#586675]">
+                Global Trading · India
               </span>
             </div>
           </Link>
 
           <nav
-            className="hidden items-center gap-4 lg:gap-6 md:flex"
-            aria-label="Primary"
+            className="hidden items-center gap-5 lg:gap-7 lg:flex"
+            aria-label="Primary navigation"
           >
-            {navLinks.map((link) => {
-              const isActive = activeId === link.id;
-              if (link.hasDropdown) {
+            {navItems.map((item) => {
+              const active = checkActive(item.id);
+
+              if (item.hasDropdown) {
                 return (
                   <div
-                    key={link.id}
+                    key={item.id}
                     ref={dropdownRef}
                     className="relative"
-                    onMouseEnter={() => setProductsMenuOpen(true)}
-                    onMouseLeave={() => setProductsMenuOpen(false)}
+                    onMouseEnter={openMenu}
+                    onMouseLeave={scheduleCloseMenu}
                   >
                     <button
                       type="button"
                       aria-expanded={productsMenuOpen}
                       aria-haspopup="true"
-                      onClick={() => setProductsMenuOpen((p) => !p)}
-                      className={`relative inline-flex items-center gap-1 py-1.5 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#081F35]/30 rounded ${
-                        isActive
-                          ? "text-[#c83226]"
-                          : "text-slate-700 hover:text-[#081F35]"
+                      onClick={() => setProductsMenuOpen((prev) => !prev)}
+                      className={`group relative inline-flex items-center gap-1 py-2 text-sm font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#081E32]/30 rounded ${
+                        active
+                          ? "text-[#081E32] font-semibold"
+                          : "text-[#586675] hover:text-[#081E32]"
                       }`}
                     >
-                      <span>{link.label}</span>
+                      <span>{item.label}</span>
                       <ChevronDown
                         className={`h-3.5 w-3.5 transition-transform duration-200 ${
-                          productsMenuOpen ? "rotate-180" : ""
+                          productsMenuOpen ? "rotate-180 text-[#081E32]" : ""
                         }`}
                       />
-                      {isActive && (
-                        <span className="absolute inset-x-0 -bottom-0.5 h-0.5 rounded-full bg-[#c83226]" />
-                      )}
+                      <span
+                        className={`absolute inset-x-0 bottom-0 h-[2px] origin-left bg-[#B8924A] transition-transform duration-250 ${
+                          active
+                            ? "scale-x-100"
+                            : "scale-x-0 group-hover:scale-x-100"
+                        }`}
+                      />
                     </button>
 
                     {productsMenuOpen && (
-                      <div className="animate-modal-in absolute left-0 top-full w-[420px] pt-2">
-                        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xl ring-1 ring-slate-900/5">
-                          <div className="grid grid-cols-2 gap-4">
+                      <div className="animate-modal-reveal absolute left-0 top-full w-[520px] pt-2">
+                        <div className="rounded-lg border border-[#E1E6EA] bg-white p-5 shadow-xl">
+                          <div className="grid grid-cols-2 gap-6">
                             <div>
-                              <p className="mb-2 border-b border-slate-100 pb-1 text-[10px] font-bold uppercase tracking-wider text-[#15803d]">
-                                Agri &amp; Food Lines
+                              <p className="mb-2.5 border-b border-[#E1E6EA] pb-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#586675]">
+                                Agriculture, Food &amp; FMCG
                               </p>
                               <ul className="space-y-1">
                                 {agriProducts.map((p) => (
@@ -233,9 +225,10 @@ export function Navbar({ business, basketCount = 0 }: NavbarProps) {
                                       href={`/products/${p.slug}`}
                                       prefetch={false}
                                       onClick={() => setProductsMenuOpen(false)}
-                                      className="block rounded-md px-2 py-1 text-xs font-medium text-slate-700 transition hover:bg-slate-100 hover:text-[#081F35]"
+                                      className="flex items-center justify-between rounded px-2 py-1.5 text-[13px] font-medium text-[#17232D] transition-colors hover:bg-[#F7F8F8] hover:text-[#081E32]"
                                     >
-                                      {p.name}
+                                      <span>{p.name}</span>
+                                      <ChevronRight className="h-3.5 w-3.5 text-[#586675]/60" />
                                     </Link>
                                   </li>
                                 ))}
@@ -244,8 +237,8 @@ export function Navbar({ business, basketCount = 0 }: NavbarProps) {
 
                             <div className="flex flex-col justify-between">
                               <div>
-                                <p className="mb-2 border-b border-slate-100 pb-1 text-[10px] font-bold uppercase tracking-wider text-[#17466B]">
-                                  Electronics &amp; Infra
+                                <p className="mb-2.5 border-b border-[#E1E6EA] pb-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#586675]">
+                                  Electrical &amp; Infrastructure
                                 </p>
                                 <ul className="space-y-1">
                                   {infraProducts.map((p) => (
@@ -253,26 +246,28 @@ export function Navbar({ business, basketCount = 0 }: NavbarProps) {
                                       <Link
                                         href={`/products/${p.slug}`}
                                         prefetch={false}
-                                        onClick={() =>
-                                          setProductsMenuOpen(false)
-                                        }
-                                        className="block rounded-md px-2 py-1 text-xs font-medium text-slate-700 transition hover:bg-slate-100 hover:text-[#081F35]"
+                                        onClick={() => setProductsMenuOpen(false)}
+                                        className="flex items-center justify-between rounded px-2 py-1.5 text-[13px] font-medium text-[#17232D] transition-colors hover:bg-[#F7F8F8] hover:text-[#081E32]"
                                       >
-                                        {p.name}
+                                        <span>{p.name}</span>
+                                        <ChevronRight className="h-3.5 w-3.5 text-[#586675]/60" />
                                       </Link>
                                     </li>
                                   ))}
                                 </ul>
                               </div>
 
-                              <Link
-                                href="/#products"
-                                prefetch={false}
-                                onClick={() => setProductsMenuOpen(false)}
-                                className="mt-3 block rounded-lg bg-[#f5f7fa] px-3 py-2 text-center text-xs font-bold text-[#081F35] transition hover:bg-[#081F35] hover:text-white"
-                              >
-                                View All {allProducts.length} Lines →
-                              </Link>
+                              <div className="mt-4 border-t border-[#E1E6EA] pt-3">
+                                <Link
+                                  href="/products"
+                                  prefetch={false}
+                                  onClick={() => setProductsMenuOpen(false)}
+                                  className="flex items-center justify-between rounded bg-[#081E32] px-3.5 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-[#163B56]"
+                                >
+                                  <span>Full Product Catalogue</span>
+                                  <ChevronRight className="h-3.5 w-3.5 text-[#B8924A]" />
+                                </Link>
+                              </div>
                             </div>
                           </div>
                         </div>
@@ -284,121 +279,148 @@ export function Navbar({ business, basketCount = 0 }: NavbarProps) {
 
               return (
                 <Link
-                  key={link.id}
-                  href={link.href}
+                  key={item.id}
+                  href={item.href}
                   prefetch={false}
-                  aria-current={isActive ? "location" : undefined}
-                  className={`relative py-1.5 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#081F35]/30 rounded ${
-                    isActive
-                      ? "text-[#c83226]"
-                      : "text-slate-700 hover:text-[#081F35]"
+                  aria-current={active ? "page" : undefined}
+                  className={`group relative py-2 text-sm font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#081E32]/30 rounded ${
+                    active
+                      ? "text-[#081E32] font-semibold"
+                      : "text-[#586675] hover:text-[#081E32]"
                   }`}
                 >
-                  {link.label}
-                  {isActive && (
-                    <span className="absolute inset-x-0 -bottom-0.5 h-0.5 rounded-full bg-[#c83226]" />
-                  )}
+                  {item.label}
+                  <span
+                    className={`absolute inset-x-0 bottom-0 h-[2px] origin-left bg-[#B8924A] transition-transform duration-250 ${
+                      active
+                        ? "scale-x-100"
+                        : "scale-x-0 group-hover:scale-x-100"
+                    }`}
+                  />
                 </Link>
               );
             })}
           </nav>
 
-          <div className="hidden items-center gap-2 md:flex">
+          {/* Single focused corporate header CTA */}
+          <div className="hidden items-center gap-3 lg:flex">
+            <Link
+              href="/#contact"
+              prefetch={false}
+              className="inline-flex items-center gap-2 rounded bg-[#081E32] px-4 py-2.5 text-xs font-semibold tracking-wide text-white transition-colors duration-200 hover:bg-[#163B56] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#081E32]/40"
+            >
+              {basketCount > 0 && (
+                <span className="inline-flex items-center gap-1 rounded bg-[#B8924A] px-1.5 py-0.5 text-[11px] font-bold text-[#081E32]">
+                  <ShoppingBag className="h-3 w-3" />
+                  {basketCount}
+                </span>
+              )}
+              <span>Request a Quote</span>
+            </Link>
+          </div>
+
+          {/* Mobile Menu Trigger + Basket shortcut */}
+          <div className="flex items-center gap-2 lg:hidden">
             {basketCount > 0 && (
               <Link
                 href="/#contact"
                 prefetch={false}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-[#C6A15B]/60 bg-amber-50 px-2.5 py-2 text-xs font-bold text-[#081F35] transition hover:bg-amber-100"
+                aria-label={`Quote basket with ${basketCount} items`}
+                className="inline-flex items-center gap-1 rounded border border-[#E1E6EA] bg-[#F7F8F8] px-2.5 py-1.5 text-xs font-semibold text-[#081E32]"
               >
-                <ShoppingBag className="h-3.5 w-3.5 text-[#c83226]" />
-                <span>Basket ({basketCount})</span>
+                <ShoppingBag className="h-3.5 w-3.5 text-[#B8924A]" />
+                <span>{basketCount}</span>
               </Link>
             )}
-            <Link
-              href="/#contact"
-              prefetch={false}
-              className="inline-flex items-center rounded-lg bg-[#081F35] px-3.5 py-2 text-xs font-bold text-white shadow-2xs transition hover:bg-[#17466B] active:scale-[0.98]"
+            <button
+              type="button"
+              aria-label="Open navigation menu"
+              aria-expanded={mobileOpen}
+              onClick={() => setMobileOpen(true)}
+              className="inline-flex h-10 w-10 items-center justify-center rounded border border-[#E1E6EA] text-[#081E32] transition-colors hover:bg-[#F7F8F8]"
             >
-              Request Quote
-            </Link>
-            <a
-              href={waHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Chat on WhatsApp"
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#15803d] px-3 py-2 text-xs font-semibold text-white transition hover:bg-[#166534] active:scale-[0.98]"
+              <Menu className="h-5 w-5" />
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Mobile Slide-In Navigation Drawer */}
+      <div
+        aria-hidden={!mobileOpen}
+        className={`fixed inset-0 z-50 lg:hidden transition-opacity duration-300 ${
+          mobileOpen
+            ? "pointer-events-auto opacity-100"
+            : "pointer-events-none opacity-0"
+        }`}
+      >
+        <div
+          onClick={() => setMobileOpen(false)}
+          className="absolute inset-0 bg-[#081E32]/50 backdrop-blur-xs"
+        />
+
+        <div
+          className={`absolute inset-y-0 right-0 flex w-full max-w-sm flex-col bg-white shadow-2xl transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            mobileOpen ? "translate-x-0" : "translate-x-full"
+          }`}
+        >
+          <div className="flex items-center justify-between border-b border-[#E1E6EA] px-5 py-4">
+            <span className="font-heading text-sm font-bold tracking-tight text-[#081E32]">
+              <span className="text-[#c83226]">ASHA</span> INFINITY GLOBAL
+            </span>
+            <button
+              type="button"
+              aria-label="Close navigation menu"
+              onClick={() => setMobileOpen(false)}
+              className="inline-flex h-9 w-9 items-center justify-center rounded border border-[#E1E6EA] text-[#17232D] hover:bg-[#F7F8F8]"
             >
-              <MessageCircle className="h-3.5 w-3.5" />
-              <span className="hidden lg:inline">WhatsApp</span>
-            </a>
+              <X className="h-4 w-4" />
+            </button>
           </div>
 
-          <button
-            type="button"
-            aria-label="Toggle navigation menu"
-            aria-expanded={mobileOpen}
-            onClick={() => setMobileOpen((prev) => !prev)}
-            className="inline-flex items-center justify-center rounded-lg border border-slate-200 p-2 text-[#081F35] md:hidden"
-          >
-            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </button>
-        </div>
-
-        {/* Scroll progress bar */}
-        <div className="h-[2px] w-full bg-transparent">
-          <div
-            style={{ width: `${scrollPct}%` }}
-            className="h-full bg-gradient-to-r from-[#081F35] via-[#c83226] to-[#C6A15B] transition-[width] duration-75"
-          />
-        </div>
-
-        {mobileOpen && (
-          <div className="border-t border-slate-200 bg-white px-4 py-4 md:hidden">
-            <div className="flex flex-col gap-2">
-              {navLinks.map((link) => {
-                if (link.hasDropdown) {
+          <div className="flex-1 overflow-y-auto px-5 py-5">
+            <div className="space-y-1">
+              {navItems.map((item) => {
+                if (item.hasDropdown) {
                   return (
-                    <div key={link.id} className="rounded-lg border border-slate-100">
-                      <div className="flex items-center justify-between">
-                        <Link
-                          href={link.href}
-                          prefetch={false}
-                          onClick={() => setMobileOpen(false)}
-                          className={`flex-1 px-3 py-2 text-sm font-semibold ${
-                            activeId === link.id
-                              ? "text-[#c83226]"
-                              : "text-slate-700"
+                    <div key={item.id} className="border-b border-[#E1E6EA] py-1">
+                      <button
+                        type="button"
+                        aria-expanded={mobileProductsOpen}
+                        onClick={() => setMobileProductsOpen((prev) => !prev)}
+                        className="flex w-full items-center justify-between py-2.5 text-left text-base font-medium text-[#17232D]"
+                      >
+                        <span>{item.label}</span>
+                        <ChevronDown
+                          className={`h-4 w-4 text-[#586675] transition-transform duration-200 ${
+                            mobileProductsOpen ? "rotate-180" : ""
                           }`}
-                        >
-                          {link.label}
-                        </Link>
-                        <button
-                          type="button"
-                          aria-label="Expand products submenu"
-                          aria-expanded={mobileProductsOpen}
-                          onClick={() => setMobileProductsOpen((p) => !p)}
-                          className="p-2 text-slate-500"
-                        >
-                          <ChevronDown
-                            className={`h-4 w-4 transition-transform ${
-                              mobileProductsOpen ? "rotate-180" : ""
-                            }`}
-                          />
-                        </button>
-                      </div>
+                        />
+                      </button>
+
                       {mobileProductsOpen && (
-                        <div className="border-t border-slate-100 bg-slate-50 px-3 py-2 grid grid-cols-2 gap-1.5">
-                          {allProducts.map((p) => (
-                            <Link
-                              key={p.slug}
-                              href={`/products/${p.slug}`}
-                              prefetch={false}
-                              onClick={() => setMobileOpen(false)}
-                              className="truncate rounded py-1 text-xs font-medium text-slate-700 hover:text-[#081F35]"
-                            >
-                              {p.name}
-                            </Link>
-                          ))}
+                        <div className="pb-3 pl-3">
+                          <Link
+                            href="/products"
+                            prefetch={false}
+                            onClick={() => setMobileOpen(false)}
+                            className="mb-2 block text-xs font-semibold text-[#B8924A]"
+                          >
+                            View Full Catalogue →
+                          </Link>
+                          <div className="space-y-1">
+                            {allProducts.map((p) => (
+                              <Link
+                                key={p.slug}
+                                href={`/products/${p.slug}`}
+                                prefetch={false}
+                                onClick={() => setMobileOpen(false)}
+                                className="block py-1.5 text-sm text-[#586675] hover:text-[#081E32]"
+                              >
+                                {p.name}
+                              </Link>
+                            ))}
+                          </div>
                         </div>
                       )}
                     </div>
@@ -407,56 +429,49 @@ export function Navbar({ business, basketCount = 0 }: NavbarProps) {
 
                 return (
                   <Link
-                    key={link.id}
-                    href={link.href}
+                    key={item.id}
+                    href={item.href}
                     prefetch={false}
                     onClick={() => setMobileOpen(false)}
-                    className={`rounded-lg px-3 py-2 text-sm font-semibold ${
-                      activeId === link.id
-                        ? "bg-red-50 text-[#c83226]"
-                        : "text-slate-700 hover:bg-slate-100"
-                    }`}
+                    className="block border-b border-[#E1E6EA] py-3.5 text-base font-medium text-[#17232D] hover:text-[#081E32]"
                   >
-                    {link.label}
+                    {item.label}
                   </Link>
                 );
               })}
-
-              {basketCount > 0 && (
-                <Link
-                  href="/#contact"
-                  prefetch={false}
-                  onClick={() => setMobileOpen(false)}
-                  className="inline-flex items-center justify-center gap-2 rounded-lg border border-[#C6A15B] bg-amber-50 px-4 py-2 text-xs font-bold text-[#081F35]"
-                >
-                  <ShoppingBag className="h-3.5 w-3.5 text-[#c83226]" />
-                  <span>View Quote Basket ({basketCount})</span>
-                </Link>
-              )}
-
-              <div className="mt-1 grid grid-cols-2 gap-2">
-                <Link
-                  href="/#contact"
-                  prefetch={false}
-                  onClick={() => setMobileOpen(false)}
-                  className="inline-flex items-center justify-center rounded-lg bg-[#081F35] px-4 py-2.5 text-xs font-bold text-white"
-                >
-                  Request Quote
-                </Link>
-                <a
-                  href={waHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#15803d] px-4 py-2.5 text-xs font-bold text-white"
-                >
-                  <MessageCircle className="h-4 w-4" />
-                  <span>WhatsApp</span>
-                </a>
-              </div>
             </div>
           </div>
-        )}
-      </header>
+
+          <div className="border-t border-[#E1E6EA] bg-[#F7F8F8] p-5 space-y-2.5">
+            <Link
+              href="/#contact"
+              prefetch={false}
+              onClick={() => setMobileOpen(false)}
+              className="flex w-full items-center justify-center rounded bg-[#081E32] px-4 py-3 text-sm font-semibold text-white"
+            >
+              Request a Quote
+            </Link>
+            <div className="grid grid-cols-2 gap-2.5">
+              <a
+                href={`tel:${business.phone_tel}`}
+                className="flex items-center justify-center gap-1.5 rounded border border-[#E1E6EA] bg-white px-3 py-2.5 text-xs font-semibold text-[#081E32]"
+              >
+                <Phone className="h-3.5 w-3.5 text-[#586675]" />
+                <span>Call Office</span>
+              </a>
+              <a
+                href={waHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center justify-center gap-1.5 rounded bg-[#15803d] px-3 py-2.5 text-xs font-semibold text-white"
+              >
+                <MessageCircle className="h-3.5 w-3.5" />
+                <span>WhatsApp</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
     </>
   );
 }

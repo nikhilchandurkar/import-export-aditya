@@ -14,7 +14,6 @@ export function getSiteFeatures() {
 export function getBusinessProfile(): BusinessProfile & {
   direct_email: string;
   google_maps_link: string;
-  founding_month: string;
 } {
   return siteConfig.business;
 }

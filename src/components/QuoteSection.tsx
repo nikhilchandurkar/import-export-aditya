@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useState } from "react";
 import {
-  Check,
   CheckCircle2,
   Copy,
   ExternalLink,
@@ -13,7 +12,6 @@ import {
   MessageCircle,
   Phone,
   Send,
-  ShieldCheck,
   ShoppingBag,
   UserCheck,
   X,
@@ -36,6 +34,7 @@ interface QuoteSectionProps {
 }
 
 interface InquiryReceipt {
+  submittedRemotely: boolean;
   referenceId: string;
   summary: {
     companyName: string;
@@ -46,6 +45,7 @@ interface InquiryReceipt {
     commodity: string;
     quantityMt: string;
     incoterm: string;
+    notes: string;
   };
 }
 
@@ -81,7 +81,8 @@ export function QuoteSection({
 
   const nameInvalid = Boolean(touched.name && !contactName.trim());
   const emailInvalid = Boolean(
-    touched.email && (!email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()))
+    touched.email &&
+      (!email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()))
   );
   const phoneInvalid = Boolean(
     touched.phone &&
@@ -100,17 +101,18 @@ export function QuoteSection({
   };
 
   const mapsLink = siteConfig.business.google_maps_link;
-
-  const effectiveCommodity =
-    basket.length > 0 ? basket.join(", ") : commodity;
+  const effectiveCommodity = basket.length > 0 ? basket.join(", ") : commodity;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submitting) return;
+
     setErrorMsg(null);
     setTouched({ name: true, email: true, phone: true });
 
     const cleanName = contactName.trim();
     const cleanEmail = email.trim();
+    const cleanPhone = phone.trim();
 
     if (
       !cleanName ||
@@ -121,20 +123,14 @@ export function QuoteSection({
       return;
     }
 
+    if (cleanPhone && cleanPhone.replace(/[^0-9]/g, "").length < 7) {
+      setErrorMsg(
+        "Please enter a valid telephone or WhatsApp number including country code."
+      );
+      return;
+    }
+
     if (websiteTrap.trim().length > 0) {
-      setReceipt({
-        referenceId: "AIG-FILTERED",
-        summary: {
-          companyName: companyName.trim() || "Direct Enquiry",
-          contactName: cleanName,
-          email: cleanEmail,
-          phone: phone.trim(),
-          destinationPort: destinationPort.trim() || "Not specified",
-          commodity: effectiveCommodity,
-          quantityMt: quantityMt.trim() || "Not specified",
-          incoterm,
-        },
-      });
       return;
     }
 
@@ -144,15 +140,18 @@ export function QuoteSection({
       companyName: companyName.trim() || "Direct Enquiry",
       contactName: cleanName,
       email: cleanEmail,
-      phone: phone.trim(),
+      phone: cleanPhone,
       destinationPort: destinationPort.trim() || "Not specified",
       commodity: effectiveCommodity,
       quantityMt: quantityMt.trim() || "Not specified",
       incoterm,
+      notes: notes.trim(),
     };
 
     try {
       const endpoint = siteConfig.features.formEndpoint.trim();
+      let submittedRemotely = false;
+
       if (endpoint) {
         const res = await fetch(endpoint, {
           method: "POST",
@@ -163,22 +162,24 @@ export function QuoteSection({
           body: JSON.stringify({
             referenceId,
             ...summary,
-            notes: notes.trim(),
           }),
         });
         if (!res.ok) {
           setErrorMsg(
-            "Unable to submit to external endpoint right now. Please send on WhatsApp."
+            "The form submission could not be completed. Please try again or contact us directly via WhatsApp or Email."
           );
           return;
         }
+        submittedRemotely = true;
       }
 
       trackEvent("quote_form_submit", {
         incoterm,
         basket_count: basket.length || 1,
+        remote: submittedRemotely,
       });
-      setReceipt({ referenceId, summary });
+
+      setReceipt({ submittedRemotely, referenceId, summary });
       setCompanyName("");
       setContactName("");
       setEmail("");
@@ -189,7 +190,7 @@ export function QuoteSection({
       onClearBasket();
     } catch {
       setErrorMsg(
-        "Unable to send enquiry right now. Please message us on WhatsApp."
+        "Unable to reach the submission server. Please send your enquiry via WhatsApp or direct email."
       );
     } finally {
       setSubmitting(false);
@@ -199,151 +200,111 @@ export function QuoteSection({
   return (
     <section
       id="contact"
-      className="border-t border-slate-200 bg-[#f5f7fa] py-20 lg:py-24"
+      className="border-t border-[#E1E6EA] bg-[#F7F8F8] py-20 lg:py-28"
     >
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
-          {/* Left: Verified Nagpur Office Details & Exact Google Map */}
+          {/* Contact Information & Map Column */}
           <div className="lg:col-span-5">
-            <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#c83226]">
-              Direct Trade Desk
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#B8924A]">
+              Contact Desk
             </p>
-            <h2 className="mt-1.5 text-3xl font-extrabold tracking-tight text-[#081F35] sm:text-4xl">
-              Nagpur Office &amp; Direct Channels
+            <h2 className="heading-section mt-2 text-[#081E32]">
+              Request a Quotation
             </h2>
-            <p className="mt-2.5 text-sm leading-relaxed text-slate-600">
-              Reach our trade desk directly for export quotes, product specs,
-              or office visits in Nagpur.
+            <p className="mt-3 text-base leading-relaxed text-[#586675]">
+              Speak directly with our Nagpur office regarding commodity
+              availability, packaging formats, and freight options.
             </p>
 
-            {/* Verified Office Credentials Card */}
-            <div className="mt-6 space-y-3 rounded-2xl border border-slate-200 bg-white p-5 text-sm shadow-xs">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3.5">
-                <div className="flex items-center gap-2.5">
-                  <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-[#0b2a4a] text-white">
-                    <UserCheck className="h-4 w-4 text-amber-300" />
+            <div className="mt-8 space-y-4 rounded-lg border border-[#E1E6EA] bg-white p-6 text-sm">
+              <div className="flex items-start justify-between gap-3 border-b border-[#E1E6EA] pb-4">
+                <div className="flex items-center gap-3">
+                  <span className="inline-flex h-10 w-10 items-center justify-center rounded bg-[#081E32] text-[#B8924A]">
+                    <UserCheck className="h-4 w-4" />
                   </span>
                   <div>
-                    <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                      Contact Person
+                    <p className="text-[11px] font-semibold uppercase tracking-wider text-[#586675]">
+                      Proprietor
                     </p>
-                    <p className="text-sm font-extrabold text-[#0b2a4a]">
+                    <p className="font-heading text-sm font-semibold text-[#081E32]">
                       {business.founder}
                     </p>
                   </div>
                 </div>
-                <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-[#15803d]">
+                <span className="text-xs font-semibold text-[#586675]">
                   {business.name}
                 </span>
               </div>
 
-              <div className="flex items-start gap-3 pt-1">
-                <Phone className="mt-0.5 h-4 w-4 shrink-0 text-[#c83226]" />
+              <div className="flex items-start gap-3">
+                <Phone className="mt-0.5 h-4 w-4 shrink-0 text-[#B8924A]" />
                 <div className="flex-1">
-                  <p className="text-xs font-bold text-[#0b2a4a]">
-                    Phone &amp; WhatsApp Desk
+                  <p className="text-xs font-semibold text-[#081E32]">
+                    Telephone &amp; WhatsApp
                   </p>
-                  <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+                    <a
+                      href={`tel:${business.phone_tel}`}
+                      className="font-semibold text-[#17232D] hover:text-[#163B56]"
+                    >
+                      {business.phone_display}
+                    </a>
                     {business.secondary_phone_display && (
                       <a
                         href={`tel:${business.secondary_phone_display.replace(/\s+/g, "")}`}
-                        className="font-bold text-[#0b2a4a] hover:text-[#c83226]"
+                        className="font-semibold text-[#17232D] hover:text-[#163B56]"
                       >
                         {business.secondary_phone_display}
                       </a>
                     )}
-                    <a
-                      href={`tel:${business.phone_tel}`}
-                      className="font-semibold text-slate-700 hover:text-[#c83226]"
-                    >
-                      {business.phone_display}
-                    </a>
                   </div>
-                  <div className="mt-1.5 flex flex-wrap gap-3">
-                    <a
-                      href={`https://wa.me/${business.phone_raw}?text=${encodeURIComponent(
-                        "Hello Asha Infinity Global, I have an enquiry about export/import."
-                      )}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#15803d] hover:underline"
-                    >
-                      <MessageCircle className="h-3.5 w-3.5" />
-                      <span>WhatsApp Chat</span>
-                    </a>
-                    <a
-                      href={business.instagram_url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#0b2a4a] hover:text-[#c83226] hover:underline"
-                    >
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-3.5 w-3.5 text-[#c83226]" aria-hidden="true"><rect width="20" height="20" x="2" y="2" rx="5" ry="5" /><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" /><line x1="17.5" x2="17.51" y1="6.5" y2="6.5" /></svg>
-                      <span>@{business.instagram_handle}</span>
-                    </a>
-                  </div>
+                  <a
+                    href={`https://wa.me/${business.phone_raw}?text=${encodeURIComponent(
+                      "Hello Asha Infinity Global, I would like to discuss a product enquiry."
+                    )}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-[#15803d] hover:underline"
+                  >
+                    <MessageCircle className="h-3.5 w-3.5" />
+                    <span>Message on WhatsApp</span>
+                  </a>
                 </div>
               </div>
 
-              <div className="flex items-start gap-3 border-t border-slate-100 pt-3">
-                <Mail className="mt-0.5 h-4 w-4 shrink-0 text-[#c83226]" />
+              <div className="flex items-start gap-3 border-t border-[#E1E6EA] pt-4">
+                <Mail className="mt-0.5 h-4 w-4 shrink-0 text-[#B8924A]" />
                 <div>
-                  <p className="text-xs font-bold text-[#0b2a4a]">Email Desk</p>
+                  <p className="text-xs font-semibold text-[#081E32]">Email</p>
                   <a
                     href={`mailto:${business.email}`}
-                    className="mt-0.5 block text-xs font-medium text-slate-700 hover:text-[#0b2a4a] sm:text-sm"
+                    className="mt-0.5 block text-sm text-[#17232D] hover:text-[#163B56] hover:underline"
                   >
                     {business.email}
                   </a>
                   <a
-                    href="mailto:adityajumde1208@gmail.com"
-                    className="mt-0.5 block text-xs font-medium text-slate-600 hover:text-[#0b2a4a]"
+                    href={`mailto:${siteConfig.business.direct_email}`}
+                    className="mt-0.5 block text-xs text-[#586675] hover:text-[#17232D] hover:underline"
                   >
-                    adityajumde1208@gmail.com
+                    {siteConfig.business.direct_email}
                   </a>
                 </div>
               </div>
 
-              <div className="flex items-start gap-3 border-t border-slate-100 pt-3">
-                <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#15803d]" />
-                <div className="flex flex-1 items-center justify-between gap-2">
-                  <div>
-                    <p className="text-xs font-bold text-[#0b2a4a]">GSTIN Printed</p>
-                    <p className="font-mono text-xs font-bold text-slate-700">
-                      {business.gst_number}
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => handleCopy(business.gst_number, "gst")}
-                    className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-[#0b2a4a] transition hover:bg-slate-100"
-                  >
-                    {copiedField === "gst" ? (
-                      <>
-                        <Check className="h-3 w-3 text-[#15803d]" />
-                        <span className="text-[#15803d]">Copied</span>
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="h-3 w-3" />
-                        <span>Copy GST</span>
-                      </>
-                    )}
-                  </button>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-3 border-t border-slate-100 pt-3">
-                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#c83226]" />
+              <div className="flex items-start gap-3 border-t border-[#E1E6EA] pt-4">
                 <div className="flex-1">
                   <div className="flex items-center justify-between gap-2">
-                    <p className="text-xs font-bold text-[#0b2a4a]">Office Address</p>
+                    <p className="text-xs font-semibold text-[#081E32]">
+                      GSTIN
+                    </p>
                     <button
                       type="button"
-                      onClick={() => handleCopy(business.address_full, "address")}
-                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500 hover:text-[#0b2a4a]"
+                      onClick={() => handleCopy(business.gst_number, "gst")}
+                      className="inline-flex items-center gap-1 text-xs font-medium text-[#586675] hover:text-[#081E32]"
                     >
-                      {copiedField === "address" ? (
-                        <span className="text-[#15803d]">Copied ✓</span>
+                      {copiedField === "gst" ? (
+                        <span className="text-[#15803d]">Copied</span>
                       ) : (
                         <>
                           <Copy className="h-3 w-3" />
@@ -352,25 +313,51 @@ export function QuoteSection({
                       )}
                     </button>
                   </div>
-                  <p className="mt-0.5 text-xs leading-relaxed text-slate-600">
+                  <p className="mt-0.5 font-mono text-xs font-semibold text-[#17232D]">
+                    {business.gst_number}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-3 border-t border-[#E1E6EA] pt-4">
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#B8924A]" />
+                <div className="flex-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-xs font-semibold text-[#081E32]">
+                      Office Address
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => handleCopy(business.address_full, "address")}
+                      className="inline-flex items-center gap-1 text-xs font-medium text-[#586675] hover:text-[#081E32]"
+                    >
+                      {copiedField === "address" ? (
+                        <span className="text-[#15803d]">Copied</span>
+                      ) : (
+                        <>
+                          <Copy className="h-3 w-3" />
+                          <span>Copy</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                  <p className="mt-0.5 text-xs leading-relaxed text-[#586675]">
                     {business.address_full}
                   </p>
                 </div>
               </div>
             </div>
 
-            {/* Interactive Embedded Google Map Panel with Direct Pin Link */}
-            <div className="mt-4 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
-              <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50/80 px-4 py-2.5">
-                <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#0b2a4a]">
-                  <MapPin className="h-3.5 w-3.5 text-[#c83226]" />
-                  <span>New Khasala, Nagpur · 21°11&apos;54.9&quot;N 79°07&apos;59.5&quot;E</span>
+            <div className="mt-5 overflow-hidden rounded-lg border border-[#E1E6EA] bg-white">
+              <div className="flex items-center justify-between border-b border-[#E1E6EA] px-4 py-2.5 text-xs">
+                <span className="font-semibold text-[#081E32]">
+                  New Khasala, Nagpur
                 </span>
                 <a
                   href={mapsLink}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 rounded-md bg-[#0b2a4a] px-2.5 py-1 text-[11px] font-semibold text-white transition hover:bg-[#c83226]"
+                  className="inline-flex items-center gap-1 font-semibold text-[#163B56] hover:text-[#081E32]"
                 >
                   <span>Directions</span>
                   <ExternalLink className="h-3 w-3" />
@@ -379,53 +366,54 @@ export function QuoteSection({
               <iframe
                 src={business.map_embed_url}
                 width="100%"
-                height="280"
+                height="240"
                 style={{ border: 0 }}
                 allowFullScreen
                 loading="lazy"
                 referrerPolicy="strict-origin-when-cross-origin"
-                title="Asha Infinity Global Verified Nagpur Office Map"
+                title="Asha Infinity Global Nagpur Office Location"
               />
             </div>
           </div>
 
-          {/* Right: Structured B2B Enquiry Form */}
+          {/* Enquiry Form Column */}
           <div className="lg:col-span-7">
-            <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs sm:p-8">
-              <h3 className="text-xl font-bold text-[#0b2a4a]">
-                Request a Business Quote
+            <div className="rounded-lg border border-[#E1E6EA] bg-white p-6 sm:p-10">
+              <h3 className="font-heading text-xl font-semibold text-[#081E32]">
+                Enquiry Details
               </h3>
-              <p className="mt-1 text-sm text-slate-600">
-                All enquiries are logged directly to our desk for prompt follow-up.
+              <p className="mt-1.5 text-sm text-[#586675]">
+                Complete the fields below to prepare a structured quotation
+                enquiry. Required fields are marked with *.
               </p>
 
               {basket.length > 0 && !receipt && (
-                <div className="mt-5 rounded-xl border border-amber-200 bg-amber-50/70 p-4">
+                <div className="mt-6 rounded-md border border-[#B8924A]/45 bg-[#F7F8F8] p-4">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#0b2a4a]">
-                      <ShoppingBag className="h-3.5 w-3.5 text-[#c83226]" />
-                      <span>Mixed Container Quote Basket ({basket.length})</span>
+                    <span className="inline-flex items-center gap-2 text-xs font-semibold text-[#081E32]">
+                      <ShoppingBag className="h-3.5 w-3.5 text-[#B8924A]" />
+                      <span>Selected Products ({basket.length})</span>
                     </span>
                     <button
                       type="button"
                       onClick={onClearBasket}
-                      className="text-[11px] font-semibold text-[#c83226] hover:underline"
+                      className="text-xs font-medium text-[#586675] hover:text-[#081E32] hover:underline"
                     >
-                      Clear all
+                      Clear selection
                     </button>
                   </div>
-                  <div className="mt-2.5 flex flex-wrap gap-2">
+                  <div className="mt-3 flex flex-wrap gap-2">
                     {basket.map((item) => (
                       <span
                         key={item}
-                        className="inline-flex items-center gap-1.5 rounded-full border border-[#0b2a4a]/20 bg-white px-3 py-1 text-xs font-semibold text-[#0b2a4a]"
+                        className="inline-flex items-center gap-1.5 rounded border border-[#E1E6EA] bg-white px-3 py-1 text-xs font-medium text-[#17232D]"
                       >
                         <span>{item}</span>
                         <button
                           type="button"
-                          aria-label={`Remove ${item} from basket`}
+                          aria-label={`Remove ${item} from quote basket`}
                           onClick={() => onRemoveBasketItem(item)}
-                          className="rounded-full p-0.5 text-slate-400 hover:bg-slate-100 hover:text-[#c83226]"
+                          className="rounded p-0.5 text-[#586675] hover:text-[#081E32]"
                         >
                           <X className="h-3 w-3" />
                         </button>
@@ -436,57 +424,66 @@ export function QuoteSection({
               )}
 
               {receipt ? (
-                <div className="animate-modal-in mt-6 space-y-4 rounded-xl border border-emerald-200 bg-emerald-50 p-5">
-                  <div className="flex items-center gap-2 text-sm font-bold text-emerald-800">
-                    <CheckCircle2 className="h-5 w-5" />
-                    <span>Enquiry Brief Ready · Ref {receipt.referenceId}</span>
+                <div className="animate-modal-reveal mt-6 space-y-5 rounded-md border border-[#E1E6EA] bg-[#F7F8F8] p-6">
+                  <div className="flex items-start gap-3">
+                    <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#15803d]" />
+                    <div>
+                      <p className="font-heading text-base font-semibold text-[#081E32]">
+                        {receipt.submittedRemotely
+                          ? `Enquiry Submitted (${receipt.referenceId})`
+                          : `Enquiry Brief Prepared (${receipt.referenceId})`}
+                      </p>
+                      <p className="mt-1 text-sm text-[#586675]">
+                        {receipt.submittedRemotely
+                          ? `Your enquiry for ${receipt.summary.commodity} has been sent to our desk. You can also message us directly via WhatsApp or Email below.`
+                          : `Your structured request for ${receipt.summary.commodity} is ready. Dispatch it directly to our Nagpur desk using WhatsApp or Email below to complete your enquiry.`}
+                      </p>
+                    </div>
                   </div>
-                  <p className="text-sm text-emerald-900">
-                    Your request for <strong>{receipt.summary.commodity}</strong>{" "}
-                    is formatted cleanly. Send it straight to our Nagpur trade
-                    desk on WhatsApp or Email below:
-                  </p>
+
                   <div className="flex flex-wrap gap-3">
                     <a
                       href={`https://wa.me/${business.phone_raw}?text=${encodeURIComponent(
-                        `Hello ${business.name}, Ref ${receipt.referenceId}\nName: ${receipt.summary.contactName}\nCompany: ${receipt.summary.companyName}\nPhone: ${receipt.summary.phone || "N/A"}\nItems: ${receipt.summary.commodity}\nVolume: ${receipt.summary.quantityMt}\nIncoterm: ${receipt.summary.incoterm}\nPort: ${receipt.summary.destinationPort}`
+                        `Hello ${business.name}, Ref ${receipt.referenceId}\nName: ${receipt.summary.contactName}\nCompany: ${receipt.summary.companyName}\nEmail: ${receipt.summary.email}\nPhone: ${receipt.summary.phone || "N/A"}\nItems: ${receipt.summary.commodity}\nQuantity: ${receipt.summary.quantityMt}\nIncoterm: ${receipt.summary.incoterm}\nDestination: ${receipt.summary.destinationPort}${receipt.summary.notes ? `\nNotes: ${receipt.summary.notes}` : ""}`
                       )}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 rounded-lg bg-[#15803d] px-4 py-2 text-sm font-semibold text-white hover:bg-[#166534]"
+                      className="inline-flex items-center gap-2 rounded bg-[#15803d] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#166534]"
                     >
                       <MessageCircle className="h-4 w-4" />
-                      <span>Send on WhatsApp</span>
+                      <span>Send via WhatsApp</span>
                     </a>
+
                     <a
                       href={`mailto:${business.email}?cc=${encodeURIComponent(
                         siteConfig.business.direct_email
                       )}&subject=${encodeURIComponent(
-                        `[${receipt.referenceId}] Export Enquiry - ${receipt.summary.commodity}`
+                        `[${receipt.referenceId}] Trade Enquiry - ${receipt.summary.commodity}`
                       )}&body=${encodeURIComponent(
-                        `Hello ${business.name},\n\nReference: ${receipt.referenceId}\nName: ${receipt.summary.contactName}\nCompany: ${receipt.summary.companyName}\nEmail: ${receipt.summary.email}\nPhone: ${receipt.summary.phone || "N/A"}\nProducts/Services: ${receipt.summary.commodity}\nQuantity/Load: ${receipt.summary.quantityMt}\nIncoterm: ${receipt.summary.incoterm}\nDestination Port: ${receipt.summary.destinationPort}`
+                        `Hello ${business.name},\n\nReference: ${receipt.referenceId}\nName: ${receipt.summary.contactName}\nCompany: ${receipt.summary.companyName}\nEmail: ${receipt.summary.email}\nPhone: ${receipt.summary.phone || "N/A"}\nItems: ${receipt.summary.commodity}\nQuantity: ${receipt.summary.quantityMt}\nIncoterm: ${receipt.summary.incoterm}\nDestination: ${receipt.summary.destinationPort}\nNotes: ${receipt.summary.notes || "N/A"}`
                       )}`}
-                      className="inline-flex items-center gap-2 rounded-lg bg-[#0b2a4a] px-4 py-2 text-sm font-semibold text-white hover:bg-[#133b66]"
+                      className="inline-flex items-center gap-2 rounded bg-[#081E32] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#163B56]"
                     >
                       <Mail className="h-4 w-4" />
                       <span>Send via Email</span>
                     </a>
+
                     <button
                       type="button"
                       onClick={() => setReceipt(null)}
-                      className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                      className="rounded border border-[#E1E6EA] bg-white px-4 py-2.5 text-xs font-semibold text-[#17232D] transition hover:border-[#081E32]"
                     >
-                      New Enquiry
+                      Start Another Enquiry
                     </button>
                   </div>
                 </div>
               ) : (
-                <form onSubmit={handleSubmit} className="mt-6 space-y-4" noValidate>
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <form onSubmit={handleSubmit} className="mt-6 space-y-5" noValidate>
+                  <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                     <div className="flex flex-col gap-1.5">
                       <label
                         htmlFor="rfq-name"
-                        className="text-xs font-semibold text-[#0b2a4a]"
+                        className="text-xs font-semibold text-[#17232D]"
                       >
                         Full Name *
                       </label>
@@ -501,14 +498,14 @@ export function QuoteSection({
                         onChange={(e) => setContactName(e.target.value)}
                         placeholder="Your full name"
                         aria-invalid={nameInvalid}
-                        className={`rounded-lg border px-3.5 py-2.5 text-sm text-[#0b2a4a] focus:outline-none ${
+                        className={`rounded-md border px-3.5 py-2.5 text-sm text-[#17232D] transition focus:outline-none ${
                           nameInvalid
-                            ? "border-rose-400 bg-rose-50/40 focus:border-rose-600"
-                            : "border-slate-300 focus:border-[#0b2a4a]"
+                            ? "border-rose-500 bg-rose-50/30 focus:border-rose-600"
+                            : "border-[#E1E6EA] focus:border-[#163B56]"
                         }`}
                       />
                       {nameInvalid && (
-                        <span className="text-[11px] font-medium text-rose-600">
+                        <span className="text-xs text-rose-600">
                           Please enter your full name.
                         </span>
                       )}
@@ -517,28 +514,28 @@ export function QuoteSection({
                     <div className="flex flex-col gap-1.5">
                       <label
                         htmlFor="rfq-company"
-                        className="text-xs font-semibold text-[#0b2a4a]"
+                        className="text-xs font-semibold text-[#17232D]"
                       >
-                        Company / Organization
+                        Company Name (Optional)
                       </label>
                       <input
                         id="rfq-company"
                         type="text"
                         value={companyName}
                         onChange={(e) => setCompanyName(e.target.value)}
-                        placeholder="Company name"
-                        className="rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-[#0b2a4a] focus:border-[#0b2a4a] focus:outline-none"
+                        placeholder="Your company or organization"
+                        className="rounded-md border border-[#E1E6EA] px-3.5 py-2.5 text-sm text-[#17232D] transition focus:border-[#163B56] focus:outline-none"
                       />
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                     <div className="flex flex-col gap-1.5">
                       <label
                         htmlFor="rfq-email"
-                        className="text-xs font-semibold text-[#0b2a4a]"
+                        className="text-xs font-semibold text-[#17232D]"
                       >
-                        Email Address *
+                        Business Email *
                       </label>
                       <input
                         id="rfq-email"
@@ -551,15 +548,15 @@ export function QuoteSection({
                         onChange={(e) => setEmail(e.target.value)}
                         placeholder="name@company.com"
                         aria-invalid={emailInvalid}
-                        className={`rounded-lg border px-3.5 py-2.5 text-sm text-[#0b2a4a] focus:outline-none ${
+                        className={`rounded-md border px-3.5 py-2.5 text-sm text-[#17232D] transition focus:outline-none ${
                           emailInvalid
-                            ? "border-rose-400 bg-rose-50/40 focus:border-rose-600"
-                            : "border-slate-300 focus:border-[#0b2a4a]"
+                            ? "border-rose-500 bg-rose-50/30 focus:border-rose-600"
+                            : "border-[#E1E6EA] focus:border-[#163B56]"
                         }`}
                       />
                       {emailInvalid && (
-                        <span className="text-[11px] font-medium text-rose-600">
-                          Enter a valid business email address.
+                        <span className="text-xs text-rose-600">
+                          Enter a valid email address.
                         </span>
                       )}
                     </div>
@@ -567,9 +564,9 @@ export function QuoteSection({
                     <div className="flex flex-col gap-1.5">
                       <label
                         htmlFor="rfq-phone"
-                        className="text-xs font-semibold text-[#0b2a4a]"
+                        className="text-xs font-semibold text-[#17232D]"
                       >
-                        Phone / WhatsApp
+                        Phone / WhatsApp with Country Code (Optional)
                       </label>
                       <input
                         id="rfq-phone"
@@ -579,35 +576,35 @@ export function QuoteSection({
                           setTouched((prev) => ({ ...prev, phone: true }))
                         }
                         onChange={(e) => setPhone(e.target.value)}
-                        placeholder="+91 or country code"
+                        placeholder="+91 7769960473"
                         aria-invalid={phoneInvalid}
-                        className={`rounded-lg border px-3.5 py-2.5 text-sm text-[#0b2a4a] focus:outline-none ${
+                        className={`rounded-md border px-3.5 py-2.5 text-sm text-[#17232D] transition focus:outline-none ${
                           phoneInvalid
-                            ? "border-rose-400 bg-rose-50/40 focus:border-rose-600"
-                            : "border-slate-300 focus:border-[#0b2a4a]"
+                            ? "border-rose-500 bg-rose-50/30 focus:border-rose-600"
+                            : "border-[#E1E6EA] focus:border-[#163B56]"
                         }`}
                       />
                       {phoneInvalid && (
-                        <span className="text-[11px] font-medium text-rose-600">
+                        <span className="text-xs text-rose-600">
                           Include country code and at least 7 digits.
                         </span>
                       )}
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                     <div className="flex flex-col gap-1.5">
                       <label
                         htmlFor="rfq-commodity"
-                        className="text-xs font-semibold text-[#0b2a4a]"
+                        className="text-xs font-semibold text-[#17232D]"
                       >
-                        Product / Service *
+                        Product or Service *
                       </label>
                       <select
                         id="rfq-commodity"
                         value={commodity}
                         onChange={(e) => onCommodityChange(e.target.value)}
-                        className="rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-[#0b2a4a] focus:border-[#0b2a4a] focus:outline-none"
+                        className="rounded-md border border-[#E1E6EA] bg-white px-3 py-2.5 text-sm text-[#17232D] transition focus:border-[#163B56] focus:outline-none"
                       >
                         {products.map((p) => (
                           <option key={p.slug} value={p.name}>
@@ -625,63 +622,51 @@ export function QuoteSection({
                     <div className="flex flex-col gap-1.5">
                       <label
                         htmlFor="rfq-port"
-                        className="text-xs font-semibold text-[#0b2a4a]"
+                        className="text-xs font-semibold text-[#17232D]"
                       >
-                        Destination Country / Port
+                        Destination Country or Port (Optional)
                       </label>
                       <input
                         id="rfq-port"
                         type="text"
-                        list="port-suggestions"
                         value={destinationPort}
                         onChange={(e) => onDestinationPortChange(e.target.value)}
-                        placeholder="e.g. Jebel Ali Dubai, Sohar, Rotterdam"
-                        className="rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-[#0b2a4a] focus:border-[#0b2a4a] focus:outline-none"
+                        placeholder="City, Country, or Destination Port"
+                        className="rounded-md border border-[#E1E6EA] px-3.5 py-2.5 text-sm text-[#17232D] transition focus:border-[#163B56] focus:outline-none"
                       />
-                      <datalist id="port-suggestions">
-                        <option value="Jebel Ali, Dubai (UAE)" />
-                        <option value="Sohar / Muscat (Oman)" />
-                        <option value="Dammam / Jeddah (KSA)" />
-                        <option value="Hamad Port (Qatar)" />
-                        <option value="Rotterdam (Netherlands)" />
-                        <option value="Felixstowe / London Gateway (UK)" />
-                        <option value="Port Klang (Malaysia)" />
-                        <option value="Singapore" />
-                        <option value="Newark / Savannah (USA)" />
-                      </datalist>
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                     <div className="flex flex-col gap-1.5">
                       <label
                         htmlFor="rfq-qty"
-                        className="text-xs font-semibold text-[#0b2a4a]"
+                        className="text-xs font-semibold text-[#17232D]"
                       >
-                        Quantity / Container Load
+                        Estimated Quantity (Optional)
                       </label>
                       <input
                         id="rfq-qty"
                         type="text"
                         value={quantityMt}
                         onChange={(e) => setQuantityMt(e.target.value)}
-                        placeholder="e.g. 1 x 20ft FCL or 10 MT"
-                        className="rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-[#0b2a4a] focus:border-[#0b2a4a] focus:outline-none"
+                        placeholder="Desired quantity or container format"
+                        className="rounded-md border border-[#E1E6EA] px-3.5 py-2.5 text-sm text-[#17232D] transition focus:border-[#163B56] focus:outline-none"
                       />
                     </div>
 
                     <div className="flex flex-col gap-1.5">
                       <label
                         htmlFor="rfq-incoterm"
-                        className="text-xs font-semibold text-[#0b2a4a]"
+                        className="text-xs font-semibold text-[#17232D]"
                       >
-                        Preferred Incoterm
+                        Preferred Incoterm (Optional)
                       </label>
                       <select
                         id="rfq-incoterm"
                         value={incoterm}
                         onChange={(e) => setIncoterm(e.target.value)}
-                        className="rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-[#0b2a4a] focus:border-[#0b2a4a] focus:outline-none"
+                        className="rounded-md border border-[#E1E6EA] bg-white px-3 py-2.5 text-sm text-[#17232D] transition focus:border-[#163B56] focus:outline-none"
                       >
                         <option value="CIF">CIF (Cost, Insurance &amp; Freight)</option>
                         <option value="FOB">FOB (Free On Board)</option>
@@ -693,27 +678,30 @@ export function QuoteSection({
                   <div className="flex flex-col gap-1.5">
                     <label
                       htmlFor="rfq-notes"
-                      className="text-xs font-semibold text-[#0b2a4a]"
+                      className="text-xs font-semibold text-[#17232D]"
                     >
-                      Specifications &amp; Notes
+                      Packaging or Requirement Notes (Optional)
                     </label>
                     <textarea
                       id="rfq-notes"
                       rows={3}
                       value={notes}
                       onChange={(e) => setNotes(e.target.value)}
-                      placeholder="Packaging size, grade preference, shipment timeline, or questions."
-                      className="rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-[#0b2a4a] focus:border-[#0b2a4a] focus:outline-none"
+                      placeholder="Specify packaging preferences, shipment schedule, or questions."
+                      className="rounded-md border border-[#E1E6EA] px-3.5 py-2.5 text-sm text-[#17232D] transition focus:border-[#163B56] focus:outline-none"
                     />
                   </div>
 
                   {errorMsg && (
-                    <p role="alert" className="text-xs font-medium text-rose-600">
+                    <p
+                      role="alert"
+                      className="rounded border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-medium text-rose-700"
+                    >
                       {errorMsg}
                     </p>
                   )}
 
-                  {/* Honeypot field hidden from human users */}
+                  {/* Honeypot field hidden from human visitors */}
                   <div className="sr-only" aria-hidden="true">
                     <label htmlFor="rfq-website">Website</label>
                     <input
@@ -727,29 +715,32 @@ export function QuoteSection({
                     />
                   </div>
 
-                  <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-                    <p className="text-[11px] text-slate-500">
+                  <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#E1E6EA] pt-5">
+                    <p className="text-xs text-[#586675]">
                       By submitting, you agree to our{" "}
                       <Link
                         href="/privacy-policy"
                         prefetch={false}
-                        className="font-semibold text-[#0b2a4a] underline"
+                        className="font-semibold text-[#081E32] underline"
                       >
                         Privacy Policy
                       </Link>
                       .
                     </p>
+
                     <button
                       type="submit"
                       disabled={submitting}
-                      className="inline-flex items-center gap-2 rounded-xl bg-[#081F35] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#17466B] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#081F35]/40 disabled:opacity-60"
+                      className="inline-flex items-center gap-2 rounded bg-[#081E32] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#163B56] disabled:opacity-60"
                     >
                       {submitting ? (
                         <Loader2 className="h-4 w-4 animate-spin" />
                       ) : (
-                        <Send className="h-4 w-4" />
+                        <Send className="h-4 w-4 text-[#B8924A]" />
                       )}
-                      <span>{submitting ? "Submitting..." : "Submit Enquiry"}</span>
+                      <span>
+                        {submitting ? "Processing..." : "Submit Enquiry"}
+                      </span>
                     </button>
                   </div>
                 </form>

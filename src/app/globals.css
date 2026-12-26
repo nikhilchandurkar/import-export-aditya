@@ -1,23 +1,22 @@
 @import "tailwindcss";
 
 :root {
-  --surface-page: #f5f7fa;
-  --surface-card: #ffffff;
-  --surface-muted: #eef2f6;
-  --ink-primary: #081f35;
-  --ink-secondary: #475569;
-  --accent-navy: #081f35;
-  --accent-ocean: #17466b;
-  --accent-crimson: #c83226;
-  --accent-gold: #c6a15b;
-  --accent-forest: #15803d;
+  --bg-page: #f7f8f8;
+  --bg-surface: #ffffff;
+  --navy-primary: #081e32;
+  --navy-secondary: #163b56;
+  --gold-accent: #b8924a;
+  --ink-primary: #17232d;
+  --ink-secondary: #586675;
+  --border-subtle: #e1e6ea;
+  --whatsapp-green: #15803d;
 }
 
 @theme inline {
-  --color-background: var(--surface-page);
+  --color-background: var(--bg-page);
   --color-foreground: var(--ink-primary);
-  --font-sans: var(--font-plus-jakarta), system-ui, -apple-system, sans-serif;
-  --font-heading: var(--font-plus-jakarta), system-ui, sans-serif;
+  --font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
+  --font-heading: var(--font-manrope), system-ui, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
@@ -26,9 +25,11 @@ html {
 }
 
 body {
-  background-color: var(--surface-page);
+  background-color: var(--bg-surface);
   color: var(--ink-primary);
-  font-family: var(--font-plus-jakarta), system-ui, -apple-system, sans-serif;
+  font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
+  font-size: clamp(1rem, 0.96rem + 0.15vw, 1.0625rem);
+  line-height: 1.65;
 }
 
 h1,
@@ -36,19 +37,40 @@ h2,
 h3,
 h4,
 .font-heading {
-  font-family: var(--font-plus-jakarta), system-ui, sans-serif;
+  font-family: var(--font-manrope), system-ui, sans-serif;
+  letter-spacing: -0.02em;
 }
 
-@keyframes hero-kenburns {
+.heading-hero {
+  font-size: clamp(2.25rem, 1.5rem + 3vw, 4.35rem);
+  line-height: 1.08;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
+.heading-section {
+  font-size: clamp(1.75rem, 1.35rem + 1.5vw, 2.75rem);
+  line-height: 1.15;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+
+.heading-sub {
+  font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.625rem);
+  line-height: 1.28;
+  font-weight: 600;
+}
+
+@keyframes hero-zoom {
   0% {
     transform: scale(1);
   }
   100% {
-    transform: scale(1.05);
+    transform: scale(1.04);
   }
 }
 
-@keyframes hero-rise {
+@keyframes rise-fade {
   0% {
     opacity: 0;
     transform: translateY(14px);
@@ -59,102 +81,27 @@ h4,
   }
 }
 
-@keyframes infinity-draw {
-  0% {
-    stroke-dashoffset: 180;
-  }
-  100% {
-    stroke-dashoffset: 0;
-  }
-}
-
-@keyframes route-dash {
-  to {
-    stroke-dashoffset: -36;
-  }
-}
-
-@keyframes radar-pulse {
-  0%,
-  100% {
-    transform: scale(1);
-    opacity: 0.75;
-  }
-  50% {
-    transform: scale(1.45);
-    opacity: 0;
-  }
-}
-
-@keyframes shimmer-sweep {
-  0% {
-    transform: translateX(-100%);
-  }
-  100% {
-    transform: translateX(100%);
-  }
-}
-
-@keyframes loader-progress {
-  0% {
-    transform: scaleX(0.12);
-  }
-  70% {
-    transform: scaleX(0.88);
-  }
-  100% {
-    transform: scaleX(1);
-  }
-}
-
-@keyframes modal-in {
+@keyframes modal-reveal {
   0% {
     opacity: 0;
-    transform: translateY(10px) scale(0.985);
+    transform: translateY(8px);
   }
   100% {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translateY(0);
   }
 }
 
 .animate-hero-zoom {
-  animation: hero-kenburns 16s ease-out forwards;
+  animation: hero-zoom 14s cubic-bezier(0.25, 0.1, 0.25, 1) forwards;
 }
 
-.animate-hero-rise {
-  animation: hero-rise 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+.animate-rise-fade {
+  animation: rise-fade 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.animate-infinity-draw {
-  stroke-dasharray: 180;
-  animation: infinity-draw 0.9s cubic-bezier(0.4, 0, 0.2, 1) infinite alternate;
-}
-
-.animate-route-dash {
-  animation: route-dash 1.8s linear infinite;
-}
-
-.animate-radar-pulse {
-  animation: radar-pulse 2.4s ease-out infinite;
-}
-
-.animate-shimmer {
-  animation: shimmer-sweep 1.3s ease-in-out infinite;
-}
-
-.animate-loader-bar {
-  transform-origin: left center;
-  animation: loader-progress 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-
-.animate-modal-in {
-  animation: modal-in 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-
-/* Smooth details FAQ disclosure */
-details.faq-item > summary::-webkit-details-marker {
-  display: none;
+.animate-modal-reveal {
+  animation: modal-reveal 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -162,13 +109,8 @@ details.faq-item > summary::-webkit-details-marker {
     scroll-behavior: auto;
   }
   .animate-hero-zoom,
-  .animate-hero-rise,
-  .animate-infinity-draw,
-  .animate-route-dash,
-  .animate-radar-pulse,
-  .animate-shimmer,
-  .animate-loader-bar,
-  .animate-modal-in {
+  .animate-rise-fade,
+  .animate-modal-reveal {
     animation: none !important;
   }
 }

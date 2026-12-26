@@ -1,12 +1,20 @@
 import type { Metadata } from "next";
-import { Plus_Jakarta_Sans } from "next/font/google";
+import { Inter, Manrope } from "next/font/google";
 import { AnalyticsScripts } from "@/components/AnalyticsScripts";
 import { siteConfig } from "@/config/site.config";
 import "./globals.css";
 
-const plusJakarta = Plus_Jakarta_Sans({
-  variable: "--font-plus-jakarta",
+const manrope = Manrope({
+  variable: "--font-manrope",
   subsets: ["latin"],
+  weight: ["500", "600", "700"],
+  display: "swap",
+});
+
+const inter = Inter({
+  variable: "--font-inter",
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
   display: "swap",
 });
 
@@ -19,19 +27,19 @@ const gscToken =
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "Asha Infinity Global | Global Trading, Export & Import from Nagpur",
+    default: "Asha Infinity Global | Global Trading, Export & Import from India",
     template: "%s | Asha Infinity Global",
   },
   description:
-    "Registered Indian import-export house in Nagpur (GSTIN: 27CJFPJ8491N1ZE). Supplying coconuts, fresh fruits, vegetables, spices, rice, pulses, grains, FMCG, electronics & utility infrastructure globally.",
+    "Nagpur-based import and export house supplying agricultural produce, food products, FMCG, electrical equipment, and utility infrastructure hardware worldwide.",
   keywords: [
     "Asha Infinity Global",
-    "Indian exporter Nagpur",
-    "agricultural export India",
+    "Indian export company Nagpur",
+    "agricultural exporter India",
     "coconut exporter India",
     "basmati rice exporter",
     "spices and pulses export",
-    "electronics infrastructure supply India",
+    "electrical equipment supply India",
     "utility poles exporter India",
     "import export consultancy Nagpur",
     "FOB CIF export India",
@@ -47,23 +55,23 @@ export const metadata: Metadata = {
     locale: "en_IN",
     url: SITE_URL,
     siteName: siteConfig.business.name,
-    title: "Asha Infinity Global | Global Trading · Export & Import",
+    title: "Asha Infinity Global | Indian Products. Global Trade.",
     description:
-      "Agricultural export & import plus electronics & infrastructure supplies from Nagpur, India. Sea (FCL/LCL), air & road freight with export documentation.",
+      "Sourcing and export coordination for agricultural produce, consumer goods, electrical equipment, and utility infrastructure supplies from India.",
     images: [
       {
         url: "/images/og-cover.jpg",
         width: 1200,
         height: 630,
-        alt: "Asha Infinity Global containerized export operations",
+        alt: "Asha Infinity Global international trading and logistics",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Asha Infinity Global | Global Trading · Export & Import",
+    title: "Asha Infinity Global | Indian Products. Global Trade.",
     description:
-      "Registered Indian exporter from Nagpur supplying agri produce, FMCG, electrical equipment & utility infrastructure worldwide.",
+      "Nagpur-based export house supplying agricultural produce, FMCG, electrical equipment, and utility infrastructure supplies worldwide.",
     images: ["/images/og-cover.jpg"],
   },
   robots: {
@@ -94,9 +102,9 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${plusJakarta.variable} h-full antialiased`}
+      className={`${manrope.variable} ${inter.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-[#f5f7fa] text-[#081f35] selection:bg-amber-100 selection:text-[#081f35]">
+      <body className="min-h-full flex flex-col bg-white text-[#17232D] selection:bg-[#B8924A]/20 selection:text-[#081E32]">
         {children}
         <AnalyticsScripts />
       </body>
