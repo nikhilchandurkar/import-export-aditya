@@ -1,10 +1,19 @@
 "use client";
 
 import Script from "next/script";
+import { siteConfig } from "@/config/site.config";
 
 export function AnalyticsScripts() {
-  const gaId = process.env.NEXT_PUBLIC_GA_ID?.trim();
-  const clarityId = process.env.NEXT_PUBLIC_CLARITY_ID?.trim();
+  const gaId = (
+    siteConfig.features.gaMeasurementId ||
+    process.env.NEXT_PUBLIC_GA_ID ||
+    ""
+  ).trim();
+  const clarityId = (
+    siteConfig.features.clarityProjectId ||
+    process.env.NEXT_PUBLIC_CLARITY_ID ||
+    ""
+  ).trim();
 
   if (!gaId && !clarityId) return null;
 

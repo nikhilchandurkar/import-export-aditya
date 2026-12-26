@@ -1,4 +1,4 @@
-import { prisma } from "@/lib/prisma";
+import { siteConfig } from "@/config/site.config";
 import type {
   BusinessProfile,
   FaqItem,
@@ -7,101 +7,49 @@ import type {
   TradeOverviewPayload,
 } from "@/types/trade";
 
-export async function getBusinessProfile(): Promise<BusinessProfile> {
-  const row = await prisma.businessProfile.findFirst({
-    orderBy: { id: "asc" },
-  });
-  if (!row) {
-    throw new Error("Business profile missing in Postgres database.");
-  }
-  return {
-    id: row.id,
-    name: row.name,
-    tagline: row.tagline,
-    founder: row.founder,
-    gst_number: row.gstNumber,
-    gst_state: row.gstState,
-    phone_display: row.phoneDisplay,
-    phone_raw: row.phoneRaw,
-    phone_tel: row.phoneTel,
-    secondary_phone_display: row.secondaryPhoneDisplay,
-    email: row.email,
-    address_street: row.addressStreet,
-    address_city: row.addressCity,
-    address_state: row.addressState,
-    address_pin: row.addressPin,
-    address_full: row.addressFull,
-    domain: row.domain,
-    instagram_handle: row.instagramHandle,
-    instagram_url: row.instagramUrl,
-    linkedin_url: row.linkedinUrl,
-    indiamart_url: row.indiamartUrl,
-    map_embed_url: row.mapEmbedUrl,
-  };
+export function getSiteFeatures() {
+  return siteConfig.features;
 }
 
-export async function getProducts(
+export function getBusinessProfile(): BusinessProfile & {
+  direct_email: string;
+  google_maps_link: string;
+  founding_month: string;
+} {
+  return siteConfig.business;
+}
+
+export function getProducts(
   category?: string,
   includeInactive = false
-): Promise<Product[]> {
-  const rows = await prisma.product.findMany({
-    where: {
-      ...(includeInactive ? {} : { isActive: true }),
-      ...(category && category !== "All" ? { category } : {}),
-    },
-    orderBy: [{ sortOrder: "asc" }, { id: "asc" }],
-  });
-
-  return rows.map((row) => ({
-    id: row.id,
-    slug: row.slug,
-    name: row.name,
-    category: row.category,
-    short_description: row.shortDescription,
-    highlights: row.highlights,
-    image_webp: row.imageWebp,
-    wa_text: row.waText,
-    sort_order: row.sortOrder,
-    is_active: row.isActive,
-  }));
+): (Product & { specs: (typeof siteConfig.products)[number]["specs"] })[] {
+  return siteConfig.products
+    .filter((p) => (includeInactive ? true : p.is_active))
+    .filter((p) => (category ? p.category === category : true))
+    .sort((a, b) => a.sort_order - b.sort_order);
 }
 
-export async function getServices(includeInactive = false): Promise<ServiceItem[]> {
-  const rows = await prisma.serviceItem.findMany({
-    where: includeInactive ? {} : { isActive: true },
-    orderBy: [{ sortOrder: "asc" }, { id: "asc" }],
-  });
-
-  return rows.map((row) => ({
-    id: row.id,
-    slug: row.slug,
-    title: row.title,
-    badge: row.badge,
-    short_desc: row.shortDesc,
-    included: row.included,
-    wa_text: row.waText,
-    sort_order: row.sortOrder,
-    is_active: row.isActive,
-  }));
+export function getProductBySlug(slug: string) {
+  return (
+    siteConfig.products.find((p) => p.is_active && p.slug === slug) ?? null
+  );
 }
 
-export async function getFaqs(): Promise<FaqItem[]> {
-  const rows = await prisma.faqItem.findMany({
-    orderBy: [{ sortOrder: "asc" }, { id: "asc" }],
-  });
-  return rows.map((row) => ({
-    id: row.id,
-    question: row.question,
-    answer: row.answer,
-  }));
+export function getServices(includeInactive = false): ServiceItem[] {
+  return siteConfig.services
+    .filter((s) => (includeInactive ? true : s.is_active))
+    .sort((a, b) => a.sort_order - b.sort_order);
 }
 
-export async function getTradeOverview(): Promise<TradeOverviewPayload> {
-  const [business, products, services, faqs] = await Promise.all([
-    getBusinessProfile(),
-    getProducts(),
-    getServices(),
-    getFaqs(),
-  ]);
-  return { business, products, services, faqs };
+export function getFaqs(): FaqItem[] {
+  return siteConfig.faqs;
+}
+
+export function getTradeOverview(): TradeOverviewPayload {
+  return {
+    business: getBusinessProfile(),
+    products: getProducts(),
+    services: getServices(),
+    faqs: getFaqs(),
+  };
 }

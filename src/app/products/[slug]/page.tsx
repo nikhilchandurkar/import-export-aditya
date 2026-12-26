@@ -6,7 +6,6 @@ import {
   ArrowLeft,
   ArrowRight,
   CheckCircle2,
-  Download,
   FileText,
   MapPin,
   MessageCircle,
@@ -14,22 +13,22 @@ import {
   ShieldCheck,
   Ship,
 } from "lucide-react";
-import { getBusinessProfile, getProducts } from "@/lib/db";
-import { getProductTradeSpec } from "@/lib/productSpecs";
+import { getBusinessProfile, getProductBySlug, getProducts } from "@/lib/db";
 import { Navbar } from "@/components/Navbar";
-
-export const dynamic = "force-dynamic";
 
 interface ProductPageProps {
   params: Promise<{ slug: string }>;
+}
+
+export function generateStaticParams() {
+  return getProducts().map((p) => ({ slug: p.slug }));
 }
 
 export async function generateMetadata({
   params,
 }: ProductPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const products = await getProducts();
-  const product = products.find((p) => p.slug === slug);
+  const product = getProductBySlug(slug);
 
   if (!product) {
     return {
@@ -62,17 +61,15 @@ export async function generateMetadata({
 
 export default async function ProductDetailPage({ params }: ProductPageProps) {
   const { slug } = await params;
-  const [business, products] = await Promise.all([
-    getBusinessProfile(),
-    getProducts(),
-  ]);
+  const business = getBusinessProfile();
+  const products = getProducts();
+  const product = getProductBySlug(slug);
 
-  const product = products.find((p) => p.slug === slug);
   if (!product) {
     notFound();
   }
 
-  const specs = getProductTradeSpec(product.slug);
+  const specs = product.specs;
   const siblings = products.filter((p) => p.slug !== product.slug).slice(0, 4);
   const baseUrl = business.domain || "https://www.ashainfinityglobal.com";
 
@@ -185,7 +182,6 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
               <div className="grid grid-cols-1 lg:grid-cols-12">
-                {/* Standardized dark-slate gallery container */}
                 <div className="relative aspect-[16/11] bg-slate-900 ring-1 ring-inset ring-slate-950/20 lg:col-span-6 lg:aspect-auto lg:min-h-[460px]">
                   <Image
                     src={product.image_webp}
@@ -210,7 +206,6 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
                   </div>
                 </div>
 
-                {/* Spec Table & Buyer CTAs */}
                 <div className="flex flex-col justify-between p-6 sm:p-10 lg:col-span-6">
                   <div>
                     <p className="text-xs font-bold text-[#c83226]">
@@ -336,14 +331,6 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
                     >
                       <MessageCircle className="h-4 w-4" />
                       <span>WhatsApp Enquiry</span>
-                    </a>
-
-                    <a
-                      href="/api/company-profile"
-                      className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-3 text-xs font-bold text-[#0b2a4a] transition hover:bg-slate-50 active:scale-[0.98]"
-                    >
-                      <Download className="h-4 w-4 text-[#c83226]" />
-                      <span>Profile PDF</span>
                     </a>
                   </div>
                 </div>

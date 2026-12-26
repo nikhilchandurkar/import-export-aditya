@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import { AnalyticsScripts } from "@/components/AnalyticsScripts";
+import { siteConfig } from "@/config/site.config";
 import "./globals.css";
 
 const plusJakarta = Plus_Jakarta_Sans({
@@ -15,7 +16,11 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 });
 
-const SITE_URL = "https://www.ashainfinityglobal.com";
+const SITE_URL = siteConfig.business.domain || "https://www.ashainfinityglobal.com";
+const gscToken =
+  siteConfig.features.googleSiteVerification ||
+  process.env.NEXT_PUBLIC_GSC_VERIFICATION ||
+  "";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -37,9 +42,9 @@ export const metadata: Metadata = {
     "import export consultancy Nagpur",
     "FOB CIF export India",
   ],
-  authors: [{ name: "Aditya Godharu Jumde" }],
-  creator: "Asha Infinity Global",
-  publisher: "Asha Infinity Global",
+  authors: [{ name: siteConfig.business.founder }],
+  creator: siteConfig.business.name,
+  publisher: siteConfig.business.name,
   alternates: {
     canonical: "/",
   },
@@ -47,7 +52,7 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_IN",
     url: SITE_URL,
-    siteName: "Asha Infinity Global",
+    siteName: siteConfig.business.name,
     title: "Asha Infinity Global | Global Trading · Export & Import",
     description:
       "Agricultural export & import plus electronics & infrastructure supplies from Nagpur, India. Sea (FCL/LCL), air & road freight with export documentation.",
@@ -77,9 +82,7 @@ export const metadata: Metadata = {
       "max-snippet": -1,
     },
   },
-  verification: process.env.NEXT_PUBLIC_GSC_VERIFICATION
-    ? { google: process.env.NEXT_PUBLIC_GSC_VERIFICATION }
-    : undefined,
+  verification: gscToken ? { google: gscToken } : undefined,
   icons: {
     icon: [
       { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },

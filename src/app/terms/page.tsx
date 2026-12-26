@@ -4,8 +4,6 @@ import { ArrowLeft, FileText } from "lucide-react";
 import { getBusinessProfile } from "@/lib/db";
 import { Navbar } from "@/components/Navbar";
 
-export const dynamic = "force-dynamic";
-
 export const metadata: Metadata = {
   title: "Terms & Conditions",
   description:
@@ -15,8 +13,8 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function TermsPage() {
-  const business = await getBusinessProfile();
+export default function TermsPage() {
+  const business = getBusinessProfile();
 
   return (
     <>
@@ -84,6 +82,13 @@ export default async function TermsPage() {
                     className="font-semibold text-[#0b2a4a] underline"
                   >
                     {business.email}
+                  </a>{" "}
+                  or{" "}
+                  <a
+                    href={`mailto:${business.direct_email}`}
+                    className="font-semibold text-[#0b2a4a] underline"
+                  >
+                    {business.direct_email}
                   </a>
                   .
                 </p>

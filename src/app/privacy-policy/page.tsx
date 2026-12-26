@@ -4,19 +4,17 @@ import { ArrowLeft, ShieldCheck } from "lucide-react";
 import { getBusinessProfile } from "@/lib/db";
 import { Navbar } from "@/components/Navbar";
 
-export const dynamic = "force-dynamic";
-
 export const metadata: Metadata = {
   title: "Privacy Policy",
   description:
-    "How Asha Infinity Global collects, uses, and protects business enquiry and contact data.",
+    "How Asha Infinity Global handles business enquiry and contact requests.",
   alternates: {
     canonical: "/privacy-policy",
   },
 };
 
-export default async function PrivacyPolicyPage() {
-  const business = await getBusinessProfile();
+export default function PrivacyPolicyPage() {
+  const business = getBusinessProfile();
 
   return (
     <>
@@ -49,25 +47,25 @@ export default async function PrivacyPolicyPage() {
             <div className="mt-8 space-y-6 text-sm leading-relaxed text-slate-600">
               <section>
                 <h2 className="text-base font-bold text-[#0b2a4a]">
-                  1. Information We Collect
+                  1. Information Shared in Enquiries
                 </h2>
                 <p className="mt-2">
-                  When you submit a quotation request or contact our trade desk,
-                  we collect only the business information you voluntarily
-                  provide: full name, company name, business email address,
-                  phone or WhatsApp number, destination port, product
-                  interests, quantity, Incoterms, and shipment notes.
+                  When you prepare a quotation request or message our trade
+                  desk, only the business contact and product details you enter
+                  (name, company, email, phone, destination port, quantity, and
+                  notes) are formatted for communication via WhatsApp, email, or
+                  our designated enquiry handler.
                 </p>
               </section>
 
               <section>
                 <h2 className="text-base font-bold text-[#0b2a4a]">
-                  2. How We Use Business Enquiries
+                  2. How Enquiries Are Used
                 </h2>
                 <p className="mt-2">
                   Submitted enquiry details are used strictly to prepare
                   commercial quotations, coordinate export specifications, and
-                  communicate regarding import-export orders or freight
+                  respond regarding import-export orders or freight
                   coordination. We do not sell or rent contact details to third
                   parties.
                 </p>
@@ -75,20 +73,25 @@ export default async function PrivacyPolicyPage() {
 
               <section>
                 <h2 className="text-base font-bold text-[#0b2a4a]">
-                  3. Data Storage &amp; Contact Rights
+                  3. Contact &amp; Corrections
                 </h2>
                 <p className="mt-2">
-                  Enquiry records are stored securely on managed PostgreSQL
-                  infrastructure. To update or request deletion of an enquiry
-                  you previously submitted, email{" "}
+                  For any privacy request or enquiry follow-up, email{" "}
                   <a
                     href={`mailto:${business.email}`}
                     className="font-semibold text-[#0b2a4a] underline"
                   >
                     {business.email}
                   </a>{" "}
-                  or call {business.phone_display} /{" "}
-                  {business.secondary_phone_display || "+91 7666121956"}.
+                  or{" "}
+                  <a
+                    href={`mailto:${business.direct_email}`}
+                    className="font-semibold text-[#0b2a4a] underline"
+                  >
+                    {business.direct_email}
+                  </a>
+                  , or call {business.phone_display} /{" "}
+                  {business.secondary_phone_display}.
                 </p>
               </section>
             </div>

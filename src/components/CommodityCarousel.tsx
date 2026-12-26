@@ -21,6 +21,8 @@ interface CommodityCarouselProps {
   selectedBasket: string[];
   onToggleBasket: (productName: string) => void;
   onRequestQuote?: (productName: string) => void;
+  enableSearch?: boolean;
+  enableQuoteBasket?: boolean;
 }
 
 type DivisionGroup = "all" | "agri" | "infra";
@@ -35,6 +37,9 @@ export function CommodityCarousel({
   phoneRaw,
   selectedBasket,
   onToggleBasket,
+  onRequestQuote,
+  enableSearch = true,
+  enableQuoteBasket = true,
 }: CommodityCarouselProps) {
   const [loadedSlugs, setLoadedSlugs] = useState<Record<string, boolean>>({});
   const [group, setGroup] = useState<DivisionGroup>("all");
@@ -88,56 +93,61 @@ export function CommodityCarousel({
 
             <div className="inline-flex shrink-0 items-center gap-2 self-start rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-[#0b2a4a] shadow-xs lg:self-auto">
               <PackageCheck className="h-4 w-4 text-[#c83226]" />
-              <span>{products.length} Export Lines · Build Mixed RFQ</span>
+              <span>
+                {products.length} Export Lines
+                {enableQuoteBasket ? " · Build Mixed RFQ" : ""}
+              </span>
             </div>
           </div>
         </Reveal>
 
         {/* Unified Discovery Control Bar: 3 Balanced Division Tabs + Instant Search */}
-        <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div
-            className="flex flex-wrap gap-2"
-            role="group"
-            aria-label="Filter products by division"
-          >
-            {[
-              { id: "all" as const, label: `All (${products.length})` },
-              { id: "agri" as const, label: `Agri & Food (${agriCount})` },
-              {
-                id: "infra" as const,
-                label: `Electronics & Infra (${infraCount})`,
-              },
-            ].map((tab) => {
-              const active = group === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setGroup(tab.id)}
-                  className={`rounded-lg px-3.5 py-2 text-xs font-bold transition active:scale-[0.98] ${
-                    active
-                      ? "bg-[#0b2a4a] text-white shadow-xs"
-                      : "border border-slate-200 bg-white text-slate-700 hover:border-[#0b2a4a]/40 hover:text-[#0b2a4a]"
-                  }`}
-                >
-                  {tab.label}
-                </button>
-              );
-            })}
-          </div>
+        {enableSearch && (
+          <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div
+              className="flex flex-wrap gap-2"
+              role="group"
+              aria-label="Filter products by division"
+            >
+              {[
+                { id: "all" as const, label: `All (${products.length})` },
+                { id: "agri" as const, label: `Agri & Food (${agriCount})` },
+                {
+                  id: "infra" as const,
+                  label: `Electronics & Infra (${infraCount})`,
+                },
+              ].map((tab) => {
+                const active = group === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setGroup(tab.id)}
+                    className={`rounded-lg px-3.5 py-2 text-xs font-bold transition active:scale-[0.98] ${
+                      active
+                        ? "bg-[#0b2a4a] text-white shadow-xs"
+                        : "border border-slate-200 bg-white text-slate-700 hover:border-[#0b2a4a]/40 hover:text-[#0b2a4a]"
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
 
-          <div className="relative w-full sm:w-72">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-            <input
-              type="search"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search products, rice, poles..."
-              aria-label="Search export products"
-              className="w-full rounded-lg border border-slate-300 bg-white py-2 pl-9 pr-3 text-xs text-[#0b2a4a] placeholder:text-slate-400 focus:border-[#0b2a4a] focus:outline-none sm:text-sm"
-            />
+            <div className="relative w-full sm:w-72">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search products, rice, poles..."
+                aria-label="Search export products"
+                className="w-full rounded-lg border border-slate-300 bg-white py-2 pl-9 pr-3 text-xs text-[#0b2a4a] placeholder:text-slate-400 focus:border-[#0b2a4a] focus:outline-none sm:text-sm"
+              />
+            </div>
           </div>
-        </div>
+        )}
 
         {filteredProducts.length === 0 ? (
           <div className="mt-8 rounded-2xl border border-slate-200 bg-white p-8 text-center">
@@ -238,33 +248,45 @@ export function CommodityCarousel({
                       </div>
 
                       <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-4">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            trackEvent("quote_basket_toggle", {
-                              item: product.slug,
-                              added: !inBasket,
-                            });
-                            onToggleBasket(product.name);
-                          }}
-                          className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0b2a4a]/40 ${
-                            inBasket
-                              ? "bg-[#0b2a4a] text-white"
-                              : "border border-[#0b2a4a]/25 bg-slate-50 text-[#0b2a4a] hover:bg-[#0b2a4a] hover:text-white"
-                          }`}
-                        >
-                          {inBasket ? (
-                            <>
-                              <Check className="h-3.5 w-3.5 text-amber-300" />
-                              <span>In Quote Basket</span>
-                            </>
-                          ) : (
-                            <>
-                              <Plus className="h-3.5 w-3.5" />
-                              <span>Add to Quote</span>
-                            </>
-                          )}
-                        </button>
+                        {enableQuoteBasket ? (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              trackEvent("quote_basket_toggle", {
+                                item: product.slug,
+                                added: !inBasket,
+                              });
+                              onToggleBasket(product.name);
+                            }}
+                            className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0b2a4a]/40 ${
+                              inBasket
+                                ? "bg-[#0b2a4a] text-white"
+                                : "border border-[#0b2a4a]/25 bg-slate-50 text-[#0b2a4a] hover:bg-[#0b2a4a] hover:text-white"
+                            }`}
+                          >
+                            {inBasket ? (
+                              <>
+                                <Check className="h-3.5 w-3.5 text-amber-300" />
+                                <span>In Quote Basket</span>
+                              </>
+                            ) : (
+                              <>
+                                <Plus className="h-3.5 w-3.5" />
+                                <span>Add to Quote</span>
+                              </>
+                            )}
+                          </button>
+                        ) : (
+                          onRequestQuote && (
+                            <button
+                              type="button"
+                              onClick={() => onRequestQuote(product.name)}
+                              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-[#0b2a4a] px-3 py-2 text-xs font-semibold text-white transition hover:bg-[#133b66] active:scale-[0.98]"
+                            >
+                              <span>Request Quote</span>
+                            </button>
+                          )
+                        )}
 
                         <a
                           href={`https://wa.me/${phoneRaw}?text=${encodeURIComponent(

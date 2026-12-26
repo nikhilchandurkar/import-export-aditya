@@ -18,6 +18,7 @@ import {
   X,
 } from "lucide-react";
 import type { BusinessProfile, Product, ServiceItem } from "@/types/trade";
+import { siteConfig } from "@/config/site.config";
 import { trackEvent } from "@/lib/analytics";
 
 interface QuoteSectionProps {
@@ -97,7 +98,7 @@ export function QuoteSection({
     }
   };
 
-  const mapsLink = "https://maps.app.goo.gl/tjWfhd5MBQtFQFLd6";
+  const mapsLink = siteConfig.business.google_maps_link;
 
   const effectiveCommodity =
     basket.length > 0 ? basket.join(", ") : commodity;
@@ -105,45 +106,86 @@ export function QuoteSection({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg(null);
+    setTouched({ name: true, email: true, phone: true });
+
+    const cleanName = contactName.trim();
+    const cleanEmail = email.trim();
+
+    if (
+      !cleanName ||
+      !cleanEmail ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)
+    ) {
+      setErrorMsg("Please enter your full name and a valid business email.");
+      return;
+    }
+
+    if (websiteTrap.trim().length > 0) {
+      setReceipt({
+        referenceId: "AIG-FILTERED",
+        summary: {
+          companyName: companyName.trim() || "Direct Enquiry",
+          contactName: cleanName,
+          email: cleanEmail,
+          phone: phone.trim(),
+          destinationPort: destinationPort.trim() || "Not specified",
+          commodity: effectiveCommodity,
+          quantityMt: quantityMt.trim() || "Not specified",
+          incoterm,
+        },
+      });
+      return;
+    }
+
     setSubmitting(true);
+    const referenceId = `AIG-${Date.now().toString(36).toUpperCase()}`;
+    const summary = {
+      companyName: companyName.trim() || "Direct Enquiry",
+      contactName: cleanName,
+      email: cleanEmail,
+      phone: phone.trim(),
+      destinationPort: destinationPort.trim() || "Not specified",
+      commodity: effectiveCommodity,
+      quantityMt: quantityMt.trim() || "Not specified",
+      incoterm,
+    };
 
     try {
-      const res = await fetch("/api/inquiry", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          companyName,
-          contactName,
-          email,
-          phone,
-          destinationPort,
-          commodity: effectiveCommodity,
-          quantityMt,
-          incoterm,
-          notes,
-          website: websiteTrap,
-        }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        setErrorMsg(
-          data.error || "Please check your name, email, and product/service."
-        );
-      } else {
-        trackEvent("quote_form_submit", {
-          incoterm,
-          basket_count: basket.length || 1,
+      const endpoint = siteConfig.features.formEndpoint.trim();
+      if (endpoint) {
+        const res = await fetch(endpoint, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+          body: JSON.stringify({
+            referenceId,
+            ...summary,
+            notes: notes.trim(),
+          }),
         });
-        setReceipt(data as InquiryReceipt);
-        setCompanyName("");
-        setContactName("");
-        setEmail("");
-        setPhone("");
-        onDestinationPortChange("");
-        setQuantityMt("");
-        setNotes("");
-        onClearBasket();
+        if (!res.ok) {
+          setErrorMsg(
+            "Unable to submit to external endpoint right now. Please send on WhatsApp."
+          );
+          return;
+        }
       }
+
+      trackEvent("quote_form_submit", {
+        incoterm,
+        basket_count: basket.length || 1,
+      });
+      setReceipt({ referenceId, summary });
+      setCompanyName("");
+      setContactName("");
+      setEmail("");
+      setPhone("");
+      onDestinationPortChange("");
+      setQuantityMt("");
+      setNotes("");
+      onClearBasket();
     } catch {
       setErrorMsg(
         "Unable to send enquiry right now. Please message us on WhatsApp."
@@ -393,31 +435,44 @@ export function QuoteSection({
                 <div className="mt-6 space-y-4 rounded-xl border border-emerald-200 bg-emerald-50 p-5">
                   <div className="flex items-center gap-2 text-sm font-bold text-emerald-800">
                     <CheckCircle2 className="h-5 w-5" />
-                    <span>Enquiry Saved · Ref {receipt.referenceId}</span>
+                    <span>Enquiry Brief Ready · Ref {receipt.referenceId}</span>
                   </div>
                   <p className="text-sm text-emerald-900">
-                    Thank you, {receipt.summary.contactName}. Your request for{" "}
-                    <strong>{receipt.summary.commodity}</strong> has been logged.
-                    You can also send this reference on WhatsApp for priority handling.
+                    Your request for <strong>{receipt.summary.commodity}</strong>{" "}
+                    is formatted cleanly. Send it straight to our Nagpur trade
+                    desk on WhatsApp or Email below:
                   </p>
                   <div className="flex flex-wrap gap-3">
                     <a
                       href={`https://wa.me/${business.phone_raw}?text=${encodeURIComponent(
-                        `Hello ${business.name}, Ref ${receipt.referenceId}\nName: ${receipt.summary.contactName}\nCompany: ${receipt.summary.companyName}\nTopic: ${receipt.summary.commodity}\nVolume: ${receipt.summary.quantityMt}\nPort: ${receipt.summary.destinationPort}`
+                        `Hello ${business.name}, Ref ${receipt.referenceId}\nName: ${receipt.summary.contactName}\nCompany: ${receipt.summary.companyName}\nPhone: ${receipt.summary.phone || "N/A"}\nItems: ${receipt.summary.commodity}\nVolume: ${receipt.summary.quantityMt}\nIncoterm: ${receipt.summary.incoterm}\nPort: ${receipt.summary.destinationPort}`
                       )}`}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-2 rounded-lg bg-[#15803d] px-4 py-2 text-sm font-semibold text-white hover:bg-[#166534]"
                     >
                       <MessageCircle className="h-4 w-4" />
-                      <span>Send Reference on WhatsApp</span>
+                      <span>Send on WhatsApp</span>
+                    </a>
+                    <a
+                      href={`mailto:${business.email}?cc=${encodeURIComponent(
+                        siteConfig.business.direct_email
+                      )}&subject=${encodeURIComponent(
+                        `[${receipt.referenceId}] Export Enquiry - ${receipt.summary.commodity}`
+                      )}&body=${encodeURIComponent(
+                        `Hello ${business.name},\n\nReference: ${receipt.referenceId}\nName: ${receipt.summary.contactName}\nCompany: ${receipt.summary.companyName}\nEmail: ${receipt.summary.email}\nPhone: ${receipt.summary.phone || "N/A"}\nProducts/Services: ${receipt.summary.commodity}\nQuantity/Load: ${receipt.summary.quantityMt}\nIncoterm: ${receipt.summary.incoterm}\nDestination Port: ${receipt.summary.destinationPort}`
+                      )}`}
+                      className="inline-flex items-center gap-2 rounded-lg bg-[#0b2a4a] px-4 py-2 text-sm font-semibold text-white hover:bg-[#133b66]"
+                    >
+                      <Mail className="h-4 w-4" />
+                      <span>Send via Email</span>
                     </a>
                     <button
                       type="button"
                       onClick={() => setReceipt(null)}
                       className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
                     >
-                      Submit Another Enquiry
+                      New Enquiry
                     </button>
                   </div>
                 </div>

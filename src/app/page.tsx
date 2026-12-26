@@ -1,10 +1,9 @@
 import { getTradeOverview } from "@/lib/db";
+import { siteConfig } from "@/config/site.config";
 import { TradePortalClient } from "@/components/TradePortalClient";
 
-export const dynamic = "force-dynamic";
-
-export default async function HomePage() {
-  const data = await getTradeOverview();
+export default function HomePage() {
+  const data = getTradeOverview();
   const { business, products, services, faqs } = data;
   const baseUrl = business.domain || "https://www.ashainfinityglobal.com";
 
@@ -15,7 +14,7 @@ export default async function HomePage() {
     url: baseUrl,
     logo: `${baseUrl}/images/logo.webp`,
     description: business.tagline,
-    foundingDate: "2026-06",
+    foundingDate: siteConfig.business.founding_month,
     founder: {
       "@type": "Person",
       name: business.founder,
@@ -26,7 +25,7 @@ export default async function HomePage() {
     contactPoint: {
       "@type": "ContactPoint",
       telephone: business.secondary_phone_display || business.phone_tel,
-      email: "adityajumde1208@gmail.com",
+      email: siteConfig.business.direct_email,
       contactType: "sales",
       areaServed: "Worldwide",
       availableLanguage: ["English", "Hindi"],

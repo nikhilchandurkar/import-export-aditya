@@ -10,7 +10,6 @@ import {
   ChevronDown,
   Compass,
   Cpu,
-  Download,
   ExternalLink,
   FileCheck2,
   Handshake,
@@ -21,6 +20,7 @@ import {
   ShieldCheck,
   Truck,
 } from "lucide-react";
+import { siteConfig } from "@/config/site.config";
 import { trackEvent } from "@/lib/analytics";
 import type { TradeOverviewPayload } from "@/types/trade";
 import { Navbar } from "@/components/Navbar";
@@ -39,6 +39,7 @@ const SERVICE_ICONS = [Compass, FileCheck2, PackageOpen, Truck, CheckCircle2];
 
 export function TradePortalClient({ data }: TradePortalClientProps) {
   const { business, products, services, faqs } = data;
+  const { features } = siteConfig;
   const [selectedCommodity, setSelectedCommodity] = useState<string>(
     products[0]?.name || services[0]?.title || "Coconut"
   );
@@ -86,8 +87,11 @@ export function TradePortalClient({ data }: TradePortalClientProps) {
 
   return (
     <>
-      <InitialLoader />
-      <Navbar business={business} basketCount={selectedBasket.length} />
+      {features.enableInitialLoader && <InitialLoader />}
+      <Navbar
+        business={business}
+        basketCount={features.enableQuoteBasket ? selectedBasket.length : 0}
+      />
 
       <main className="flex-1">
         <HeroCarousel business={business} />
@@ -142,19 +146,24 @@ export function TradePortalClient({ data }: TradePortalClientProps) {
           selectedBasket={selectedBasket}
           onToggleBasket={toggleBasketItem}
           onRequestQuote={(name) => handleRequestQuote(name)}
+          enableSearch={features.enableProductSearch}
+          enableQuoteBasket={features.enableQuoteBasket}
         />
 
         {/* Interactive 6-Step Export Process & Container Presets */}
-        <Reveal>
-          <TradeOperationsStrip
-            onSelectCorridor={(commodityName, portName) =>
-              handleRequestQuote(commodityName, portName)
-            }
-          />
-        </Reveal>
+        {features.enableExportProcess && (
+          <Reveal>
+            <TradeOperationsStrip
+              onSelectCorridor={(commodityName, portName) =>
+                handleRequestQuote(commodityName, portName)
+              }
+            />
+          </Reveal>
+        )}
 
-        {/* Why Importers Work With Asha Infinity Global (Truthful Verified Capabilities) */}
-        <section className="border-t border-slate-200 bg-slate-50/70 py-14 sm:py-16">
+        {/* Why Importers Work With Asha Infinity Global */}
+        {features.enableWhyChooseUs && (
+          <section className="border-t border-slate-200 bg-slate-50/70 py-14 sm:py-16">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <Reveal>
               <div className="max-w-2xl">
@@ -211,7 +220,8 @@ export function TradePortalClient({ data }: TradePortalClientProps) {
               })}
             </div>
           </div>
-        </section>
+          </section>
+        )}
 
         {/* Core Trade & Logistics Services */}
         <section
@@ -273,14 +283,18 @@ export function TradePortalClient({ data }: TradePortalClientProps) {
                     <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-4">
                       <button
                         type="button"
-                        onClick={() => toggleBasketItem(service.title)}
+                        onClick={() =>
+                          features.enableQuoteBasket
+                            ? toggleBasketItem(service.title)
+                            : handleRequestQuote(service.title)
+                        }
                         className={`inline-flex flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition active:scale-[0.98] ${
-                          inBasket
+                          inBasket && features.enableQuoteBasket
                             ? "bg-[#0b2a4a] text-white"
                             : "border border-[#0b2a4a]/25 bg-slate-50 text-[#0b2a4a] hover:bg-[#0b2a4a] hover:text-white"
                         }`}
                       >
-                        {inBasket ? (
+                        {inBasket && features.enableQuoteBasket ? (
                           <>
                             <Check className="h-3.5 w-3.5 text-amber-300" />
                             <span>In Quote Basket</span>
@@ -288,7 +302,9 @@ export function TradePortalClient({ data }: TradePortalClientProps) {
                         ) : (
                           <>
                             <Plus className="h-3.5 w-3.5" />
-                            <span>Add to Quote</span>
+                            <span>
+                              {features.enableQuoteBasket ? "Add to Quote" : "Request Quote"}
+                            </span>
                           </>
                         )}
                       </button>
@@ -334,18 +350,9 @@ export function TradePortalClient({ data }: TradePortalClientProps) {
               </p>
 
               <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-5 text-sm shadow-xs">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="font-bold text-[#0b2a4a]">
-                    Registered Business Credentials
-                  </p>
-                  <a
-                    href="/api/company-profile"
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-bold text-[#0b2a4a] transition hover:border-[#0b2a4a] hover:bg-[#0b2a4a] hover:text-white active:scale-[0.98]"
-                  >
-                    <Download className="h-3.5 w-3.5" />
-                    <span>Company Profile (PDF)</span>
-                  </a>
-                </div>
+                <p className="font-bold text-[#0b2a4a]">
+                  Registered Business Credentials
+                </p>
                 <dl className="mt-3 grid grid-cols-1 gap-2.5 text-xs text-slate-600 sm:grid-cols-2">
                   <div>
                     <dt className="font-semibold text-[#0b2a4a]">Trade Name</dt>
@@ -480,20 +487,22 @@ export function TradePortalClient({ data }: TradePortalClientProps) {
           </section>
         )}
 
-        <QuoteSection
-          business={business}
-          products={products}
-          services={services}
-          commodity={selectedCommodity}
-          onCommodityChange={setSelectedCommodity}
-          destinationPort={selectedPort}
-          onDestinationPortChange={setSelectedPort}
-          basket={selectedBasket}
-          onRemoveBasketItem={(item) =>
-            setSelectedBasket((prev) => prev.filter((x) => x !== item))
-          }
-          onClearBasket={() => setSelectedBasket([])}
-        />
+        {features.enableInquiryForm && (
+          <QuoteSection
+            business={business}
+            products={products}
+            services={services}
+            commodity={selectedCommodity}
+            onCommodityChange={setSelectedCommodity}
+            destinationPort={selectedPort}
+            onDestinationPortChange={setSelectedPort}
+            basket={selectedBasket}
+            onRemoveBasketItem={(item) =>
+              setSelectedBasket((prev) => prev.filter((x) => x !== item))
+            }
+            onClearBasket={() => setSelectedBasket([])}
+          />
+        )}
       </main>
 
       <footer className="bg-[#0b2a4a] py-12 text-xs text-slate-300">
@@ -553,14 +562,6 @@ export function TradePortalClient({ data }: TradePortalClientProps) {
                 <li>
                   <a href="#about" className="hover:text-white">
                     About Us
-                  </a>
-                </li>
-                <li>
-                  <a
-                    href="/api/company-profile"
-                    className="font-semibold text-amber-300 hover:text-white"
-                  >
-                    Company Profile (PDF)
                   </a>
                 </li>
                 <li>
@@ -642,30 +643,32 @@ export function TradePortalClient({ data }: TradePortalClientProps) {
       </footer>
 
       {/* Minimal, sleek floating utility actions (Single WhatsApp circle + scroll-triggered top button — no chunky pill bubble) */}
-      <div className="fixed bottom-5 right-5 z-40 flex flex-col items-center gap-2.5">
-        {showScrollTop && (
+      {features.enableWhatsAppFab && (
+        <div className="fixed bottom-5 right-5 z-40 flex flex-col items-center gap-2.5">
+          {showScrollTop && (
+            <a
+              href="#"
+              aria-label="Back to top"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white/95 text-[#0b2a4a] shadow-md backdrop-blur-xs transition hover:-translate-y-0.5 hover:bg-slate-50 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0b2a4a]/40"
+            >
+              <ArrowUp className="h-4 w-4" />
+            </a>
+          )}
           <a
-            href="#"
-            aria-label="Back to top"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white/95 text-[#0b2a4a] shadow-md backdrop-blur-xs transition hover:-translate-y-0.5 hover:bg-slate-50 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0b2a4a]/40"
+            href={`https://wa.me/${business.phone_raw}?text=${encodeURIComponent(
+              "Hello Asha Infinity Global, I would like to discuss an import/export enquiry."
+            )}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => trackEvent("whatsapp_click", { source: "floating_fab" })}
+            title="Chat on WhatsApp"
+            aria-label="Chat on WhatsApp"
+            className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#15803d] text-white shadow-lg ring-4 ring-white/80 transition hover:scale-105 hover:bg-[#166534] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700"
           >
-            <ArrowUp className="h-4 w-4" />
+            <MessageCircle className="h-5 w-5" />
           </a>
-        )}
-        <a
-          href={`https://wa.me/${business.phone_raw}?text=${encodeURIComponent(
-            "Hello Asha Infinity Global, I would like to discuss an import/export enquiry."
-          )}`}
-          target="_blank"
-          rel="noopener noreferrer"
-          onClick={() => trackEvent("whatsapp_click", { source: "floating_fab" })}
-          title="Chat on WhatsApp"
-          aria-label="Chat on WhatsApp"
-          className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#15803d] text-white shadow-lg ring-4 ring-white/80 transition hover:scale-105 hover:bg-[#166534] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700"
-        >
-          <MessageCircle className="h-5 w-5" />
-        </a>
-      </div>
+        </div>
+      )}
     </>
   );
 }
