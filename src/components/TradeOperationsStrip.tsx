@@ -140,7 +140,7 @@ export function TradeOperationsStrip({
             </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-6">
+          <div className="relative border-l-2 border-[#E1E6EA] pl-4 space-y-3 lg:space-y-0 lg:border-l-0 lg:pl-0 lg:grid lg:grid-cols-6 lg:gap-3">
             {PROCESS_STAGES.map((stage, idx) => {
               const Icon = stage.icon;
               const active = idx === activeIdx;
@@ -150,12 +150,20 @@ export function TradeOperationsStrip({
                   type="button"
                   onClick={() => setActiveIdx(idx)}
                   aria-current={active ? "step" : undefined}
-                  className={`flex flex-col items-start rounded-md border p-4 text-left transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#081E32]/40 ${
+                  className={`relative flex w-full flex-col items-start rounded-md border p-4 text-left transition-all duration-200 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#081E32]/40 ${
                     active
                       ? "border-[#081E32] bg-[#081E32] text-white shadow-sm"
                       : "border-[#E1E6EA] bg-white text-[#17232D] hover:border-[#163B56]/40"
                   }`}
                 >
+                  <span
+                    aria-hidden="true"
+                    className={`absolute -left-[22px] top-5 h-2.5 w-2.5 rounded-full border-2 lg:hidden ${
+                      active
+                        ? "border-[#081E32] bg-[#B8924A]"
+                        : "border-[#E1E6EA] bg-white"
+                    }`}
+                  />
                   <div className="flex w-full items-center justify-between">
                     <span
                       className={`font-mono text-xs font-semibold ${
@@ -247,26 +255,34 @@ export function TradeOperationsStrip({
               </span>
             </div>
             <ChevronDown
-              className={`h-4 w-4 shrink-0 text-[#586675] transition-transform duration-200 ${
+              className={`h-4 w-4 shrink-0 text-[#586675] transition-transform duration-300 ${
                 showIndicativeRef ? "rotate-180 text-[#081E32]" : ""
               }`}
             />
           </button>
 
-          {showIndicativeRef && (
-            <div className="animate-modal-reveal grid grid-cols-1 gap-6 border-t border-[#E1E6EA] px-6 py-6 md:grid-cols-3">
-              {INDICATIVE_REFERENCES.map((ref) => (
-                <div key={ref.title}>
-                  <h4 className="font-heading text-sm font-semibold text-[#081E32]">
-                    {ref.title}
-                  </h4>
-                  <p className="mt-2 text-xs leading-relaxed text-[#586675]">
-                    {ref.body}
-                  </p>
-                </div>
-              ))}
+          <div
+            className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out ${
+              showIndicativeRef
+                ? "grid-rows-[1fr] opacity-100"
+                : "grid-rows-[0fr] opacity-0"
+            }`}
+          >
+            <div className="overflow-hidden">
+              <div className="grid grid-cols-1 gap-6 border-t border-[#E1E6EA] px-6 py-6 md:grid-cols-3">
+                {INDICATIVE_REFERENCES.map((ref) => (
+                  <div key={ref.title}>
+                    <h4 className="font-heading text-sm font-semibold text-[#081E32]">
+                      {ref.title}
+                    </h4>
+                    <p className="mt-2 text-xs leading-relaxed text-[#586675]">
+                      {ref.body}
+                    </p>
+                  </div>
+                ))}
+              </div>
             </div>
-          )}
+          </div>
         </div>
       </div>
     </section>

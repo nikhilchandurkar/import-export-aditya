@@ -58,8 +58,6 @@ export function HeroCarousel() {
     return () => window.clearInterval(timer);
   }, [paused]);
 
-  const currentSlide = HERO_SLIDES[activeIdx];
-
   return (
     <section className="relative overflow-hidden bg-[#081E32] text-white">
       {/* Full-width photographic stage with restrained Ken Burns zoom */}
@@ -98,7 +96,7 @@ export function HeroCarousel() {
       <div className="relative z-10 mx-auto flex min-h-[520px] max-w-[1360px] flex-col justify-between px-4 py-16 sm:min-h-[600px] sm:px-6 sm:py-24 lg:min-h-[660px] lg:px-8 lg:py-28">
         <div className="grid grid-cols-1 lg:grid-cols-12">
           <div className="lg:col-span-8 xl:col-span-7">
-            <div className="animate-rise-fade h-[2px] w-12 bg-[#B8924A]" />
+            <div className="animate-rule-draw h-[2px] w-12 bg-[#B8924A]" />
 
             <h1 className="heading-hero mt-6 text-white">
               <span
@@ -147,50 +145,79 @@ export function HeroCarousel() {
           </div>
         </div>
 
-        {/* Accessible Slide Indicator & Pause Control */}
-        <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-white/15 pt-5 text-xs text-slate-200">
-          <p className="font-medium tracking-wide text-slate-200">
-            <span className="text-[#B8924A]">0{activeIdx + 1}</span>
-            <span className="mx-2 text-white/35">/</span>
-            <span>{currentSlide.category}</span>
-          </p>
+        {/* Accessible Slide Indicator, Timing Hairline & Controls */}
+        <div className="mt-12">
+          <div className="relative h-[1.5px] w-full overflow-hidden bg-white/15">
+            {!paused && (
+              <div
+                key={`timer-${activeIdx}`}
+                className="animate-slide-progress h-full w-full bg-[#B8924A]"
+              />
+            )}
+          </div>
 
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              aria-label="Previous image slide"
-              onClick={() =>
-                selectSlide(
-                  (activeIdx - 1 + HERO_SLIDES.length) % HERO_SLIDES.length
-                )
-              }
-              className="inline-flex h-8 w-8 items-center justify-center rounded border border-white/25 bg-[#081E32]/50 text-white transition hover:border-white hover:bg-white hover:text-[#081E32]"
-            >
-              <ChevronLeft className="h-4 w-4" />
-            </button>
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-200">
+            <div className="flex flex-wrap items-center gap-3">
+              {HERO_SLIDES.map((slide, idx) => {
+                const active = idx === activeIdx;
+                return (
+                  <button
+                    key={slide.id}
+                    type="button"
+                    onClick={() => selectSlide(idx)}
+                    aria-pressed={active}
+                    className={`text-left transition-colors ${
+                      active
+                        ? "font-semibold text-white"
+                        : "text-slate-300/75 hover:text-white"
+                    }`}
+                  >
+                    <span className={active ? "text-[#B8924A]" : "text-slate-400"}>
+                      0{idx + 1}
+                    </span>{" "}
+                    <span className="hidden sm:inline">{slide.category}</span>
+                  </button>
+                );
+              })}
+            </div>
 
-            <button
-              type="button"
-              aria-label={paused ? "Play slideshow" : "Pause slideshow"}
-              aria-pressed={paused}
-              onClick={() => setPaused((p) => !p)}
-              className="inline-flex h-8 w-8 items-center justify-center rounded border border-white/25 bg-[#081E32]/50 text-white transition hover:border-white hover:bg-white hover:text-[#081E32]"
-            >
-              {paused ? (
-                <Play className="h-3.5 w-3.5" />
-              ) : (
-                <Pause className="h-3.5 w-3.5" />
-              )}
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                aria-label="Previous image slide"
+                onClick={() =>
+                  selectSlide(
+                    (activeIdx - 1 + HERO_SLIDES.length) % HERO_SLIDES.length
+                  )
+                }
+                className="inline-flex h-8 w-8 items-center justify-center rounded border border-white/25 bg-[#081E32]/50 text-white transition hover:border-white hover:bg-white hover:text-[#081E32] active:scale-95"
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </button>
 
-            <button
-              type="button"
-              aria-label="Next image slide"
-              onClick={() => selectSlide((activeIdx + 1) % HERO_SLIDES.length)}
-              className="inline-flex h-8 w-8 items-center justify-center rounded border border-white/25 bg-[#081E32]/50 text-white transition hover:border-white hover:bg-white hover:text-[#081E32]"
-            >
-              <ChevronRight className="h-4 w-4" />
-            </button>
+              <button
+                type="button"
+                aria-label={paused ? "Play slideshow" : "Pause slideshow"}
+                aria-pressed={paused}
+                onClick={() => setPaused((p) => !p)}
+                className="inline-flex h-8 w-8 items-center justify-center rounded border border-white/25 bg-[#081E32]/50 text-white transition hover:border-white hover:bg-white hover:text-[#081E32] active:scale-95"
+              >
+                {paused ? (
+                  <Play className="h-3.5 w-3.5" />
+                ) : (
+                  <Pause className="h-3.5 w-3.5" />
+                )}
+              </button>
+
+              <button
+                type="button"
+                aria-label="Next image slide"
+                onClick={() => selectSlide((activeIdx + 1) % HERO_SLIDES.length)}
+                className="inline-flex h-8 w-8 items-center justify-center rounded border border-white/25 bg-[#081E32]/50 text-white transition hover:border-white hover:bg-white hover:text-[#081E32] active:scale-95"
+              >
+                <ChevronRight className="h-4 w-4" />
+              </button>
+            </div>
           </div>
         </div>
       </div>

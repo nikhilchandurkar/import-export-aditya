@@ -354,7 +354,10 @@ export function Navbar({ business, basketCount = 0 }: NavbarProps) {
               className="inline-flex items-center gap-2 rounded bg-[#081E32] px-4 py-2.5 text-xs font-semibold tracking-wide text-white transition-colors duration-200 hover:bg-[#163B56] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#081E32]/40"
             >
               {effectiveBasketCount > 0 && (
-                <span className="inline-flex items-center gap-1 rounded bg-[#B8924A] px-1.5 py-0.5 text-[11px] font-bold text-[#081E32]">
+                <span
+                  key={`desk-basket-${effectiveBasketCount}`}
+                  className="animate-basket-pop inline-flex items-center gap-1 rounded bg-[#B8924A] px-1.5 py-0.5 text-[11px] font-bold text-[#081E32]"
+                >
                   <ShoppingBag className="h-3 w-3" />
                   {effectiveBasketCount}
                 </span>
@@ -367,10 +370,11 @@ export function Navbar({ business, basketCount = 0 }: NavbarProps) {
           <div className="flex items-center gap-1.5 sm:gap-2 lg:hidden">
             {effectiveBasketCount > 0 && (
               <Link
+                key={`mob-basket-${effectiveBasketCount}`}
                 href="/#contact"
                 prefetch={false}
                 aria-label={`Quote basket with ${effectiveBasketCount} items`}
-                className="inline-flex items-center gap-1 rounded border border-[#E1E6EA] bg-[#F7F8F8] px-2 py-2 text-xs font-semibold text-[#081E32]"
+                className="animate-basket-pop inline-flex items-center gap-1 rounded border border-[#E1E6EA] bg-[#F7F8F8] px-2 py-2 text-xs font-semibold text-[#081E32]"
               >
                 <ShoppingBag className="h-3.5 w-3.5 text-[#B8924A]" />
                 <span>{effectiveBasketCount}</span>

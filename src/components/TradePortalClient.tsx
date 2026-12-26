@@ -20,6 +20,7 @@ import { CommodityCarousel } from "@/components/CommodityCarousel";
 import { TradeOperationsStrip } from "@/components/TradeOperationsStrip";
 import { ServicesShowcase } from "@/components/ServicesShowcase";
 import { QuoteSection } from "@/components/QuoteSection";
+import { BrandVeil } from "@/components/BrandVeil";
 import { Reveal } from "@/components/Reveal";
 
 interface TradePortalClientProps {
@@ -36,7 +37,7 @@ export function TradePortalClient({ data }: TradePortalClientProps) {
   );
   const [selectedBasket, setSelectedBasket] = useState<string[]>([]);
   const [selectedPort, setSelectedPort] = useState<string>("");
-  const [showScrollTop, setShowScrollTop] = useState<boolean>(false);
+  const [scrollPct, setScrollPct] = useState<number>(0);
   const [openFaqIdx, setOpenFaqIdx] = useState<number>(0);
   const [profileModalOpen, setProfileModalOpen] = useState<boolean>(false);
 
@@ -66,7 +67,15 @@ export function TradePortalClient({ data }: TradePortalClientProps) {
       if (initialBasket.length > 0) setSelectedBasket(initialBasket);
     });
 
-    const onScroll = () => setShowScrollTop(window.scrollY > 520);
+    const onScroll = () => {
+      const docHeight =
+        document.documentElement.scrollHeight - window.innerHeight;
+      const pct =
+        docHeight <= 0
+          ? 0
+          : Math.min(100, Math.max(0, (window.scrollY / docHeight) * 100));
+      setScrollPct(pct);
+    };
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") setProfileModalOpen(false);
     };
@@ -110,6 +119,7 @@ export function TradePortalClient({ data }: TradePortalClientProps) {
 
   return (
     <>
+      <BrandVeil />
       <Navbar
         business={business}
         basketCount={features.enableQuoteBasket ? selectedBasket.length : 0}
@@ -153,7 +163,7 @@ export function TradePortalClient({ data }: TradePortalClientProps) {
                   </div>
                   <div className="flex flex-1 flex-col justify-between p-7 sm:p-9">
                     <div>
-                      <div className="h-[2px] w-10 bg-[#B8924A]" />
+                      <div className="h-[2px] w-10 bg-[#B8924A] transition-all duration-300 group-hover:w-16" />
                       <h3 className="heading-sub mt-4 text-[#081E32]">
                         Agriculture, Food &amp; FMCG
                       </h3>
@@ -192,7 +202,7 @@ export function TradePortalClient({ data }: TradePortalClientProps) {
                   </div>
                   <div className="flex flex-1 flex-col justify-between p-7 sm:p-9">
                     <div>
-                      <div className="h-[2px] w-10 bg-[#B8924A]" />
+                      <div className="h-[2px] w-10 bg-[#B8924A] transition-all duration-300 group-hover:w-16" />
                       <h3 className="heading-sub mt-4 text-[#081E32]">
                         Electrical &amp; Infrastructure Supplies
                       </h3>
@@ -360,6 +370,44 @@ export function TradePortalClient({ data }: TradePortalClientProps) {
             onRequestQuote={(name) => handleRequestQuote(name)}
           />
         </Reveal>
+
+        {/* 6b. High-Contrast Editorial Navy Callout Band */}
+        <section className="bg-[#081E32] py-16 text-white sm:py-20">
+          <div className="mx-auto flex max-w-[1360px] flex-col items-start justify-between gap-6 px-4 sm:px-6 lg:flex-row lg:items-center lg:px-8">
+            <div className="max-w-2xl">
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#B8924A]">
+                Direct Trade Coordination
+              </p>
+              <h2 className="heading-section mt-2 text-white">
+                Planning an Import or Export Requirement?
+              </h2>
+              <p className="mt-3 text-sm leading-relaxed text-slate-300 sm:text-base">
+                Share your product selection, desired packaging format, and
+                destination details directly with our Nagpur office for a clear
+                commercial quotation.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3.5">
+              <a
+                href="#contact"
+                className="inline-flex items-center gap-2 rounded bg-[#B8924A] px-6 py-3.5 text-sm font-semibold text-[#081E32] transition hover:bg-[#cca55c] active:scale-[0.98]"
+              >
+                <span>Request a Quotation</span>
+                <ArrowRight className="h-4 w-4" />
+              </a>
+              <a
+                href={waGeneralHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded border border-white/40 bg-white/10 px-5 py-3.5 text-sm font-semibold text-white transition hover:bg-[#15803d] hover:border-[#15803d] active:scale-[0.98]"
+              >
+                <MessageCircle className="h-4 w-4" />
+                <span>WhatsApp Desk</span>
+              </a>
+            </div>
+          </div>
+        </section>
 
         {/* 7. Relevant Buyer Questions */}
         {faqs.length > 0 && (
@@ -705,17 +753,43 @@ export function TradePortalClient({ data }: TradePortalClientProps) {
         </div>
       )}
 
-      {/* Single Unobtrusive Floating Action Group */}
+      {/* Single Unobtrusive Floating Action Group with Scroll Progress Ring */}
       {features.enableWhatsAppFab && (
-        <div className="fixed bottom-5 right-5 z-30 flex flex-col items-center gap-2">
-          {showScrollTop && (
-            <a
-              href="#"
+        <div className="fixed bottom-5 right-5 z-30 flex flex-col items-center gap-2.5">
+          {scrollPct > 12 && (
+            <button
+              type="button"
+              onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
               aria-label="Back to top"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#E1E6EA] bg-white text-[#081E32] shadow-md transition hover:bg-[#F7F8F8]"
+              className="relative inline-flex h-10 w-10 items-center justify-center rounded-full bg-white text-[#081E32] shadow-md transition hover:-translate-y-0.5 hover:bg-[#F7F8F8] active:scale-95"
             >
-              <ArrowUp className="h-4 w-4" />
-            </a>
+              <svg
+                viewBox="0 0 36 36"
+                className="pointer-events-none absolute inset-0 h-10 w-10 -rotate-90"
+                aria-hidden="true"
+              >
+                <circle
+                  cx="18"
+                  cy="18"
+                  r="16"
+                  fill="none"
+                  stroke="#E1E6EA"
+                  strokeWidth="2"
+                />
+                <circle
+                  cx="18"
+                  cy="18"
+                  r="16"
+                  fill="none"
+                  stroke="#B8924A"
+                  strokeWidth="2"
+                  strokeDasharray={100.53}
+                  strokeDashoffset={100.53 - (100.53 * scrollPct) / 100}
+                  strokeLinecap="round"
+                />
+              </svg>
+              <ArrowUp className="relative h-4 w-4" />
+            </button>
           )}
           <a
             href={waGeneralHref}
@@ -725,7 +799,7 @@ export function TradePortalClient({ data }: TradePortalClientProps) {
               trackEvent("whatsapp_click", { source: "floating_button" })
             }
             aria-label="Contact Asha Infinity Global on WhatsApp"
-            className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#15803d] text-white shadow-lg transition hover:bg-[#166534] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/50"
+            className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#15803d] text-white shadow-lg transition hover:scale-105 hover:bg-[#166534] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#15803d]/50"
           >
             <MessageCircle className="h-5 w-5" />
           </a>

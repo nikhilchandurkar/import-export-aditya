@@ -92,6 +92,45 @@ h4,
   }
 }
 
+@keyframes rule-draw {
+  0% {
+    transform: scaleX(0);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes slide-progress {
+  0% {
+    transform: scaleX(0);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes basket-pop {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.16);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes infinity-stroke {
+  0% {
+    stroke-dashoffset: 180;
+  }
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+
 .animate-hero-zoom {
   animation: hero-zoom 14s cubic-bezier(0.25, 0.1, 0.25, 1) forwards;
 }
@@ -104,13 +143,36 @@ h4,
   animation: modal-reveal 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
+.animate-rule-draw {
+  transform-origin: left center;
+  animation: rule-draw 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-slide-progress {
+  transform-origin: left center;
+  animation: slide-progress 6.5s linear forwards;
+}
+
+.animate-basket-pop {
+  animation: basket-pop 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.animate-infinity-stroke {
+  stroke-dasharray: 180;
+  animation: infinity-stroke 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
   .animate-hero-zoom,
   .animate-rise-fade,
-  .animate-modal-reveal {
+  .animate-modal-reveal,
+  .animate-rule-draw,
+  .animate-slide-progress,
+  .animate-basket-pop,
+  .animate-infinity-stroke {
     animation: none !important;
   }
 }

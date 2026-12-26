@@ -224,7 +224,10 @@ export function CommodityCarousel({
             </button>
           </div>
         ) : (
-          <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <div
+            key={division}
+            className="animate-rise-fade mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3"
+          >
             {displayedProducts.map((product, idx) => {
               const isLoaded = Boolean(loadedSlugs[product.slug]);
               const inBasket = selectedBasket.includes(product.name);
@@ -300,7 +303,7 @@ export function CommodityCarousel({
                           <button
                             type="button"
                             onClick={() => handleBasketAction(product)}
-                            className={`inline-flex items-center gap-1.5 rounded px-3.5 py-2 text-xs font-semibold transition-colors duration-200 ${
+                            className={`inline-flex items-center gap-1.5 rounded px-3.5 py-2 text-xs font-semibold transition-all duration-200 active:scale-[0.97] ${
                               justAdded
                                 ? "bg-[#15803d] text-white"
                                 : inBasket
