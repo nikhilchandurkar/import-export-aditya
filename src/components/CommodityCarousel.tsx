@@ -242,6 +242,7 @@ export function CommodityCarousel({
                       )}
                       <Link
                         href={`/products/${product.slug}`}
+                        prefetch={false}
                         className="block h-full w-full"
                       >
                         <Image
@@ -281,6 +282,7 @@ export function CommodityCarousel({
                           </span>
                           <Link
                             href={`/products/${product.slug}`}
+                            prefetch={false}
                             className="inline-flex items-center gap-1 text-xs font-bold text-[#17466B] transition hover:text-[#c83226]"
                           >
                             <span>View specifications</span>
@@ -288,7 +290,7 @@ export function CommodityCarousel({
                           </Link>
                         </div>
 
-                        <Link href={`/products/${product.slug}`}>
+                        <Link href={`/products/${product.slug}`} prefetch={false}>
                           <h3 className="mt-1.5 text-lg font-extrabold tracking-tight text-[#081F35] transition group-hover:text-[#17466B]">
                             {product.name}
                           </h3>
@@ -503,6 +505,7 @@ export function CommodityCarousel({
                 )}
                 <Link
                   href={`/products/${quickViewProduct.slug}`}
+                  prefetch={false}
                   className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-5 py-3 text-xs font-bold text-[#081F35] transition hover:bg-slate-50"
                 >
                   <span>Full Commodity Page</span>

@@ -35,6 +35,14 @@ const HERO_SCENES = [
 
 export function HeroCarousel({ business }: HeroCarouselProps) {
   const [activeIdx, setActiveIdx] = useState(0);
+  const [loadedIndices, setLoadedIndices] = useState<number[]>([0]);
+
+  const activateSlide = (nextIdx: number) => {
+    setLoadedIndices((prev) =>
+      prev.includes(nextIdx) ? prev : [...prev, nextIdx]
+    );
+    setActiveIdx(nextIdx);
+  };
 
   useEffect(() => {
     const prefersReduced = window.matchMedia(
@@ -43,7 +51,13 @@ export function HeroCarousel({ business }: HeroCarouselProps) {
     if (prefersReduced) return;
 
     const timer = window.setInterval(() => {
-      setActiveIdx((prev) => (prev + 1) % HERO_SCENES.length);
+      setActiveIdx((prev) => {
+        const next = (prev + 1) % HERO_SCENES.length;
+        setLoadedIndices((curr) =>
+          curr.includes(next) ? curr : [...curr, next]
+        );
+        return next;
+      });
     }, 6000);
 
     return () => window.clearInterval(timer);
@@ -58,6 +72,7 @@ export function HeroCarousel({ business }: HeroCarouselProps) {
       {/* Cinematic crossfading background imagery with subtle slow zoom */}
       <div className="absolute inset-0">
         {HERO_SCENES.map((scene, idx) => {
+          if (!loadedIndices.includes(idx)) return null;
           const isCurrent = idx === activeIdx;
           return (
             <div
@@ -72,7 +87,6 @@ export function HeroCarousel({ business }: HeroCarouselProps) {
                 alt={scene.alt}
                 fill
                 priority={idx === 0}
-                loading={idx === 0 ? "eager" : "lazy"}
                 sizes="100vw"
                 className={`object-cover ${
                   isCurrent ? "animate-hero-zoom" : "scale-100"
@@ -192,7 +206,7 @@ export function HeroCarousel({ business }: HeroCarouselProps) {
                   <button
                     key={scene.id}
                     type="button"
-                    onClick={() => setActiveIdx(idx)}
+                    onClick={() => activateSlide(idx)}
                     aria-pressed={active}
                     className={`inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
                       active

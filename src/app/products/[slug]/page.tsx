@@ -153,12 +153,13 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
         <div className="border-b border-slate-200 bg-white py-4">
           <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 text-xs sm:px-6 lg:px-8">
             <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-slate-500">
-              <Link href="/" className="font-semibold hover:text-[#0b2a4a]">
+              <Link href="/" prefetch={false} className="font-semibold hover:text-[#0b2a4a]">
                 Home
               </Link>
               <span>/</span>
               <Link
                 href="/#products"
+                prefetch={false}
                 className="font-semibold hover:text-[#0b2a4a]"
               >
                 Products
@@ -169,6 +170,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
 
             <Link
               href="/#products"
+              prefetch={false}
               className="inline-flex items-center gap-1.5 font-semibold text-[#0b2a4a] hover:text-[#c83226]"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
@@ -317,6 +319,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
                   <div className="mt-8 flex flex-wrap items-center gap-3 border-t border-slate-100 pt-6">
                     <Link
                       href={`/?product=${encodeURIComponent(product.name)}#contact`}
+                      prefetch={false}
                       className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#081F35] px-5 py-3 text-sm font-bold text-white shadow-xs transition hover:bg-[#17466B] active:scale-[0.98]"
                     >
                       <span>Request Quote</span>
@@ -372,6 +375,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
                 </h2>
                 <Link
                   href="/#products"
+                  prefetch={false}
                   className="text-xs font-bold text-[#c83226] hover:underline"
                 >
                   View Full Catalog →
@@ -383,6 +387,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
                   <Link
                     key={item.slug}
                     href={`/products/${item.slug}`}
+                    prefetch={false}
                     className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-slate-50/70 transition hover:-translate-y-0.5 hover:border-[#0b2a4a]/40 hover:bg-white hover:shadow-md"
                   >
                     <div className="relative aspect-[16/10] w-full overflow-hidden bg-slate-900">

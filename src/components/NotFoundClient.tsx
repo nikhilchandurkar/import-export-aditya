@@ -140,7 +140,7 @@ export function NotFoundClient() {
       {/* Header */}
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8">
-          <Link href="/" className="group flex items-center gap-3">
+          <Link href="/" prefetch={false} className="group flex items-center gap-3">
             <Image
               src="/images/logo.webp"
               alt="Asha Infinity Global logo"
@@ -161,6 +161,7 @@ export function NotFoundClient() {
           <div className="flex items-center gap-3">
             <Link
               href="/"
+              prefetch={false}
               className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-[#0b2a4a] transition hover:bg-slate-50 sm:text-sm"
             >
               <ArrowLeft className="h-4 w-4" />
@@ -299,6 +300,7 @@ export function NotFoundClient() {
                         <Link
                           key={item.id}
                           href={item.href}
+                          prefetch={false}
                           className="group flex items-start gap-3 rounded-xl border border-slate-200 bg-slate-50/70 p-3.5 transition hover:-translate-y-0.5 hover:border-[#0b2a4a] hover:bg-white hover:shadow-xs"
                         >
                           <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#0b2a4a]/10 text-[#0b2a4a] transition group-hover:bg-[#0b2a4a] group-hover:text-white">
@@ -331,6 +333,7 @@ export function NotFoundClient() {
               <div className="mt-7 flex flex-wrap items-center gap-3 border-t border-slate-100 pt-5">
                 <Link
                   href="/"
+                  prefetch={false}
                   className="inline-flex items-center gap-2 rounded-xl bg-[#0b2a4a] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#133b66]"
                 >
                   <ArrowLeft className="h-4 w-4" />
@@ -348,6 +351,7 @@ export function NotFoundClient() {
                 {pingSent && (
                   <Link
                     href="/#contact"
+                    prefetch={false}
                     className="inline-flex items-center gap-1.5 rounded-xl border border-[#c83226]/30 bg-red-50 px-4 py-2.5 text-xs font-bold text-[#c83226] hover:bg-red-100"
                   >
                     <span>Open Direct Quote Form</span>

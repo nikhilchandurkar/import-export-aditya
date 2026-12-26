@@ -163,7 +163,7 @@ export function Navbar({ business, basketCount = 0 }: NavbarProps) {
         }`}
       >
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
-          <Link href="/" className="group flex items-center gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#081F35]/40 rounded-lg">
+          <Link href="/" prefetch={false} className="group flex items-center gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#081F35]/40 rounded-lg">
             <Image
               src="/images/logo.webp"
               alt={`${business.name} logo`}
@@ -231,6 +231,7 @@ export function Navbar({ business, basketCount = 0 }: NavbarProps) {
                                   <li key={p.slug}>
                                     <Link
                                       href={`/products/${p.slug}`}
+                                      prefetch={false}
                                       onClick={() => setProductsMenuOpen(false)}
                                       className="block rounded-md px-2 py-1 text-xs font-medium text-slate-700 transition hover:bg-slate-100 hover:text-[#081F35]"
                                     >
@@ -251,6 +252,7 @@ export function Navbar({ business, basketCount = 0 }: NavbarProps) {
                                     <li key={p.slug}>
                                       <Link
                                         href={`/products/${p.slug}`}
+                                        prefetch={false}
                                         onClick={() =>
                                           setProductsMenuOpen(false)
                                         }
@@ -265,6 +267,7 @@ export function Navbar({ business, basketCount = 0 }: NavbarProps) {
 
                               <Link
                                 href="/#products"
+                                prefetch={false}
                                 onClick={() => setProductsMenuOpen(false)}
                                 className="mt-3 block rounded-lg bg-[#f5f7fa] px-3 py-2 text-center text-xs font-bold text-[#081F35] transition hover:bg-[#081F35] hover:text-white"
                               >
@@ -283,6 +286,7 @@ export function Navbar({ business, basketCount = 0 }: NavbarProps) {
                 <Link
                   key={link.id}
                   href={link.href}
+                  prefetch={false}
                   aria-current={isActive ? "location" : undefined}
                   className={`relative py-1.5 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#081F35]/30 rounded ${
                     isActive
@@ -303,6 +307,7 @@ export function Navbar({ business, basketCount = 0 }: NavbarProps) {
             {basketCount > 0 && (
               <Link
                 href="/#contact"
+                prefetch={false}
                 className="inline-flex items-center gap-1.5 rounded-lg border border-[#C6A15B]/60 bg-amber-50 px-2.5 py-2 text-xs font-bold text-[#081F35] transition hover:bg-amber-100"
               >
                 <ShoppingBag className="h-3.5 w-3.5 text-[#c83226]" />
@@ -311,6 +316,7 @@ export function Navbar({ business, basketCount = 0 }: NavbarProps) {
             )}
             <Link
               href="/#contact"
+              prefetch={false}
               className="inline-flex items-center rounded-lg bg-[#081F35] px-3.5 py-2 text-xs font-bold text-white shadow-2xs transition hover:bg-[#17466B] active:scale-[0.98]"
             >
               Request Quote
@@ -356,6 +362,7 @@ export function Navbar({ business, basketCount = 0 }: NavbarProps) {
                       <div className="flex items-center justify-between">
                         <Link
                           href={link.href}
+                          prefetch={false}
                           onClick={() => setMobileOpen(false)}
                           className={`flex-1 px-3 py-2 text-sm font-semibold ${
                             activeId === link.id
@@ -385,6 +392,7 @@ export function Navbar({ business, basketCount = 0 }: NavbarProps) {
                             <Link
                               key={p.slug}
                               href={`/products/${p.slug}`}
+                              prefetch={false}
                               onClick={() => setMobileOpen(false)}
                               className="truncate rounded py-1 text-xs font-medium text-slate-700 hover:text-[#081F35]"
                             >
@@ -401,6 +409,7 @@ export function Navbar({ business, basketCount = 0 }: NavbarProps) {
                   <Link
                     key={link.id}
                     href={link.href}
+                    prefetch={false}
                     onClick={() => setMobileOpen(false)}
                     className={`rounded-lg px-3 py-2 text-sm font-semibold ${
                       activeId === link.id
@@ -416,6 +425,7 @@ export function Navbar({ business, basketCount = 0 }: NavbarProps) {
               {basketCount > 0 && (
                 <Link
                   href="/#contact"
+                  prefetch={false}
                   onClick={() => setMobileOpen(false)}
                   className="inline-flex items-center justify-center gap-2 rounded-lg border border-[#C6A15B] bg-amber-50 px-4 py-2 text-xs font-bold text-[#081F35]"
                 >
@@ -427,6 +437,7 @@ export function Navbar({ business, basketCount = 0 }: NavbarProps) {
               <div className="mt-1 grid grid-cols-2 gap-2">
                 <Link
                   href="/#contact"
+                  prefetch={false}
                   onClick={() => setMobileOpen(false)}
                   className="inline-flex items-center justify-center rounded-lg bg-[#081F35] px-4 py-2.5 text-xs font-bold text-white"
                 >

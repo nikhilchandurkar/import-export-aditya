@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 interface LottieAnimationProps {
   src: string;
@@ -16,10 +16,34 @@ export function LottieAnimation({
   ariaLabel,
 }: LottieAnimationProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
+  const [inView, setInView] = useState(false);
 
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
+
+    if (typeof IntersectionObserver === "undefined") {
+      const id = window.requestAnimationFrame(() => setInView(true));
+      return () => window.cancelAnimationFrame(id);
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((e) => e.isIntersecting)) {
+          setInView(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "150px" }
+    );
+
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container || !inView) return;
 
     let cancelled = false;
     let instance: { destroy: () => void } | null = null;
@@ -53,7 +77,7 @@ export function LottieAnimation({
         instance.destroy();
       }
     };
-  }, [src, loop]);
+  }, [src, loop, inView]);
 
   return (
     <div

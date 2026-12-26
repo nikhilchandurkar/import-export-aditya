@@ -612,6 +612,7 @@ export function TradePortalClient({ data }: TradePortalClientProps) {
                   <li key={p.slug}>
                     <Link
                       href={`/products/${p.slug}`}
+                      prefetch={false}
                       className="transition hover:text-white"
                     >
                       {p.name}
@@ -642,13 +643,14 @@ export function TradePortalClient({ data }: TradePortalClientProps) {
                 <li>
                   <Link
                     href="/privacy-policy"
+                    prefetch={false}
                     className="transition hover:text-white"
                   >
                     Privacy Policy
                   </Link>
                 </li>
                 <li>
-                  <Link href="/terms" className="transition hover:text-white">
+                  <Link href="/terms" prefetch={false} className="transition hover:text-white">
                     Terms &amp; Conditions
                   </Link>
                 </li>

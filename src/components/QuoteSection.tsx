@@ -732,6 +732,7 @@ export function QuoteSection({
                       By submitting, you agree to our{" "}
                       <Link
                         href="/privacy-policy"
+                        prefetch={false}
                         className="font-semibold text-[#0b2a4a] underline"
                       >
                         Privacy Policy
