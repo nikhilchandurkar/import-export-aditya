@@ -395,9 +395,28 @@ export function TradePortalClient({ data }: TradePortalClientProps) {
                       </a>
                     </dd>
                   </div>
+                  <div>
+                    <dt className="font-semibold text-[#0b2a4a]">Verified Domain</dt>
+                    <dd className="mt-0.5 font-mono text-[11px] font-semibold text-[#0b2a4a]">
+                      ashainfinityglobal.com · DNSSEC Signed
+                    </dd>
+                  </div>
+                  <div>
+                    <dt className="font-semibold text-[#0b2a4a]">Direct Email</dt>
+                    <dd className="mt-0.5">
+                      <a
+                        href="mailto:adityajumde1208@gmail.com"
+                        className="font-medium text-slate-700 hover:text-[#c83226] hover:underline"
+                      >
+                        adityajumde1208@gmail.com
+                      </a>
+                    </dd>
+                  </div>
                   <div className="sm:col-span-2">
                     <dt className="font-semibold text-[#0b2a4a]">Registered Address</dt>
-                    <dd className="mt-0.5">{business.address_full}</dd>
+                    <dd className="mt-0.5">
+                      {business.address_full} (Naka No. 2, Kamptee Road corridor)
+                    </dd>
                   </div>
                 </dl>
               </div>

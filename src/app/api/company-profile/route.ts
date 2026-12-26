@@ -56,9 +56,9 @@ export async function GET() {
     const details = [
       `Proprietor / Contact: ${business.founder}`,
       `Phones: ${business.phone_display}  /  ${business.secondary_phone_display || "+91 7666121956"}`,
-      `Email: ${business.email}   |   Instagram: @${business.instagram_handle}`,
-      `Website: ${business.domain}`,
-      `Address: ${business.address_full}`,
+      `Emails: ${business.email}  /  adityajumde1208@gmail.com`,
+      `Domain: ${business.domain} (Registered June 2026 · DNSSEC Signed)  |  @${business.instagram_handle}`,
+      `Address: ${business.address_full} (Naka No. 2, Kamptee Road)`,
     ];
     let dy = y + 7;
     for (const line of details) {

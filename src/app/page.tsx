@@ -15,6 +15,7 @@ export default async function HomePage() {
     url: baseUrl,
     logo: `${baseUrl}/images/logo.webp`,
     description: business.tagline,
+    foundingDate: "2026-06",
     founder: {
       "@type": "Person",
       name: business.founder,
@@ -22,6 +23,14 @@ export default async function HomePage() {
     taxID: business.gst_number,
     email: business.email,
     telephone: business.phone_tel,
+    contactPoint: {
+      "@type": "ContactPoint",
+      telephone: business.secondary_phone_display || business.phone_tel,
+      email: "adityajumde1208@gmail.com",
+      contactType: "sales",
+      areaServed: "Worldwide",
+      availableLanguage: ["English", "Hindi"],
+    },
     address: {
       "@type": "PostalAddress",
       streetAddress: business.address_street,

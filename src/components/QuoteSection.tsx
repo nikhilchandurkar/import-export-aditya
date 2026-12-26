@@ -241,12 +241,18 @@ export function QuoteSection({
               <div className="flex items-start gap-3 border-t border-slate-100 pt-3">
                 <Mail className="mt-0.5 h-4 w-4 shrink-0 text-[#c83226]" />
                 <div>
-                  <p className="text-xs font-bold text-[#0b2a4a]">Email</p>
+                  <p className="text-xs font-bold text-[#0b2a4a]">Email Desk</p>
                   <a
                     href={`mailto:${business.email}`}
                     className="mt-0.5 block text-xs font-medium text-slate-700 hover:text-[#0b2a4a] sm:text-sm"
                   >
                     {business.email}
+                  </a>
+                  <a
+                    href="mailto:adityajumde1208@gmail.com"
+                    className="mt-0.5 block text-xs font-medium text-slate-600 hover:text-[#0b2a4a]"
+                  >
+                    adityajumde1208@gmail.com
                   </a>
                 </div>
               </div>
