@@ -295,42 +295,42 @@ export function TradeOperationsStrip({
             <div className="lg:col-span-7">
               <div className="rounded-xl border border-white/10 bg-[#0b2a4a]/90 p-3 sm:p-4">
                 <svg
-                  viewBox="0 0 640 220"
+                  viewBox="0 0 660 236"
                   role="img"
                   aria-label="Animated logistics flow from Nagpur sourcing hub to Indian seaport and air gateways for international export"
                   className="h-auto w-full"
                 >
                   {/* Subtle lat/lon grid */}
                   <g stroke="rgba(255,255,255,0.06)" strokeWidth="1">
-                    <line x1="0" y1="55" x2="640" y2="55" />
-                    <line x1="0" y1="110" x2="640" y2="110" />
-                    <line x1="0" y1="165" x2="640" y2="165" />
-                    <line x1="160" y1="0" x2="160" y2="220" />
-                    <line x1="320" y1="0" x2="320" y2="220" />
-                    <line x1="480" y1="0" x2="480" y2="220" />
+                    <line x1="0" y1="59" x2="660" y2="59" />
+                    <line x1="0" y1="118" x2="660" y2="118" />
+                    <line x1="0" y1="177" x2="660" y2="177" />
+                    <line x1="165" y1="0" x2="165" y2="236" />
+                    <line x1="330" y1="0" x2="330" y2="236" />
+                    <line x1="495" y1="0" x2="495" y2="236" />
                   </g>
 
-                  {/* Base curves */}
+                  {/* Base curves ending cleanly at pill left edge (x=476) */}
                   <path
-                    d="M 140 120 Q 250 75 340 135"
+                    d="M 110 124 Q 200 72 290 132"
                     fill="none"
                     stroke="rgba(255,255,255,0.18)"
                     strokeWidth="2"
                   />
                   <path
-                    d="M 340 135 Q 460 70 595 65"
-                    fill="none"
-                    stroke="rgba(198,161,91,0.22)"
-                    strokeWidth="2"
-                  />
-                  <path
-                    d="M 140 120 Q 370 30 590 42"
+                    d="M 110 124 Q 260 36 476 46"
                     fill="none"
                     stroke="rgba(56,189,248,0.22)"
                     strokeWidth="1.5"
                   />
                   <path
-                    d="M 340 135 Q 470 165 595 155"
+                    d="M 290 132 Q 385 112 476 118"
+                    fill="none"
+                    stroke="rgba(198,161,91,0.22)"
+                    strokeWidth="2"
+                  />
+                  <path
+                    d="M 290 132 Q 385 182 476 190"
                     fill="none"
                     stroke="rgba(52,211,153,0.22)"
                     strokeWidth="2"
@@ -338,7 +338,7 @@ export function TradeOperationsStrip({
 
                   {/* Animated freight lines */}
                   <path
-                    d="M 140 120 Q 250 75 340 135"
+                    d="M 110 124 Q 200 72 290 132"
                     fill="none"
                     stroke="#f87171"
                     strokeWidth="2.5"
@@ -346,15 +346,7 @@ export function TradeOperationsStrip({
                     className="animate-route-dash"
                   />
                   <path
-                    d="M 340 135 Q 460 70 595 65"
-                    fill="none"
-                    stroke="#C6A15B"
-                    strokeWidth="2.5"
-                    strokeDasharray="7 7"
-                    className="animate-route-dash"
-                  />
-                  <path
-                    d="M 140 120 Q 370 30 590 42"
+                    d="M 110 124 Q 260 36 476 46"
                     fill="none"
                     stroke="#38bdf8"
                     strokeWidth="2"
@@ -362,7 +354,15 @@ export function TradeOperationsStrip({
                     className="animate-route-dash"
                   />
                   <path
-                    d="M 340 135 Q 470 165 595 155"
+                    d="M 290 132 Q 385 112 476 118"
+                    fill="none"
+                    stroke="#C6A15B"
+                    strokeWidth="2.5"
+                    strokeDasharray="7 7"
+                    className="animate-route-dash"
+                  />
+                  <path
+                    d="M 290 132 Q 385 182 476 190"
                     fill="none"
                     stroke="#34d399"
                     strokeWidth="2.2"
@@ -371,7 +371,7 @@ export function TradeOperationsStrip({
                   />
 
                   {/* Nagpur Node */}
-                  <g transform="translate(140, 120)">
+                  <g transform="translate(110, 124)">
                     <circle
                       r="14"
                       fill="#c83226"
@@ -384,14 +384,14 @@ export function TradeOperationsStrip({
                       y="26"
                       textAnchor="middle"
                       fill="#ffffff"
-                      fontSize="11"
+                      fontSize="11.5"
                       fontWeight="700"
                     >
                       Nagpur Hub
                     </text>
                     <text
                       x="0"
-                      y="40"
+                      y="41"
                       textAnchor="middle"
                       fill="#cbd5e1"
                       fontSize="9.5"
@@ -401,65 +401,92 @@ export function TradeOperationsStrip({
                   </g>
 
                   {/* Indian Sea Gateway Node */}
-                  <g transform="translate(340, 135)">
+                  <g transform="translate(290, 132)">
                     <circle r="6.5" fill="#C6A15B" stroke="#ffffff" strokeWidth="2" />
                     <text
                       x="0"
-                      y="25"
+                      y="26"
                       textAnchor="middle"
                       fill="#fde68a"
-                      fontSize="10.5"
+                      fontSize="11"
                       fontWeight="700"
                     >
                       Indian Port Gateways
                     </text>
                     <text
                       x="0"
-                      y="38"
+                      y="40"
                       textAnchor="middle"
                       fill="#cbd5e1"
-                      fontSize="9"
+                      fontSize="9.5"
                     >
                       Customs · FCL / Reefer
                     </text>
                   </g>
 
-                  {/* Destination Indicators (General International Corridors Only) */}
-                  <g transform="translate(565, 42)">
-                    <circle cx="25" cy="0" r="4.5" fill="#38bdf8" />
+                  {/* Clean Pill Endpoints (Zero Overlap With Curves) */}
+                  <g transform="translate(476, 30)">
+                    <rect
+                      x="0"
+                      y="0"
+                      width="164"
+                      height="32"
+                      rx="8"
+                      fill="#081F35"
+                      stroke="rgba(56,189,248,0.45)"
+                      strokeWidth="1"
+                    />
+                    <circle cx="15" cy="16" r="4" fill="#38bdf8" />
                     <text
-                      x="14"
-                      y="-10"
-                      textAnchor="end"
-                      fill="#bae6fd"
-                      fontSize="10"
+                      x="27"
+                      y="20"
+                      fill="#e0f2fe"
+                      fontSize="10.5"
                       fontWeight="700"
                     >
                       Air Freight Lanes
                     </text>
                   </g>
 
-                  <g transform="translate(565, 70)">
-                    <circle cx="30" cy="-5" r="5" fill="#C6A15B" />
+                  <g transform="translate(476, 102)">
+                    <rect
+                      x="0"
+                      y="0"
+                      width="164"
+                      height="32"
+                      rx="8"
+                      fill="#081F35"
+                      stroke="rgba(198,161,91,0.5)"
+                      strokeWidth="1"
+                    />
+                    <circle cx="15" cy="16" r="4" fill="#C6A15B" />
                     <text
-                      x="16"
-                      y="-1"
-                      textAnchor="end"
+                      x="27"
+                      y="20"
                       fill="#fef3c7"
-                      fontSize="10"
+                      fontSize="10.5"
                       fontWeight="700"
                     >
                       Sea Export Corridors
                     </text>
                   </g>
 
-                  <g transform="translate(565, 155)">
-                    <circle cx="30" cy="0" r="5" fill="#34d399" />
+                  <g transform="translate(476, 174)">
+                    <rect
+                      x="0"
+                      y="0"
+                      width="164"
+                      height="32"
+                      rx="8"
+                      fill="#081F35"
+                      stroke="rgba(52,211,153,0.45)"
+                      strokeWidth="1"
+                    />
+                    <circle cx="15" cy="16" r="4" fill="#34d399" />
                     <text
-                      x="16"
-                      y="4"
-                      textAnchor="end"
-                      fill="#a7f3d0"
+                      x="27"
+                      y="20"
+                      fill="#d1fae5"
                       fontSize="10"
                       fontWeight="700"
                     >

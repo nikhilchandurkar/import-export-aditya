@@ -243,7 +243,7 @@ export function CommodityCarousel({
                       <Link
                         href={`/products/${product.slug}`}
                         prefetch={false}
-                        className="block h-full w-full"
+                        className="relative block h-full w-full"
                       >
                         <Image
                           src={product.image_webp}
