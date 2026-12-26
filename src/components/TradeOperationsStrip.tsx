@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { LottieAnimation } from "@/components/LottieAnimation";
 import {
   ArrowRight,
   BadgeDollarSign,
@@ -392,13 +393,24 @@ export function TradeOperationsStrip({
             </div>
 
             <div className="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-4">
-              <p className="text-xs font-bold text-[#0b2a4a]">
-                Looking for a reliable sourcing partner in India?
-              </p>
-              <p className="mt-1 text-xs leading-relaxed text-slate-600">
-                Share your product quantity and destination port to receive a
-                formal quotation from Nagpur.
-              </p>
+              <div className="flex items-center gap-3.5">
+                <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-white p-1 shadow-2xs">
+                  <LottieAnimation
+                    src="/animations/shipment.json"
+                    className="h-18 w-18"
+                    ariaLabel="Export shipment dispatch animation"
+                  />
+                </div>
+                <div>
+                  <p className="text-xs font-bold text-[#0b2a4a]">
+                    Looking for a reliable sourcing partner in India?
+                  </p>
+                  <p className="mt-1 text-xs leading-relaxed text-slate-600">
+                    Share your product quantity and destination port to receive a
+                    formal quotation from Nagpur.
+                  </p>
+                </div>
+              </div>
               <button
                 type="button"
                 onClick={() => onSelectCorridor(division.defaultCommodity, "")}

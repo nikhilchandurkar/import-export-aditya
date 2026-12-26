@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { LottieAnimation } from "@/components/LottieAnimation";
 import {
   ArrowLeft,
   ArrowRight,
@@ -203,38 +204,20 @@ export function NotFoundClient() {
                   our commodities, shipping corridors, or quote desk.
                 </p>
 
-                {/* Animated sea lane & container vessel */}
-                <div className="mt-6 rounded-2xl border border-white/10 bg-[#08203a] p-4">
+                {/* Animated Lottie shipment dispatch visual */}
+                <div className="mt-6 rounded-2xl border border-white/15 bg-[#08203a] p-4">
                   <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-wider text-slate-400">
                     <span>IN-NAGPUR</span>
                     <span className="text-amber-300">REROUTING...</span>
                     <span>GLOBAL PORTS</span>
                   </div>
 
-                  <div className="mt-2 h-14 w-full overflow-hidden">
-                    <svg
-                      viewBox="0 0 260 48"
-                      className="h-full w-full"
-                      fill="none"
-                      xmlns="http://www.w3.org/2000/svg"
-                    >
-                      <line
-                        x1="8"
-                        y1="36"
-                        x2="252"
-                        y2="36"
-                        stroke="#334155"
-                        strokeWidth="2"
-                        strokeDasharray="6 4"
-                        className="animate-route-dash"
-                      />
-                      <g className="animate-ship-rock">
-                        <path d="M88 28H168L158 38H96L88 28Z" fill="#c83226" />
-                        <rect x="98" y="20" width="18" height="8" rx="1" fill="#f59e0b" />
-                        <rect x="118" y="20" width="18" height="8" rx="1" fill="#38bdf8" />
-                        <rect x="138" y="16" width="16" height="12" rx="1" fill="#f8fafc" />
-                      </g>
-                    </svg>
+                  <div className="mt-3 flex items-center justify-center rounded-xl bg-white/95 p-2 shadow-inner">
+                    <LottieAnimation
+                      src="/animations/shipment.json"
+                      className="h-36 w-36 sm:h-40 sm:w-40"
+                      ariaLabel="Animated cargo shipment route"
+                    />
                   </div>
                 </div>
               </div>
