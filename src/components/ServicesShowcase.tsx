@@ -152,15 +152,27 @@ export function ServicesShowcase({
             key={activeService.slug}
             className="animate-rise-fade overflow-hidden rounded-lg border border-[#E1E6EA] bg-[#F7F8F8] lg:col-span-7"
           >
-            <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#081E32]/10">
+            <div className="relative aspect-[16/9] w-full overflow-hidden bg-[#081E32]">
               <Image
                 src={media.src}
                 alt={media.alt}
                 fill
                 loading="lazy"
                 sizes="(max-width: 1024px) 100vw, 58vw"
-                className="object-cover"
+                className="object-cover transition-opacity duration-500"
               />
+              {/* Consistent corporate scrim and subtle edge vignette to unify varied service lighting */}
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#081E32]/85 via-[#081E32]/20 to-[#081E32]/15 ring-1 ring-inset ring-black/10" />
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-center justify-between gap-4 px-6 py-4 text-white">
+                <div>
+                  <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#B8924A]">
+                    {activeService.badge}
+                  </span>
+                  <p className="font-heading text-sm font-semibold text-white sm:text-base">
+                    {activeService.title}
+                  </p>
+                </div>
+              </div>
             </div>
 
             <div className="bg-white p-6 sm:p-8">

@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { getBusinessProfile, getProductBySlug, getProducts } from "@/lib/db";
 import { Navbar } from "@/components/Navbar";
+import { ProductAddQuoteButton } from "@/components/ProductAddQuoteButton";
 
 interface ProductPageProps {
   params: Promise<{ slug: string }>;
@@ -278,6 +279,11 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
                 </div>
 
                 <div className="mt-8 flex flex-wrap items-center gap-3 border-t border-[#E1E6EA] pt-6">
+                  <ProductAddQuoteButton
+                    productName={product.name}
+                    productSlug={product.slug}
+                  />
+
                   <Link
                     href={`/?product=${encodeURIComponent(product.name)}#contact`}
                     prefetch={false}
@@ -291,10 +297,10 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
                     href={waHref}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex flex-1 items-center justify-center gap-2 rounded bg-[#15803d] px-5 py-3.5 text-xs font-semibold text-white transition hover:bg-[#166534]"
+                    className="inline-flex items-center justify-center gap-2 rounded bg-[#15803d] px-5 py-3.5 text-xs font-semibold text-white transition hover:bg-[#166534]"
                   >
                     <MessageCircle className="h-4 w-4" />
-                    <span>WhatsApp Enquiry</span>
+                    <span>WhatsApp</span>
                   </a>
                 </div>
               </div>

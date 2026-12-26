@@ -43,8 +43,11 @@ export function Navbar({ business, basketCount = 0 }: NavbarProps) {
   const [productsMenuOpen, setProductsMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState<string>("home");
+  const [storageBasketCount, setStorageBasketCount] = useState<number>(0);
   const dropdownRef = useRef<HTMLDivElement | null>(null);
   const closeTimeoutRef = useRef<number | null>(null);
+
+  const effectiveBasketCount = basketCount > 0 ? basketCount : storageBasketCount;
 
   const allProducts = siteConfig.products;
   const agriProducts = allProducts.filter((p) => !isElectricalOrInfra(p.category));
@@ -98,6 +101,33 @@ export function Navbar({ business, basketCount = 0 }: NavbarProps) {
       document.removeEventListener("mousedown", onClickOutside);
     };
   }, [isHome]);
+
+  useEffect(() => {
+    const syncBasketFromStorage = () => {
+      try {
+        const raw = window.sessionStorage.getItem("aig_quote_basket");
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            setStorageBasketCount(parsed.length);
+            return;
+          }
+        }
+        setStorageBasketCount(0);
+      } catch {
+        // sessionStorage unavailable
+      }
+    };
+
+    const rafBasketId = window.requestAnimationFrame(syncBasketFromStorage);
+    window.addEventListener("aig-basket-change", syncBasketFromStorage);
+    window.addEventListener("storage", syncBasketFromStorage);
+    return () => {
+      window.cancelAnimationFrame(rafBasketId);
+      window.removeEventListener("aig-basket-change", syncBasketFromStorage);
+      window.removeEventListener("storage", syncBasketFromStorage);
+    };
+  }, []);
 
   useEffect(() => {
     if (mobileOpen) {
@@ -159,10 +189,10 @@ export function Navbar({ business, basketCount = 0 }: NavbarProps) {
               className="h-10 w-10 rounded-full border border-[#E1E6EA] object-cover transition-transform duration-300 group-hover:scale-105"
             />
             <div className="leading-tight">
-              <span className="font-heading block text-[15px] font-bold tracking-tight text-[#081E32] sm:text-base">
+              <span className="font-heading block text-sm font-bold tracking-tight text-[#081E32] sm:text-base">
                 <span className="text-[#c83226]">ASHA</span> INFINITY GLOBAL
               </span>
-              <span className="block text-[10px] font-medium uppercase tracking-[0.14em] text-[#586675]">
+              <span className="block text-[9px] font-medium uppercase tracking-[0.12em] text-[#586675] sm:text-[10px]">
                 Global Trading · India
               </span>
             </div>
@@ -309,37 +339,44 @@ export function Navbar({ business, basketCount = 0 }: NavbarProps) {
               prefetch={false}
               className="inline-flex items-center gap-2 rounded bg-[#081E32] px-4 py-2.5 text-xs font-semibold tracking-wide text-white transition-colors duration-200 hover:bg-[#163B56] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#081E32]/40"
             >
-              {basketCount > 0 && (
+              {effectiveBasketCount > 0 && (
                 <span className="inline-flex items-center gap-1 rounded bg-[#B8924A] px-1.5 py-0.5 text-[11px] font-bold text-[#081E32]">
                   <ShoppingBag className="h-3 w-3" />
-                  {basketCount}
+                  {effectiveBasketCount}
                 </span>
               )}
               <span>Request a Quote</span>
             </Link>
           </div>
 
-          {/* Mobile Menu Trigger + Basket shortcut */}
-          <div className="flex items-center gap-2 lg:hidden">
-            {basketCount > 0 && (
+          {/* Mobile Compact Quote CTA + Basket + Menu Trigger */}
+          <div className="flex items-center gap-1.5 sm:gap-2 lg:hidden">
+            {effectiveBasketCount > 0 && (
               <Link
                 href="/#contact"
                 prefetch={false}
-                aria-label={`Quote basket with ${basketCount} items`}
-                className="inline-flex items-center gap-1 rounded border border-[#E1E6EA] bg-[#F7F8F8] px-2.5 py-1.5 text-xs font-semibold text-[#081E32]"
+                aria-label={`Quote basket with ${effectiveBasketCount} items`}
+                className="inline-flex items-center gap-1 rounded border border-[#E1E6EA] bg-[#F7F8F8] px-2 py-2 text-xs font-semibold text-[#081E32]"
               >
                 <ShoppingBag className="h-3.5 w-3.5 text-[#B8924A]" />
-                <span>{basketCount}</span>
+                <span>{effectiveBasketCount}</span>
               </Link>
             )}
+            <Link
+              href="/#contact"
+              prefetch={false}
+              className="inline-flex items-center rounded bg-[#081E32] px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-[#163B56]"
+            >
+              Quote
+            </Link>
             <button
               type="button"
               aria-label="Open navigation menu"
               aria-expanded={mobileOpen}
               onClick={() => setMobileOpen(true)}
-              className="inline-flex h-10 w-10 items-center justify-center rounded border border-[#E1E6EA] text-[#081E32] transition-colors hover:bg-[#F7F8F8]"
+              className="inline-flex h-9 w-9 items-center justify-center rounded border border-[#E1E6EA] text-[#081E32] transition-colors hover:bg-[#F7F8F8]"
             >
-              <Menu className="h-5 w-5" />
+              <Menu className="h-4 w-4" />
             </button>
           </div>
         </div>

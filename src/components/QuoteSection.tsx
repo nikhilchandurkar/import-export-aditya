@@ -200,12 +200,12 @@ export function QuoteSection({
   return (
     <section
       id="contact"
-      className="border-t border-[#E1E6EA] bg-[#F7F8F8] py-20 lg:py-28"
+      className="border-t border-[#E1E6EA] bg-white py-20 lg:py-28"
     >
       <div className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
           {/* Contact Information & Map Column */}
-          <div className="lg:col-span-5">
+          <div className="lg:col-span-5 lg:sticky lg:top-24 lg:self-start">
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#B8924A]">
               Contact Desk
             </p>
@@ -217,7 +217,7 @@ export function QuoteSection({
               availability, packaging formats, and freight options.
             </p>
 
-            <div className="mt-8 space-y-4 rounded-lg border border-[#E1E6EA] bg-white p-6 text-sm">
+            <div className="mt-8 space-y-4 rounded-lg border border-[#E1E6EA] bg-[#F7F8F8] p-6 text-sm">
               <div className="flex items-start justify-between gap-3 border-b border-[#E1E6EA] pb-4">
                 <div className="flex items-center gap-3">
                   <span className="inline-flex h-10 w-10 items-center justify-center rounded bg-[#081E32] text-[#B8924A]">
@@ -378,7 +378,7 @@ export function QuoteSection({
 
           {/* Enquiry Form Column */}
           <div className="lg:col-span-7">
-            <div className="rounded-lg border border-[#E1E6EA] bg-white p-6 sm:p-10">
+            <div className="rounded-lg border border-[#E1E6EA] bg-[#F7F8F8] p-6 sm:p-10">
               <h3 className="font-heading text-xl font-semibold text-[#081E32]">
                 Enquiry Details
               </h3>

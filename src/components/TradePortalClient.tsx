@@ -363,7 +363,7 @@ export function TradePortalClient({ data }: TradePortalClientProps) {
 
         {/* 7. Relevant Buyer Questions */}
         {faqs.length > 0 && (
-          <section className="border-t border-[#E1E6EA] bg-white py-20 lg:py-24">
+          <section className="border-t border-[#E1E6EA] bg-[#F7F8F8] py-20 lg:py-24">
             <Reveal>
               <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
                 <div className="text-center">
