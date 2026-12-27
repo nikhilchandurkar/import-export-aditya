@@ -79,16 +79,9 @@ export default function PrivacyPolicyPage() {
                   For any privacy request or enquiry follow-up, email{" "}
                   <a
                     href={`mailto:${business.email}`}
-                    className="font-semibold text-[#0b2a4a] underline"
+                    className="font-semibold text-[#081E32] underline"
                   >
                     {business.email}
-                  </a>{" "}
-                  or{" "}
-                  <a
-                    href={`mailto:${business.direct_email}`}
-                    className="font-semibold text-[#0b2a4a] underline"
-                  >
-                    {business.direct_email}
                   </a>
                   , or call {business.phone_display} /{" "}
                   {business.secondary_phone_display}.
@@ -98,7 +91,7 @@ export default function PrivacyPolicyPage() {
           </div>
         </div>
       </main>
-      <footer className="border-t border-slate-800 bg-[#0b2a4a] py-6 text-center text-xs text-slate-300">
+      <footer className="border-t border-white/10 bg-[#081E32] py-6 text-center text-xs text-slate-300">
         {business.name} · {business.address_city}, {business.address_state}, India
       </footer>
     </>

@@ -305,12 +305,6 @@ export function QuoteSection({
                   >
                     {business.email}
                   </a>
-                  <a
-                    href={`mailto:${siteConfig.business.direct_email}`}
-                    className="mt-0.5 block text-xs text-[#586675] hover:text-[#17232D] hover:underline"
-                  >
-                    {siteConfig.business.direct_email}
-                  </a>
                 </div>
               </div>
 
@@ -477,9 +471,7 @@ export function QuoteSection({
                     </a>
 
                     <a
-                      href={`mailto:${business.email}?cc=${encodeURIComponent(
-                        siteConfig.business.direct_email
-                      )}&subject=${encodeURIComponent(
+                      href={`mailto:${business.email}?subject=${encodeURIComponent(
                         `[${receipt.referenceId}] Trade Enquiry - ${receipt.summary.commodity}`
                       )}&body=${encodeURIComponent(
                         `Hello ${business.name},\n\nReference: ${receipt.referenceId}\nName: ${receipt.summary.contactName}\nCompany: ${receipt.summary.companyName}\nEmail: ${receipt.summary.email}\nPhone: ${receipt.summary.phone || "N/A"}\nItems: ${receipt.summary.commodity}\nQuantity: ${receipt.summary.quantityMt}\nIncoterm: ${receipt.summary.incoterm}\nDestination: ${receipt.summary.destinationPort}\nNotes: ${receipt.summary.notes || "N/A"}`

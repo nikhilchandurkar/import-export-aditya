@@ -92,9 +92,7 @@ export const onRequestPost = async (context: {
   const isSecurePort = port === 465 || env.SMTP_SECURE === "true";
   const fromEmail = (env.SMTP_FROM_EMAIL || user).trim();
   const fromName = (env.SMTP_FROM_NAME || "Asha Infinity Global").trim();
-  const toList = (
-    env.INQUIRY_TO_EMAIL || "info@ashainfinityglobal.com,adityajumde1208@gmail.com"
-  )
+  const toList = (env.INQUIRY_TO_EMAIL || "info@ashainfinityglobal.com")
     .split(",")
     .map((addr) => addr.trim())
     .filter(Boolean);

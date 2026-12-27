@@ -1,5 +1,4 @@
 import { getTradeOverview } from "@/lib/db";
-import { siteConfig } from "@/config/site.config";
 import { TradePortalClient } from "@/components/TradePortalClient";
 
 export default function HomePage() {
@@ -24,7 +23,7 @@ export default function HomePage() {
     contactPoint: {
       "@type": "ContactPoint",
       telephone: business.secondary_phone_display || business.phone_tel,
-      email: siteConfig.business.direct_email,
+      email: business.email,
       contactType: "sales",
       availableLanguage: ["English", "Hindi"],
     },

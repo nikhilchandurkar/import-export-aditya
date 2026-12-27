@@ -38,7 +38,6 @@ export interface SiteConfig {
     googleSiteVerification: string;
   };
   business: BusinessProfile & {
-    direct_email: string;
     google_maps_link: string;
   };
   products: (Product & { specs: ProductSpecMeta })[];
@@ -72,7 +71,6 @@ export const siteConfig: SiteConfig = {
     phone_tel: "+917769960473",
     secondary_phone_display: "+91 7666121956",
     email: "info@ashainfinityglobal.com",
-    direct_email: "adityajumde1208@gmail.com",
     address_street: "Plot no 58 E, Kawtha Road, Harsh Kirana Store, New Khasala",
     address_city: "Nagpur",
     address_state: "Maharashtra",
