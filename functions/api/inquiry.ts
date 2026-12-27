@@ -175,6 +175,101 @@ export const onRequestPost = async (context: {
   const incoterm = (payload.incoterm || "CIF").trim();
   const notes = (payload.notes || "None").trim();
 
+const BRAND_SITE_URL = "https://www.ashainfinityglobal.com";
+const BRAND_LOGO_URL = "https://www.ashainfinityglobal.com/icon-192.png";
+const BRAND_GSTIN = "27CJFPJ8491N1ZE";
+const BRAND_ADDRESS =
+  "Plot no 58 E, Kawtha Road, Harsh Kirana Store, New Khasala, Nagpur - 441001, India";
+const BRAND_PHONES = "+91 7769960473 · +91 7666121956";
+const BRAND_WA_URL = "https://wa.me/917769960473";
+
+interface EmailLayoutOptions {
+  badge: string;
+  heading: string;
+  introHtml: string;
+  rows: Array<{ label: string; valueHtml: string }>;
+  ctaHtml?: string;
+  closingNote?: string;
+}
+
+function renderEmailTemplate({
+  badge,
+  heading,
+  introHtml,
+  rows,
+  ctaHtml = "",
+  closingNote = "",
+}: EmailLayoutOptions): string {
+  const rowsHtml = rows
+    .map(
+      ({ label, valueHtml }, idx) => `
+      <tr style="background:${idx % 2 === 0 ? "#FFFFFF" : "#F7F8F8"};">
+        <td style="padding:11px 14px;border-bottom:1px solid #E1E6EA;color:#586675;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.4px;width:155px;vertical-align:top;">${escapeHtml(label)}</td>
+        <td style="padding:11px 14px;border-bottom:1px solid #E1E6EA;color:#17232D;font-size:13px;line-height:1.5;vertical-align:top;">${valueHtml}</td>
+      </tr>`
+    )
+    .join("");
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" /></head>
+<body style="margin:0;padding:0;background-color:#F2F4F7;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;color:#17232D;">
+  <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="background-color:#F2F4F7;padding:28px 12px;">
+    <tr>
+      <td align="center">
+        <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="max-width:620px;background-color:#FFFFFF;border:1px solid #E1E6EA;border-radius:10px;overflow:hidden;">
+          <!-- Header -->
+          <tr>
+            <td style="background-color:#081E32;padding:24px 28px;border-bottom:3px solid #B8924A;">
+              <table role="presentation" cellpadding="0" cellspacing="0" width="100%">
+                <tr>
+                  <td width="52" valign="middle">
+                    <img src="${BRAND_LOGO_URL}" alt="Asha Infinity Global" width="44" height="44" style="display:block;width:44px;height:44px;border-radius:50%;border:2px solid #B8924A;background-color:#FFFFFF;object-fit:cover;" />
+                  </td>
+                  <td style="padding-left:14px;" valign="middle">
+                    <p style="margin:0;font-size:16px;font-weight:700;letter-spacing:0.3px;color:#FFFFFF;"><span style="color:#E3564B;">ASHA</span> INFINITY GLOBAL</p>
+                    <p style="margin:2px 0 0;font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:#B8924A;">Global Trading · Nagpur, India</p>
+                  </td>
+                </tr>
+              </table>
+              <p style="margin:20px 0 6px;font-size:11px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:#B8924A;">${escapeHtml(badge)}</p>
+              <h1 style="margin:0;font-size:21px;line-height:1.3;font-weight:700;color:#FFFFFF;">${escapeHtml(heading)}</h1>
+            </td>
+          </tr>
+
+          <!-- Body -->
+          <tr>
+            <td style="padding:26px 28px;">
+              <div style="font-size:14px;line-height:1.65;color:#17232D;margin-bottom:20px;">
+                ${introHtml}
+              </div>
+
+              <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="border:1px solid #E1E6EA;border-radius:6px;border-collapse:collapse;overflow:hidden;">
+                ${rowsHtml}
+              </table>
+
+              ${ctaHtml ? `<div style="margin-top:22px;">${ctaHtml}</div>` : ""}
+              ${closingNote ? `<p style="margin:18px 0 0;font-size:12px;line-height:1.6;color:#586675;">${closingNote}</p>` : ""}
+            </td>
+          </tr>
+
+          <!-- Footer -->
+          <tr>
+            <td style="background-color:#F7F8F8;border-top:1px solid #E1E6EA;padding:18px 28px;font-size:11px;line-height:1.6;color:#586675;">
+              <p style="margin:0;font-weight:700;color:#081E32;">Asha Infinity Global</p>
+              <p style="margin:3px 0 0;">${BRAND_ADDRESS}</p>
+              <p style="margin:3px 0 0;">Tel / WhatsApp: ${BRAND_PHONES} · Email: <a href="mailto:info@ashainfinityglobal.com" style="color:#163B56;text-decoration:none;font-weight:600;">info@ashainfinityglobal.com</a></p>
+              <p style="margin:3px 0 0;">GSTIN: <strong style="color:#081E32;">${BRAND_GSTIN}</strong> · <a href="${BRAND_SITE_URL}" style="color:#163B56;text-decoration:none;font-weight:600;">www.ashainfinityglobal.com</a></p>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`;
+}
+
   const textBody = [
     `New Trade Quotation Enquiry — ${referenceId}`,
     `----------------------------------------`,
@@ -189,27 +284,35 @@ export const onRequestPost = async (context: {
     `Notes             : ${notes}`,
   ].join("\n");
 
-  const htmlBody = `
-    <div style="font-family:Inter,Arial,sans-serif;color:#17232D;max-width:600px;margin:0 auto;border:1px solid #E1E6EA;border-radius:8px;overflow:hidden;">
-      <div style="background:#081E32;color:#FFFFFF;padding:18px 24px;">
-        <p style="margin:0;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:#B8924A;">Asha Infinity Global · RFQ</p>
-        <h2 style="margin:6px 0 0;font-size:18px;">New Trade Enquiry (${escapeHtml(referenceId)})</h2>
-      </div>
-      <div style="padding:20px 24px;background:#FFFFFF;">
-        <table style="width:100%;border-collapse:collapse;font-size:13px;">
-          <tr><td style="padding:8px 0;color:#586675;width:140px;"><strong>Product / Service</strong></td><td style="padding:8px 0;">${escapeHtml(commodity)}</td></tr>
-          <tr><td style="padding:8px 0;color:#586675;"><strong>Name</strong></td><td style="padding:8px 0;">${escapeHtml(contactName)}</td></tr>
-          <tr><td style="padding:8px 0;color:#586675;"><strong>Company</strong></td><td style="padding:8px 0;">${escapeHtml(companyName)}</td></tr>
-          <tr><td style="padding:8px 0;color:#586675;"><strong>Email</strong></td><td style="padding:8px 0;"><a href="mailto:${escapeHtml(email)}">${escapeHtml(email)}</a></td></tr>
-          <tr><td style="padding:8px 0;color:#586675;"><strong>Phone / WhatsApp</strong></td><td style="padding:8px 0;">${escapeHtml(phone)}</td></tr>
-          <tr><td style="padding:8px 0;color:#586675;"><strong>Quantity</strong></td><td style="padding:8px 0;">${escapeHtml(quantityMt)}</td></tr>
-          <tr><td style="padding:8px 0;color:#586675;"><strong>Incoterm</strong></td><td style="padding:8px 0;">${escapeHtml(incoterm)}</td></tr>
-          <tr><td style="padding:8px 0;color:#586675;"><strong>Destination</strong></td><td style="padding:8px 0;">${escapeHtml(destinationPort)}</td></tr>
-          <tr><td style="padding:8px 0;color:#586675;vertical-align:top;"><strong>Notes</strong></td><td style="padding:8px 0;">${escapeHtml(notes)}</td></tr>
-        </table>
-      </div>
-    </div>
-  `;
+  const digitsOnlyPhone = phone.replace(/\D/g, "");
+  const replyWaHtml =
+    digitsOnlyPhone.length >= 8
+      ? `<a href="https://wa.me/${digitsOnlyPhone}" style="display:inline-block;background-color:#15803d;color:#FFFFFF;text-decoration:none;font-size:12px;font-weight:600;padding:10px 18px;border-radius:5px;margin-left:8px;">Message Buyer on WhatsApp</a>`
+      : "";
+
+  const htmlBody = renderEmailTemplate({
+    badge: `New Trade Enquiry · Ref ${referenceId}`,
+    heading: commodity,
+    introHtml: `<p style="margin:0;">A new export/trade quotation request has been submitted from <strong>www.ashainfinityglobal.com</strong>.</p>`,
+    rows: [
+      { label: "Reference ID", valueHtml: `<strong style="color:#081E32;">${escapeHtml(referenceId)}</strong>` },
+      { label: "Product / Service", valueHtml: `<strong>${escapeHtml(commodity)}</strong>` },
+      { label: "Buyer Name", valueHtml: escapeHtml(contactName) },
+      { label: "Company", valueHtml: escapeHtml(companyName) },
+      {
+        label: "Business Email",
+        valueHtml: `<a href="mailto:${escapeHtml(email)}" style="color:#163B56;text-decoration:none;font-weight:600;">${escapeHtml(email)}</a>`,
+      },
+      { label: "Phone / WhatsApp", valueHtml: escapeHtml(phone) },
+      { label: "Quantity", valueHtml: escapeHtml(quantityMt) },
+      { label: "Incoterm", valueHtml: escapeHtml(incoterm) },
+      { label: "Destination", valueHtml: escapeHtml(destinationPort) },
+      { label: "Notes", valueHtml: escapeHtml(notes) },
+    ],
+    ctaHtml: `<a href="mailto:${escapeHtml(email)}?subject=${encodeURIComponent(
+      `Re: [${referenceId}] Quotation — ${commodity} | Asha Infinity Global`
+    )}" style="display:inline-block;background-color:#081E32;color:#FFFFFF;text-decoration:none;font-size:12px;font-weight:600;padding:10px 18px;border-radius:5px;">Reply to Buyer</a>${replyWaHtml}`,
+  });
 
   try {
     await sendMail(env, {
@@ -244,37 +347,40 @@ export const onRequestPost = async (context: {
     `Quantity          : ${quantityMt}`,
     `Incoterm          : ${incoterm}`,
     `Destination       : ${destinationPort}`,
+    ...(notes && notes !== "None" ? [`Notes             : ${notes}`] : []),
     ``,
     `For urgent coordination, reach us directly:`,
-    `Phone / WhatsApp  : +91 7769960473 / +91 7666121956`,
+    `Phone / WhatsApp  : ${BRAND_PHONES}`,
     `Email             : info@ashainfinityglobal.com`,
-    `Website           : https://www.ashainfinityglobal.com`,
+    `Website           : ${BRAND_SITE_URL}`,
     ``,
     `Best regards,`,
     `Asha Infinity Global`,
-    `Nagpur, Maharashtra, India`,
+    BRAND_ADDRESS,
   ].join("\n");
 
-  const buyerHtmlBody = `
-    <div style="font-family:Inter,Arial,sans-serif;color:#17232D;max-width:600px;margin:0 auto;border:1px solid #E1E6EA;border-radius:8px;overflow:hidden;">
-      <div style="background:#081E32;color:#FFFFFF;padding:18px 24px;">
-        <p style="margin:0;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:#B8924A;">Asha Infinity Global · Enquiry Confirmation</p>
-        <h2 style="margin:6px 0 0;font-size:18px;">We Received Your Enquiry (${escapeHtml(referenceId)})</h2>
-      </div>
-      <div style="padding:20px 24px;background:#FFFFFF;font-size:13px;line-height:1.6;">
-        <p style="margin-top:0;">Dear ${escapeHtml(contactName)},</p>
-        <p>Thank you for reaching out to <strong>Asha Infinity Global</strong>. Your trade quotation request has been received by our Nagpur desk.</p>
-        <table style="width:100%;border-collapse:collapse;font-size:13px;margin:16px 0;border-top:1px solid #E1E6EA;border-bottom:1px solid #E1E6EA;">
-          <tr><td style="padding:8px 0;color:#586675;width:140px;"><strong>Reference ID</strong></td><td style="padding:8px 0;">${escapeHtml(referenceId)}</td></tr>
-          <tr><td style="padding:8px 0;color:#586675;"><strong>Product / Service</strong></td><td style="padding:8px 0;">${escapeHtml(commodity)}</td></tr>
-          <tr><td style="padding:8px 0;color:#586675;"><strong>Quantity</strong></td><td style="padding:8px 0;">${escapeHtml(quantityMt)}</td></tr>
-          <tr><td style="padding:8px 0;color:#586675;"><strong>Incoterm</strong></td><td style="padding:8px 0;">${escapeHtml(incoterm)}</td></tr>
-          <tr><td style="padding:8px 0;color:#586675;"><strong>Destination</strong></td><td style="padding:8px 0;">${escapeHtml(destinationPort)}</td></tr>
-        </table>
-        <p style="margin-bottom:0;color:#586675;">Direct Office Desk: +91 7769960473 · +91 7666121956 · <a href="mailto:info@ashainfinityglobal.com">info@ashainfinityglobal.com</a></p>
-      </div>
-    </div>
-  `;
+  const buyerRows: Array<{ label: string; valueHtml: string }> = [
+    { label: "Reference ID", valueHtml: `<strong style="color:#081E32;">${escapeHtml(referenceId)}</strong>` },
+    { label: "Product / Service", valueHtml: `<strong>${escapeHtml(commodity)}</strong>` },
+    { label: "Quantity", valueHtml: escapeHtml(quantityMt) },
+    { label: "Incoterm", valueHtml: escapeHtml(incoterm) },
+    { label: "Destination", valueHtml: escapeHtml(destinationPort) },
+  ];
+  if (notes && notes !== "None") {
+    buyerRows.push({ label: "Notes", valueHtml: escapeHtml(notes) });
+  }
+
+  const buyerHtmlBody = renderEmailTemplate({
+    badge: `Enquiry Confirmation · Ref ${referenceId}`,
+    heading: "Thank You — We Received Your Enquiry",
+    introHtml: `<p style="margin:0 0 10px;">Dear <strong>${escapeHtml(contactName)}</strong>,</p><p style="margin:0;">Thank you for contacting <strong>Asha Infinity Global</strong>. Our trade desk in Nagpur has received your quotation request and will review product availability, packaging format, and shipping details with you shortly.</p>`,
+    rows: buyerRows,
+    ctaHtml: `<a href="${BRAND_WA_URL}?text=${encodeURIComponent(
+      `Hello Asha Infinity Global, following up on Reference ${referenceId} (${commodity}).`
+    )}" style="display:inline-block;background-color:#15803d;color:#FFFFFF;text-decoration:none;font-size:12px;font-weight:600;padding:10px 18px;border-radius:5px;">Chat on WhatsApp</a><a href="${BRAND_SITE_URL}/products" style="display:inline-block;background-color:#081E32;color:#FFFFFF;text-decoration:none;font-size:12px;font-weight:600;padding:10px 18px;border-radius:5px;margin-left:8px;">Browse Product Catalogue</a>`,
+    closingNote:
+      "Need to update quantities or specifications? Simply reply to this email or quote your Reference ID above.",
+  });
 
   try {
     await sendMail(env, {
