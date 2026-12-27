@@ -1,6 +1,7 @@
 import { WorkerMailer } from "worker-mailer";
 
 interface SmtpEnv {
+  SMTP_BREVO_API_KEY?: string;
   BREVO_API_KEY?: string;
   SMTP_HOST?: string;
   SMTP_PORT?: string;
@@ -10,6 +11,15 @@ interface SmtpEnv {
   SMTP_FROM_NAME?: string;
   SMTP_FROM_EMAIL?: string;
   INQUIRY_TO_EMAIL?: string;
+}
+
+function getBrevoApiKey(env: SmtpEnv): string {
+  const pass = (env.SMTP_PASS || "").trim();
+  return (
+    env.SMTP_BREVO_API_KEY ||
+    env.BREVO_API_KEY ||
+    (pass.startsWith("xkeysib-") ? pass : "")
+  ).trim();
 }
 
 interface MailMessage {
@@ -22,15 +32,12 @@ interface MailMessage {
 }
 
 /**
- * Dispatches transactional mail via Brevo's HTTPS API when an API key
- * (`BREVO_API_KEY` or `xkeysib-...`) is present, falling back to SMTP.
+ * Dispatches transactional mail via Brevo's HTTPS API when a Brevo API key
+ * (`SMTP_BREVO_API_KEY`, `BREVO_API_KEY`, or `xkeysib-...`) is present, falling back to SMTP.
  */
 async function sendMail(env: SmtpEnv, message: MailMessage): Promise<void> {
   const pass = (env.SMTP_PASS || "").trim();
-  const brevoApiKey = (
-    env.BREVO_API_KEY ||
-    (pass.startsWith("xkeysib-") ? pass : "")
-  ).trim();
+  const brevoApiKey = getBrevoApiKey(env);
 
   if (brevoApiKey) {
     const res = await fetch("https://api.brevo.com/v3/smtp/email", {
@@ -140,9 +147,7 @@ export const onRequestPost = async (context: {
   const host = (env.SMTP_HOST || "").trim();
   const user = (env.SMTP_USER || "").trim();
   const pass = (env.SMTP_PASS || "").trim();
-  const hasBrevoApi = Boolean(
-    (env.BREVO_API_KEY || "").trim() || pass.startsWith("xkeysib-")
-  );
+  const hasBrevoApi = Boolean(getBrevoApiKey(env));
 
   if (!hasBrevoApi && (!host || !user || !pass)) {
     return jsonResponse(
