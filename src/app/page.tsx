@@ -79,14 +79,8 @@ export default function HomePage() {
     itemListElement: products.map((product, index) => ({
       "@type": "ListItem",
       position: index + 1,
-      item: {
-        "@type": "Product",
-        name: product.name,
-        category: product.category,
-        description: product.short_description,
-        url: `${baseUrl}/products/${product.slug}`,
-        image: `${baseUrl}${product.image_webp}`,
-      },
+      name: product.name,
+      url: `${baseUrl}/products/${product.slug}`,
     })),
   };
 

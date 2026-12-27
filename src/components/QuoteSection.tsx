@@ -35,6 +35,7 @@ interface QuoteSectionProps {
 
 interface InquiryReceipt {
   submittedRemotely: boolean;
+  buyerReceiptSent: boolean;
   referenceId: string;
   summary: {
     companyName: string;
@@ -151,6 +152,7 @@ export function QuoteSection({
     try {
       const endpoint = siteConfig.features.formEndpoint.trim();
       let submittedRemotely = false;
+      let buyerReceiptSent = false;
 
       if (endpoint) {
         const res = await fetch(endpoint, {
@@ -165,10 +167,16 @@ export function QuoteSection({
           }),
         });
 
-        let payload: { sent?: boolean; configured?: boolean; error?: string } | null = null;
+        let payload: {
+          sent?: boolean;
+          buyerReceiptSent?: boolean;
+          configured?: boolean;
+          error?: string;
+        } | null = null;
         try {
           payload = (await res.json()) as {
             sent?: boolean;
+            buyerReceiptSent?: boolean;
             configured?: boolean;
             error?: string;
           };
@@ -192,6 +200,7 @@ export function QuoteSection({
           return;
         } else {
           submittedRemotely = Boolean(payload?.sent ?? true);
+          buyerReceiptSent = Boolean(payload?.buyerReceiptSent);
         }
       }
 
@@ -201,7 +210,7 @@ export function QuoteSection({
         remote: submittedRemotely,
       });
 
-      setReceipt({ submittedRemotely, referenceId, summary });
+      setReceipt({ submittedRemotely, buyerReceiptSent, referenceId, summary });
       setCompanyName("");
       setContactName("");
       setEmail("");
@@ -451,7 +460,11 @@ export function QuoteSection({
                       </p>
                       <p className="mt-1 text-sm text-[#586675]">
                         {receipt.submittedRemotely
-                          ? `Your enquiry for ${receipt.summary.commodity} has been sent to our desk. You can also message us directly via WhatsApp or Email below.`
+                          ? `Your enquiry for ${receipt.summary.commodity} has been sent to our desk${
+                              receipt.buyerReceiptSent
+                                ? `, and a confirmation copy has been sent to ${receipt.summary.email}`
+                                : ""
+                            }. You can also message us directly via WhatsApp or Email below.`
                           : `Your structured request for ${receipt.summary.commodity} is ready. Dispatch it directly to our Nagpur desk using WhatsApp or Email below to complete your enquiry.`}
                       </p>
                     </div>

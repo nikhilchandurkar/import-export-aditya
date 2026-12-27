@@ -72,16 +72,18 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
   const related = products.filter((p) => p.slug !== product.slug).slice(0, 3);
   const baseUrl = business.domain || "https://www.ashainfinityglobal.com";
 
-  const productLd = {
+  const supplyServiceLd = {
     "@context": "https://schema.org",
-    "@type": "Product",
-    name: product.name,
-    category: product.category,
+    "@type": "Service",
+    name: `${product.name} Export & Bulk Supply`,
+    serviceType: product.category,
     description: product.short_description,
     image: `${baseUrl}${product.image_webp}`,
-    brand: {
-      "@type": "Brand",
+    areaServed: "Worldwide",
+    provider: {
+      "@type": "Organization",
       name: business.name,
+      url: baseUrl,
     },
   };
 
@@ -131,7 +133,9 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: JSON.stringify(
-            faqLd ? [productLd, breadcrumbLd, faqLd] : [productLd, breadcrumbLd]
+            faqLd
+              ? [supplyServiceLd, breadcrumbLd, faqLd]
+              : [supplyServiceLd, breadcrumbLd]
           ),
         }}
       />

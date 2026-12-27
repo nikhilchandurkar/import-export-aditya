@@ -141,27 +141,24 @@ export const onRequestPost = async (context: {
     </div>
   `;
 
-  try {
-    await WorkerMailer.send(
-      {
-        host,
-        port,
-        secure: isSecurePort,
-        startTls: !isSecurePort,
-        credentials: { username: user, password: pass },
-        authType: ["plain", "login"],
-      },
-      {
-        from: { name: fromName, email: fromEmail },
-        to: toList,
-        reply: { name: contactName, email },
-        subject: `[${referenceId}] New Trade Enquiry: ${commodity}`,
-        text: textBody,
-        html: htmlBody,
-      }
-    );
+  const smtpConfig = {
+    host,
+    port,
+    secure: isSecurePort,
+    startTls: !isSecurePort,
+    credentials: { username: user, password: pass },
+    authType: ["plain", "login"] as ("plain" | "login")[],
+  };
 
-    return jsonResponse({ ok: true, sent: true, referenceId }, 200);
+  try {
+    await WorkerMailer.send(smtpConfig, {
+      from: { name: fromName, email: fromEmail },
+      to: toList,
+      reply: { name: contactName, email },
+      subject: `[${referenceId}] New Trade Enquiry: ${commodity}`,
+      text: textBody,
+      html: htmlBody,
+    });
   } catch (err) {
     const message = err instanceof Error ? err.message : "SMTP delivery failed";
     return jsonResponse(
@@ -173,4 +170,64 @@ export const onRequestPost = async (context: {
       502
     );
   }
+
+  // Send non-blocking confirmation receipt to the buyer after desk dispatch succeeds
+  let buyerReceiptSent = false;
+  const buyerTextBody = [
+    `Dear ${contactName},`,
+    ``,
+    `Thank you for contacting Asha Infinity Global. We have received your quotation enquiry and our Nagpur trade desk is reviewing your requirements.`,
+    ``,
+    `Reference ID      : ${referenceId}`,
+    `Product / Service : ${commodity}`,
+    `Quantity          : ${quantityMt}`,
+    `Incoterm          : ${incoterm}`,
+    `Destination       : ${destinationPort}`,
+    ``,
+    `For urgent coordination, reach us directly:`,
+    `Phone / WhatsApp  : +91 7769960473 / +91 7666121956`,
+    `Email             : info@ashainfinityglobal.com`,
+    `Website           : https://www.ashainfinityglobal.com`,
+    ``,
+    `Best regards,`,
+    `Asha Infinity Global`,
+    `Nagpur, Maharashtra, India`,
+  ].join("\n");
+
+  const buyerHtmlBody = `
+    <div style="font-family:Inter,Arial,sans-serif;color:#17232D;max-width:600px;margin:0 auto;border:1px solid #E1E6EA;border-radius:8px;overflow:hidden;">
+      <div style="background:#081E32;color:#FFFFFF;padding:18px 24px;">
+        <p style="margin:0;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:#B8924A;">Asha Infinity Global · Enquiry Confirmation</p>
+        <h2 style="margin:6px 0 0;font-size:18px;">We Received Your Enquiry (${escapeHtml(referenceId)})</h2>
+      </div>
+      <div style="padding:20px 24px;background:#FFFFFF;font-size:13px;line-height:1.6;">
+        <p style="margin-top:0;">Dear ${escapeHtml(contactName)},</p>
+        <p>Thank you for reaching out to <strong>Asha Infinity Global</strong>. Your trade quotation request has been received by our Nagpur desk.</p>
+        <table style="width:100%;border-collapse:collapse;font-size:13px;margin:16px 0;border-top:1px solid #E1E6EA;border-bottom:1px solid #E1E6EA;">
+          <tr><td style="padding:8px 0;color:#586675;width:140px;"><strong>Reference ID</strong></td><td style="padding:8px 0;">${escapeHtml(referenceId)}</td></tr>
+          <tr><td style="padding:8px 0;color:#586675;"><strong>Product / Service</strong></td><td style="padding:8px 0;">${escapeHtml(commodity)}</td></tr>
+          <tr><td style="padding:8px 0;color:#586675;"><strong>Quantity</strong></td><td style="padding:8px 0;">${escapeHtml(quantityMt)}</td></tr>
+          <tr><td style="padding:8px 0;color:#586675;"><strong>Incoterm</strong></td><td style="padding:8px 0;">${escapeHtml(incoterm)}</td></tr>
+          <tr><td style="padding:8px 0;color:#586675;"><strong>Destination</strong></td><td style="padding:8px 0;">${escapeHtml(destinationPort)}</td></tr>
+        </table>
+        <p style="margin-bottom:0;color:#586675;">Direct Office Desk: +91 7769960473 · +91 7666121956 · <a href="mailto:info@ashainfinityglobal.com">info@ashainfinityglobal.com</a></p>
+      </div>
+    </div>
+  `;
+
+  try {
+    await WorkerMailer.send(smtpConfig, {
+      from: { name: fromName, email: fromEmail },
+      to: [email],
+      reply: { name: fromName, email: "info@ashainfinityglobal.com" },
+      subject: `[${referenceId}] Enquiry Confirmation — Asha Infinity Global`,
+      text: buyerTextBody,
+      html: buyerHtmlBody,
+    });
+    buyerReceiptSent = true;
+  } catch {
+    buyerReceiptSent = false;
+  }
+
+  return jsonResponse({ ok: true, sent: true, buyerReceiptSent, referenceId }, 200);
 };
