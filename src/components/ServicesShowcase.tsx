@@ -30,8 +30,8 @@ const SERVICE_ICONS = [Compass, FileCheck2, PackageCheck, Ship, Handshake];
 
 const SERVICE_IMAGES: Record<string, { src: string; alt: string }> = {
   "import-export-consultancy": {
-    src: "/images/office-signboard.webp",
-    alt: "Asha Infinity Global advisory office in Nagpur, India",
+    src: "/images/consultancy.webp",
+    alt: "Executive international trade advisory desk with maritime shipping route map overlooking container port",
   },
   "export-documentation": {
     src: "/images/rice.webp",
