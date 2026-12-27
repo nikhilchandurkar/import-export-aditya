@@ -327,8 +327,8 @@ export function TradePortalClient({ data }: TradePortalClientProps) {
               <div className="overflow-hidden rounded-lg border border-[#E1E6EA] bg-[#F7F8F8]">
                 <div className="relative aspect-[16/10] w-full">
                   <Image
-                    src="/images/office-signboard.webp"
-                    alt={`${business.name} signboard at ${business.address_city}`}
+                    src="/images/about-trade.webp"
+                    alt="Export-packed jute sacks, bulk FIBC bags, and commercial cartons coordinated for international trade"
                     fill
                     loading="lazy"
                     sizes="(max-width: 1024px) 100vw, 50vw"
