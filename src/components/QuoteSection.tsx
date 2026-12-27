@@ -164,13 +164,35 @@ export function QuoteSection({
             ...summary,
           }),
         });
-        if (!res.ok) {
+
+        let payload: { sent?: boolean; configured?: boolean; error?: string } | null = null;
+        try {
+          payload = (await res.json()) as {
+            sent?: boolean;
+            configured?: boolean;
+            error?: string;
+          };
+        } catch {
+          payload = null;
+        }
+
+        // In static local dev (404) or before SMTP credentials are added (503),
+        // prepare the structured RFQ brief cleanly without faking email delivery.
+        if (
+          endpoint.startsWith("/api/") &&
+          (res.status === 404 ||
+            (res.status === 503 && payload?.configured === false))
+        ) {
+          submittedRemotely = false;
+        } else if (!res.ok) {
           setErrorMsg(
-            "The form submission could not be completed. Please try again or contact us directly via WhatsApp or Email."
+            payload?.error ||
+              "The form submission could not be completed. Please try again or contact us directly via WhatsApp or Email."
           );
           return;
+        } else {
+          submittedRemotely = Boolean(payload?.sent ?? true);
         }
-        submittedRemotely = true;
       }
 
       trackEvent("quote_form_submit", {

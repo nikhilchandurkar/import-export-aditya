@@ -53,7 +53,7 @@ export const siteConfig: SiteConfig = {
     enableExportProcess: true,
     enableWhatsAppFab: true,
     enableInquiryForm: true,
-    formEndpoint: "",
+    formEndpoint: "/api/inquiry",
     gaMeasurementId: "",
     clarityProjectId: "",
     googleSiteVerification: "",
