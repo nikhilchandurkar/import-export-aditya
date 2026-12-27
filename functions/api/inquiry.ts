@@ -228,7 +228,7 @@ export const onRequestPost = async (context: {
         configured: true,
         error: `Email send failed: ${message}`,
       },
-      502
+      422
     );
   }
 
