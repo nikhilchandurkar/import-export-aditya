@@ -1,6 +1,7 @@
 import { WorkerMailer } from "worker-mailer";
 
 interface SmtpEnv {
+  BREVO_API_KEY?: string;
   SMTP_HOST?: string;
   SMTP_PORT?: string;
   SMTP_SECURE?: string;
@@ -9,6 +10,69 @@ interface SmtpEnv {
   SMTP_FROM_NAME?: string;
   SMTP_FROM_EMAIL?: string;
   INQUIRY_TO_EMAIL?: string;
+}
+
+interface MailMessage {
+  from: { name: string; email: string };
+  to: string[];
+  reply: { name: string; email: string };
+  subject: string;
+  text: string;
+  html: string;
+}
+
+/**
+ * Dispatches transactional mail via Brevo's HTTPS API when an API key
+ * (`BREVO_API_KEY` or `xkeysib-...`) is present, falling back to SMTP.
+ */
+async function sendMail(env: SmtpEnv, message: MailMessage): Promise<void> {
+  const pass = (env.SMTP_PASS || "").trim();
+  const brevoApiKey = (
+    env.BREVO_API_KEY ||
+    (pass.startsWith("xkeysib-") ? pass : "")
+  ).trim();
+
+  if (brevoApiKey) {
+    const res = await fetch("https://api.brevo.com/v3/smtp/email", {
+      method: "POST",
+      headers: {
+        "api-key": brevoApiKey,
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+      body: JSON.stringify({
+        sender: message.from,
+        to: message.to.map((addr) => ({ email: addr })),
+        replyTo: message.reply,
+        subject: message.subject,
+        textContent: message.text,
+        htmlContent: message.html,
+      }),
+    });
+
+    if (!res.ok) {
+      const detail = await res.text();
+      throw new Error(`Brevo API ${res.status}: ${detail}`);
+    }
+    return;
+  }
+
+  const host = (env.SMTP_HOST || "").trim();
+  const user = (env.SMTP_USER || "").trim();
+  const port = Number((env.SMTP_PORT || "465").trim());
+  const isSecurePort = port === 465 || (env.SMTP_SECURE || "").trim() === "true";
+
+  await WorkerMailer.send(
+    {
+      host,
+      port,
+      secure: isSecurePort,
+      startTls: !isSecurePort,
+      credentials: { username: user, password: pass },
+      authType: ["plain", "login"],
+    },
+    message
+  );
 }
 
 interface InquiryPayload {
@@ -76,21 +140,22 @@ export const onRequestPost = async (context: {
   const host = (env.SMTP_HOST || "").trim();
   const user = (env.SMTP_USER || "").trim();
   const pass = (env.SMTP_PASS || "").trim();
+  const hasBrevoApi = Boolean(
+    (env.BREVO_API_KEY || "").trim() || pass.startsWith("xkeysib-")
+  );
 
-  if (!host || !user || !pass) {
+  if (!hasBrevoApi && (!host || !user || !pass)) {
     return jsonResponse(
       {
         ok: false,
         configured: false,
-        error: "SMTP credentials are not configured yet.",
+        error: "SMTP or Brevo API credentials are not configured yet.",
       },
       503
     );
   }
 
-  const port = Number(env.SMTP_PORT || "465");
-  const isSecurePort = port === 465 || env.SMTP_SECURE === "true";
-  const fromEmail = (env.SMTP_FROM_EMAIL || user).trim();
+  const fromEmail = (env.SMTP_FROM_EMAIL || user || "info@ashainfinityglobal.com").trim();
   const fromName = (env.SMTP_FROM_NAME || "Asha Infinity Global").trim();
   const toList = (env.INQUIRY_TO_EMAIL || "info@ashainfinityglobal.com")
     .split(",")
@@ -141,17 +206,8 @@ export const onRequestPost = async (context: {
     </div>
   `;
 
-  const smtpConfig = {
-    host,
-    port,
-    secure: isSecurePort,
-    startTls: !isSecurePort,
-    credentials: { username: user, password: pass },
-    authType: ["plain", "login"] as ("plain" | "login")[],
-  };
-
   try {
-    await WorkerMailer.send(smtpConfig, {
+    await sendMail(env, {
       from: { name: fromName, email: fromEmail },
       to: toList,
       reply: { name: contactName, email },
@@ -160,12 +216,12 @@ export const onRequestPost = async (context: {
       html: htmlBody,
     });
   } catch (err) {
-    const message = err instanceof Error ? err.message : "SMTP delivery failed";
+    const message = err instanceof Error ? err.message : "Email delivery failed";
     return jsonResponse(
       {
         ok: false,
         configured: true,
-        error: `SMTP send failed: ${message}`,
+        error: `Email send failed: ${message}`,
       },
       502
     );
@@ -216,7 +272,7 @@ export const onRequestPost = async (context: {
   `;
 
   try {
-    await WorkerMailer.send(smtpConfig, {
+    await sendMail(env, {
       from: { name: fromName, email: fromEmail },
       to: [email],
       reply: { name: fromName, email: "info@ashainfinityglobal.com" },
